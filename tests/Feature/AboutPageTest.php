@@ -72,7 +72,7 @@ test('about editor page exposes the seeded default content', function () {
         ->assertInertia(fn ($page) => $page
             ->where('aboutContent', fn ($content) => $content['hero']['title'] === AboutPageContent::default()['hero']['title']
                 && count($content['pillars']) === 3
-                && count($content['values']) === 4
+                && count($content['values']) === 7
                 && count($content['milestones']) === 5)
         );
 });

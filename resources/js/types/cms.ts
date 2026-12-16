@@ -1,6 +1,53 @@
+export interface CmsProgram {
+  id: number;
+  department_id: number;
+  slug: string;
+  name: string;
+  name_en?: string | null;
+  degree_title: string;
+  degree_title_en?: string | null;
+  description?: string | null;
+  duration_years: number;
+  semesters_count: number;
+  total_units?: number | null;
+  field_training_units?: number | null;
+  graduation_project_units?: number | null;
+  project_min_units?: number | null;
+  min_credits_per_term?: number | null;
+  max_credits_per_term?: number | null;
+  instruction_languages?: string | null;
+  careers?: string[] | null;
+  accreditation_status: 'none' | 'pending' | 'accredited';
+  accredited_at?: string | null;
+  accreditation_ref?: string | null;
+  accepts_applications: boolean;
+  is_active: boolean;
+  sort_order: number;
+  department?: CmsDepartment;
+  subjects?: Array<CmsSubject & { pivot: { type: 'required' | 'elective'; category?: string | null; study_year?: number | null } }>;
+  levels_count?: number;
+  students_count?: number;
+  subjects_count?: number;
+}
+
+export interface CmsFacility {
+  id: number;
+  department_id?: number | null;
+  type: 'lab' | 'classroom' | 'training_ground' | 'library' | 'cloud_environment' | 'other';
+  name: string;
+  code?: string | null;
+  capacity?: number | null;
+  description?: string | null;
+  is_active: boolean;
+  department?: CmsDepartment;
+  schedules_count?: number;
+}
+
 export interface CmsTeacher {
   id: number;
   user_id?: number | null;
+  department_id?: number | null;
+  academic_rank?: string | null;
   name: string;
   email?: string | null;
   phone?: string | null;
@@ -9,41 +56,63 @@ export interface CmsTeacher {
   join_date?: string | null;
   status: 'active' | 'suspended' | 'resigned';
   user?: { id: number; name: string; email: string };
+  department?: CmsDepartment | null;
   schedules_count?: number;
 }
 
 export interface CmsDepartment {
   id: number;
   name: string;
+  name_en?: string | null;
+  slug?: string | null;
   head_id?: number | null;
   description?: string | null;
+  vision?: string | null;
+  mission?: string | null;
+  objectives?: string[] | null;
+  address?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  sort_order?: number;
+  is_active?: boolean;
   image?: string | null;
   head?: CmsTeacher | null;
+  programs?: CmsProgram[];
+  facilities?: CmsFacility[];
   levels_count?: number;
   subjects_count?: number;
+  programs_count?: number;
   teachers_count?: number;
 }
 
 export interface CmsLevel {
   id: number;
   department_id: number;
+  program_id?: number | null;
   year: number;
   section: string;
   capacity: number;
   department?: CmsDepartment;
+  program?: CmsProgram | null;
   students_count?: number;
 }
 
 export interface CmsSubject {
   id: number;
-  department_id: number;
+  department_id: number | null;
   code: string;
   name: string;
+  name_en?: string | null;
   credits: number;
+  theory_hours?: number;
+  practical_hours?: number;
   has_lab: boolean;
   semester: 'first' | 'second' | 'summer';
+  instruction_language?: 'ar' | 'en' | 'both';
+  is_active?: boolean;
   description?: string | null;
-  department?: CmsDepartment;
+  department?: CmsDepartment | null;
+  programs?: CmsProgram[];
   enrollments_count?: number;
 }
 
@@ -55,6 +124,18 @@ export interface CmsStudent {
   email?: string | null;
   phone?: string | null;
   level_id: number;
+  program_id?: number | null;
+  advisor_id?: number | null;
+  admission_type?: 'new' | 'transfer';
+  is_international?: boolean;
+  nationality?: string | null;
+  national_id?: string | null;
+  passport_no?: string | null;
+  previous_qualification?: 'secondary_science' | 'technical_diploma' | 'other' | null;
+  previous_institution?: string | null;
+  qualification_year?: number | null;
+  graduated_at?: string | null;
+  graduation_gpa?: number | null;
   enrollment_date: string;
   status: 'active' | 'suspended' | 'graduated' | 'withdrawn';
   gender?: 'male' | 'female' | null;
@@ -62,6 +143,8 @@ export interface CmsStudent {
   address?: string | null;
   photo?: string | null;
   level?: CmsLevel;
+  program?: CmsProgram | null;
+  advisor?: CmsTeacher | null;
   user?: { id: number; name: string; email: string };
   enrollments_count?: number;
   enrollments?: CmsEnrollment[];

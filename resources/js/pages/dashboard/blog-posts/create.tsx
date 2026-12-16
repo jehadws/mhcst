@@ -1,7 +1,7 @@
-import AppLayout from "@/layouts/app-layout";
-import { BreadcrumbItem } from "@/types";
-import { Head } from "@inertiajs/react";
-import BlogPostForm from "@/components/forms/blog-post-form";
+import BlogPostForm from '@/components/forms/blog-post-form';
+import AppLayout from '@/layouts/app-layout';
+import { BreadcrumbItem } from '@/types';
+import { Head } from '@inertiajs/react';
 
 const breadcrumbs: BreadcrumbItem[] = [
   { title: 'لوحة التحكم', href: '/dashboard' },

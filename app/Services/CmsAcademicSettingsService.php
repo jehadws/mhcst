@@ -52,6 +52,11 @@ class CmsAcademicSettingsService
             'registration_starts_at' => $activeTerm?->registration_starts_at?->toDateString(),
             'registration_ends_at' => $activeTerm?->registration_ends_at?->toDateString(),
             'add_drop_deadline' => $activeTerm?->add_drop_deadline?->toDateString(),
+            'classes_start_at' => $activeTerm?->classes_start_at?->toDateString(),
+            'classes_end_at' => $activeTerm?->classes_end_at?->toDateString(),
+            'midterm_starts_at' => $activeTerm?->midterm_starts_at?->toDateString(),
+            'final_exams_start_at' => $activeTerm?->final_exams_start_at?->toDateString(),
+            'grades_due_at' => $activeTerm?->grades_due_at?->toDateString(),
             'admission_open' => $this->admissionSwitchOpen(),
             'admission_opens_at' => SiteSetting::get('cms.admission_opens_at') ?: null,
             'admission_closes_at' => SiteSetting::get('cms.admission_closes_at') ?: null,
@@ -330,6 +335,11 @@ class CmsAcademicSettingsService
                 'registration_starts_at' => ($data['registration_starts_at'] ?? '') ?: null,
                 'registration_ends_at' => ($data['registration_ends_at'] ?? '') ?: null,
                 'add_drop_deadline' => ($data['add_drop_deadline'] ?? '') ?: null,
+                'classes_start_at' => ($data['classes_start_at'] ?? '') ?: null,
+                'classes_end_at' => ($data['classes_end_at'] ?? '') ?: null,
+                'midterm_starts_at' => ($data['midterm_starts_at'] ?? '') ?: null,
+                'final_exams_start_at' => ($data['final_exams_start_at'] ?? '') ?: null,
+                'grades_due_at' => ($data['grades_due_at'] ?? '') ?: null,
                 'is_active' => true,
             ]
         );

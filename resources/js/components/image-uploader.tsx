@@ -1,11 +1,11 @@
-import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Loader2, UploadCloud, RotateCcw, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 import { useSite } from '@/context/site-context';
+import { cn } from '@/lib/utils';
+import { Loader2, RotateCcw, Trash2, UploadCloud } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 interface ImageUploaderProps {
   value?: string | null;
@@ -49,25 +49,14 @@ async function uploadErrorMessage(res: Response): Promise<string> {
   return 'Upload failed. Use PNG, JPG, or WEBP under 10 MB.';
 }
 
-export default function ImageUploader({
-  value,
-  onChange,
-  folder = 'uploads',
-  label = 'الصورة',
-  accept = 'image/*',
-  className,
-}: ImageUploaderProps) {
+export default function ImageUploader({ value, onChange, folder = 'uploads', label = 'الصورة', accept = 'image/*', className }: ImageUploaderProps) {
   const { locale } = useSite();
   const isAr = locale === 'ar';
   const [loading, setLoading] = useState(false);
   const [removed, setRemoved] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const previewUrl = value?.startsWith('http')
-    ? value
-    : value && value !== '__remove__'
-      ? `/storage/${value}`
-      : null;
+  const previewUrl = value?.startsWith('http') ? value : value && value !== '__remove__' ? `/storage/${value}` : null;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -86,8 +75,7 @@ export default function ImageUploader({
     formData.append('file', file);
     formData.append('folder', folder);
 
-    const csrfToken =
-      (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content || '';
+    const csrfToken = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content || '';
 
     try {
       const res = await fetch('/uploads/image', {
@@ -135,17 +123,9 @@ export default function ImageUploader({
         <Label>{label}</Label>
         <div className="relative flex h-36 w-56 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-red-300 bg-red-50">
           <Trash2 className="h-8 w-8 text-red-400" />
-          <span className="text-sm font-medium text-red-600">
-            {isAr ? 'سيتم حذف الصورة' : 'Image will be removed'}
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleUndoRemove}
-            className="text-blue-600 hover:text-blue-700"
-          >
-            <RotateCcw className="ml-1 h-3 w-3" /> {isAr ? 'تراجع' : 'Undo'}
+          <span className="text-sm font-medium text-red-600">{isAr ? 'سيتم حذف الصورة' : 'Image will be removed'}</span>
+          <Button type="button" variant="ghost" size="sm" onClick={handleUndoRemove} className="text-blue-600 hover:text-blue-700">
+            <RotateCcw className="ms-1 h-3 w-3" /> {isAr ? 'تراجع' : 'Undo'}
           </Button>
         </div>
       </div>
@@ -158,16 +138,12 @@ export default function ImageUploader({
         <Label>{label}</Label>
 
         <div className="group relative w-fit">
-          <img
-            src={previewUrl}
-            alt="Preview"
-            className="h-36 w-56 rounded-lg border object-cover"
-          />
+          <img src={previewUrl} alt="Preview" className="h-36 w-56 rounded-lg border object-cover" />
 
           <button
             type="button"
             onClick={handleRemove}
-            className="absolute -right-2 -top-2 rounded-full bg-red-500 p-1.5 text-white shadow-md transition-all hover:scale-110 hover:bg-red-600"
+            className="absolute -end-2 -top-2 rounded-full bg-red-500 p-1.5 text-white shadow-md transition-all hover:scale-110 hover:bg-red-600"
             title={isAr ? 'حذف الصورة' : 'Remove image'}
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -185,32 +161,21 @@ export default function ImageUploader({
         onClick={() => !loading && inputRef.current?.click()}
         className={cn(
           'relative flex h-36 w-56 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition',
-          loading
-            ? 'cursor-not-allowed border-muted bg-muted/50'
-            : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50',
+          loading ? 'border-muted bg-muted/50 cursor-not-allowed' : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50',
         )}
       >
         {loading ? (
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
         ) : (
           <>
-            <UploadCloud className="mb-2 h-8 w-8 text-muted-foreground" />
-            <span className="text-sm text-muted-foreground">
-              {isAr ? 'اضغط لرفع صورة' : 'Click to upload'}
-            </span>
-            <span className="mt-1 text-[10px] text-muted-foreground/60">PNG, JPG, WEBP · 10 MB max</span>
+            <UploadCloud className="text-muted-foreground mb-2 h-8 w-8" />
+            <span className="text-muted-foreground text-sm">{isAr ? 'اضغط لرفع صورة' : 'Click to upload'}</span>
+            <span className="text-muted-foreground/60 mt-1 text-[10px]">PNG, JPG, WEBP · 10 MB max</span>
           </>
         )}
       </div>
 
-      <Input
-        ref={inputRef}
-        type="file"
-        accept={accept}
-        className="hidden"
-        onChange={handleFileChange}
-        disabled={loading}
-      />
+      <Input ref={inputRef} type="file" accept={accept} className="hidden" onChange={handleFileChange} disabled={loading} />
     </div>
   );
 }

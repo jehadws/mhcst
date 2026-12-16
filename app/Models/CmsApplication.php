@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CmsApplication extends Model
 {
@@ -26,7 +27,13 @@ class CmsApplication extends Model
         'user_id',
         'draft_token',
         'department_id',
+        'program_id',
+        'term_id',
         'level_id',
+        'applicant_type',
+        'is_international',
+        'reviewed_by',
+        'reviewed_at',
         'form_data',
         'status',
         'rejected_reason',
@@ -38,6 +45,8 @@ class CmsApplication extends Model
         return [
             'form_data' => 'array',
             'submitted_at' => 'datetime',
+            'reviewed_at' => 'datetime',
+            'is_international' => 'boolean',
         ];
     }
 
@@ -51,9 +60,29 @@ class CmsApplication extends Model
         return $this->belongsTo(CmsDepartment::class, 'department_id');
     }
 
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(CmsProgram::class, 'program_id');
+    }
+
     public function level(): BelongsTo
     {
         return $this->belongsTo(CmsLevel::class, 'level_id');
+    }
+
+    public function term(): BelongsTo
+    {
+        return $this->belongsTo(CmsTerm::class, 'term_id');
+    }
+
+    public function reviewedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(CmsApplicationDocument::class, 'application_id');
     }
 
     /**

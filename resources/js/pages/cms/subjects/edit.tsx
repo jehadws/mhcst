@@ -11,7 +11,8 @@ import { CmsDepartment, CmsSubject } from '@/types/cms';
 import { Head, Link, useForm } from '@inertiajs/react';
 
 export default function SubjectEdit({ subject, departments }: { subject: CmsSubject; departments: CmsDepartment[] }) {
-  const { c } = useCms();
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [
     { label: c.nav.subjects, href: '/cms/subjects' },
@@ -19,12 +20,16 @@ export default function SubjectEdit({ subject, departments }: { subject: CmsSubj
   ]);
 
   const { data, setData, put, processing, errors } = useForm({
-    department_id: String(subject.department_id),
+    department_id: subject.department_id != null ? String(subject.department_id) : '',
     code: subject.code,
     name: subject.name,
+    name_en: subject.name_en ?? '',
     credits: String(subject.credits),
+    theory_hours: String(subject.theory_hours ?? 0),
+    practical_hours: String(subject.practical_hours ?? 0),
     has_lab: subject.has_lab,
     semester: subject.semester,
+    instruction_language: subject.instruction_language ?? 'both',
     description: subject.description || '',
   });
 
@@ -47,6 +52,7 @@ export default function SubjectEdit({ subject, departments }: { subject: CmsSubj
               value={data.department_id}
               onChange={(e) => setData('department_id', e.target.value)}
             >
+              <option value="">{ar ? 'مقرر عام مشترك على مستوى الكلية' : 'Shared / College-wide Subject'}</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -66,6 +72,40 @@ export default function SubjectEdit({ subject, departments }: { subject: CmsSubj
               <Label htmlFor="name">{c.subjects.name}</Label>
               <Input id="name" value={data.name} onChange={(e) => setData('name', e.target.value)} />
               {errors.name && <p className="text-destructive mt-1 text-xs">{errors.name}</p>}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            <div>
+              <Label htmlFor="name_en">{ar ? 'اسم المادة (إنجليزي)' : 'Name (EN)'}</Label>
+              <Input id="name_en" value={data.name_en} onChange={(e) => setData('name_en', e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="theory_hours">{ar ? 'ساعات نظرية' : 'Theory hrs'}</Label>
+              <Input id="theory_hours" type="number" min="0" value={data.theory_hours} onChange={(e) => setData('theory_hours', e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="practical_hours">{ar ? 'ساعات عملية' : 'Practical hrs'}</Label>
+              <Input
+                id="practical_hours"
+                type="number"
+                min="0"
+                value={data.practical_hours}
+                onChange={(e) => setData('practical_hours', e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="instruction_language">{ar ? 'لغة التدريس' : 'Language'}</Label>
+              <select
+                id="instruction_language"
+                className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"
+                value={data.instruction_language}
+                onChange={(e) => setData('instruction_language', e.target.value as typeof data.instruction_language)}
+              >
+                <option value="both">{ar ? 'العربية والإنجليزية' : 'Arabic & English'}</option>
+                <option value="ar">{ar ? 'العربية' : 'Arabic'}</option>
+                <option value="en">{ar ? 'الإنجليزية' : 'English'}</option>
+              </select>
             </div>
           </div>
 

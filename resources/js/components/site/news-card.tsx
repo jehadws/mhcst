@@ -38,12 +38,9 @@ export function NewsCard({ post, index = 0, className }: NewsCardProps) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-6 text-start">
-        <span className="text-muted-foreground text-xs font-medium leading-normal">{formatNewsDate(post.published_at, locale)}</span>
-        <h3 className="font-display text-foreground group-hover:text-accent text-lg font-bold leading-snug transition-colors">
-          {newsTitle(post)}
-        </h3>
+        <span className="text-muted-foreground text-xs leading-normal font-medium">{formatNewsDate(post.published_at, locale)}</span>
+        <h3 className="font-display text-foreground group-hover:text-accent text-lg leading-snug font-bold transition-colors">{newsTitle(post)}</h3>
       </div>
     </Link>
   );
 }
-

@@ -1,7 +1,7 @@
 import { useSite } from '@/context/site-context';
-import { useRef } from 'react';
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from '@inertiajs/react';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useRef } from 'react';
 
 export function Scholarships() {
   const { t, isRTL } = useSite();
@@ -18,7 +18,7 @@ export function Scholarships() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl text-start">
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold leading-snug sm:text-4xl">
+            <h2 className="font-display text-2xl leading-snug font-extrabold sm:text-3xl sm:text-4xl">
               {t.scholarships.title} <span className="text-accent">{t.scholarships.titleAccent}</span>
             </h2>
             <p className="text-hero-foreground/75 mt-4 text-base leading-normal">{t.scholarships.description}</p>
@@ -49,10 +49,7 @@ export function Scholarships() {
           </div>
         </div>
 
-        <div
-          ref={scroller}
-          className="mt-12 flex snap-x gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
+        <div ref={scroller} className="mt-12 flex snap-x gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {t.scholarships.items.map((s) => (
             <article
               key={s.title}
@@ -61,7 +58,7 @@ export function Scholarships() {
               <span className="bg-accent text-accent-foreground inline-flex w-fit rounded-full px-3 py-1 text-sm font-extrabold shadow-sm">
                 {s.badge}
               </span>
-              <h3 className="font-display mt-5 text-lg font-bold leading-snug">{s.title}</h3>
+              <h3 className="font-display mt-5 text-lg leading-snug font-bold">{s.title}</h3>
               <p className="text-hero-foreground/70 mt-3 flex-1 text-sm leading-normal">{s.description}</p>
               <Link
                 href="/contact"

@@ -20,6 +20,20 @@ class CmsStudent extends Model
         'email',
         'phone',
         'level_id',
+        'program_id',
+        'admission_term_id',
+        'advisor_id',
+        'admission_type',
+        'is_international',
+        'nationality',
+        'national_id',
+        'passport_no',
+        'previous_qualification',
+        'previous_institution',
+        'qualification_year',
+        'graduated_at',
+        'graduation_term_id',
+        'graduation_gpa',
         'enrollment_date',
         'status',
         'gender',
@@ -33,6 +47,9 @@ class CmsStudent extends Model
         return [
             'enrollment_date' => 'date',
             'birth_date' => 'date',
+            'is_international' => 'boolean',
+            'graduated_at' => 'date',
+            'graduation_gpa' => 'decimal:2',
             'deleted_at' => 'datetime',
         ];
     }
@@ -47,9 +64,69 @@ class CmsStudent extends Model
         return $this->belongsTo(CmsLevel::class, 'level_id');
     }
 
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(CmsProgram::class, 'program_id');
+    }
+
+    public function advisor(): BelongsTo
+    {
+        return $this->belongsTo(CmsTeacher::class, 'advisor_id');
+    }
+
     public function enrollments(): HasMany
     {
         return $this->hasMany(CmsEnrollment::class, 'student_id');
+    }
+
+    public function admissionTerm(): BelongsTo
+    {
+        return $this->belongsTo(CmsTerm::class, 'admission_term_id');
+    }
+
+    public function graduationTerm(): BelongsTo
+    {
+        return $this->belongsTo(CmsTerm::class, 'graduation_term_id');
+    }
+
+    public function applicationDocuments(): HasMany
+    {
+        return $this->hasMany(CmsApplicationDocument::class, 'student_id');
+    }
+
+    public function transferCredits(): HasMany
+    {
+        return $this->hasMany(CmsTransferCredit::class, 'student_id');
+    }
+
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(CmsStudentStatusChange::class, 'student_id');
+    }
+
+    public function gradeAppeals(): HasMany
+    {
+        return $this->hasMany(CmsGradeAppeal::class, 'student_id');
+    }
+
+    public function conductCases(): HasMany
+    {
+        return $this->hasMany(CmsConductCase::class, 'student_id');
+    }
+
+    public function supportRecords(): HasMany
+    {
+        return $this->hasMany(CmsStudentSupportRecord::class, 'student_id');
+    }
+
+    public function graduationProjectMembers(): HasMany
+    {
+        return $this->hasMany(CmsGraduationProjectMember::class, 'student_id');
+    }
+
+    public function graduateOutcomes(): HasMany
+    {
+        return $this->hasMany(CmsGraduateOutcome::class, 'student_id');
     }
 
     /**

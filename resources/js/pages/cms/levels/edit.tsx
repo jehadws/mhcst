@@ -5,23 +5,27 @@ import { useCms } from '@/hooks/use-cms';
 import AppLayout from '@/layouts/app-layout';
 import { cmsBreadcrumbs } from '@/lib/cms-helpers';
 import { BreadcrumbItem } from '@/types';
-import { CmsDepartment, CmsLevel } from '@/types/cms';
+import { CmsDepartment, CmsLevel, CmsProgram } from '@/types/cms';
 import { Head, Link, useForm } from '@inertiajs/react';
 
-export default function LevelEdit({ level, departments }: { level: CmsLevel; departments: CmsDepartment[] }) {
-  const { c } = useCms();
+export default function LevelEdit({ level, departments, programs = [] }: { level: CmsLevel; departments: CmsDepartment[]; programs?: CmsProgram[] }) {
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [
     { label: c.nav.levels, href: '/cms/levels' },
     { label: c.levels.editTitle, href: `/cms/levels/${level.id}/edit` },
   ]);
 
-  const { data, setData, put, processing } = useForm({
+  const { data, setData, put, processing, errors } = useForm({
     department_id: String(level.department_id),
+    program_id: level.program_id ? String(level.program_id) : '',
     year: String(level.year),
     section: level.section,
     capacity: String(level.capacity),
   });
+
+  const deptPrograms = programs.filter((p) => String(p.department_id) === data.department_id);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +44,7 @@ export default function LevelEdit({ level, departments }: { level: CmsLevel; dep
               id="department_id"
               className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"
               value={data.department_id}
-              onChange={(e) => setData('department_id', e.target.value)}
+              onChange={(e) => setData({ ...data, department_id: e.target.value, program_id: '' })}
             >
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -49,6 +53,26 @@ export default function LevelEdit({ level, departments }: { level: CmsLevel; dep
               ))}
             </select>
           </div>
+
+          {deptPrograms.length > 0 && (
+            <div>
+              <Label htmlFor="program_id">{ar ? 'الشعبة / البرنامج (اختياري)' : 'Program / Track (optional)'}</Label>
+              <select
+                id="program_id"
+                className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"
+                value={data.program_id}
+                onChange={(e) => setData('program_id', e.target.value)}
+              >
+                <option value="">—</option>
+                {deptPrograms.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {ar ? p.name : p.name_en || p.name}
+                  </option>
+                ))}
+              </select>
+              {errors.program_id && <p className="text-destructive mt-1 text-xs">{errors.program_id}</p>}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             <div>

@@ -1,34 +1,26 @@
-"use client"
+'use client';
 
-import { Button } from "@/components/ui/button"
-import { useSite } from "@/context/site-context"
-import { ArrowRight } from "lucide-react"
+import { Button } from '@/components/ui/button';
+import { useSite } from '@/context/site-context';
+import { ArrowRight } from 'lucide-react';
 
 interface FormHeaderProps {
-  title: string
-  description?: string
-  onCancel: () => void
-  onSave: (e: React.FormEvent) => void
-  saveLabel?: string
-  showReturn?: boolean
+  title: string;
+  description?: string;
+  onCancel: () => void;
+  onSave: (e: React.FormEvent) => void;
+  saveLabel?: string;
+  showReturn?: boolean;
   form: {
-    processing: boolean
-    hasErrors: boolean
-  }
+    processing: boolean;
+    hasErrors: boolean;
+  };
 }
 
-export default function FormHeader({
-  title,
-  description,
-  onCancel,
-  onSave,
-  saveLabel,
-  showReturn = true,
-  form,
-}: FormHeaderProps) {
-  const { t } = useSite()
-  const d = t.dashboard
-  const label = saveLabel ?? d.form.buttons.save
+export default function FormHeader({ title, description, onCancel, onSave, saveLabel, showReturn = true, form }: FormHeaderProps) {
+  const { t } = useSite();
+  const d = t.dashboard;
+  const label = saveLabel ?? d.form.buttons.save;
 
   return (
     <div className="border-b">
@@ -41,13 +33,13 @@ export default function FormHeader({
           )}
           <div>
             <h1 className="text-xl font-semibold">{title}</h1>
-            {description && <p className="text-sm text-muted-foreground">{description}</p>}
+            {description && <p className="text-muted-foreground text-sm">{description}</p>}
           </div>
         </div>
-        <Button onClick={onSave} disabled={form.processing || form.hasErrors} type="submit" variant={"default"}>
+        <Button onClick={onSave} disabled={form.processing || form.hasErrors} type="submit" variant={'default'}>
           {label}
         </Button>
       </div>
     </div>
-  )
+  );
 }

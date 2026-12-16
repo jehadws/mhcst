@@ -5,13 +5,24 @@ import { useCms } from '@/hooks/use-cms';
 import AppLayout from '@/layouts/app-layout';
 import { cmsBreadcrumbs, dayLabel, sessionTypeLabel } from '@/lib/cms-helpers';
 import { BreadcrumbItem } from '@/types';
-import { CmsLevel, CmsSubject, CmsTeacher } from '@/types/cms';
+import { CmsFacility, CmsLevel, CmsSubject, CmsTeacher } from '@/types/cms';
 import { Head, Link, useForm } from '@inertiajs/react';
 
 const DAY_KEYS = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday'] as const;
 
-export default function ScheduleCreate({ subjects, teachers, levels }: { subjects: CmsSubject[]; teachers: CmsTeacher[]; levels: CmsLevel[] }) {
-  const { c } = useCms();
+export default function ScheduleCreate({
+  subjects,
+  teachers,
+  levels,
+  facilities = [],
+}: {
+  subjects: CmsSubject[];
+  teachers: CmsTeacher[];
+  levels: CmsLevel[];
+  facilities?: CmsFacility[];
+}) {
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [
     { label: c.nav.schedules, href: '/cms/schedules' },
@@ -22,12 +33,13 @@ export default function ScheduleCreate({ subjects, teachers, levels }: { subject
     subject_id: subjects[0]?.id ? String(subjects[0].id) : '',
     teacher_id: '',
     level_id: levels[0]?.id ? String(levels[0].id) : '',
+    facility_id: '',
     day: 'saturday',
     start_time: '09:00',
     end_time: '10:30',
     room: 'Lab 1',
     type: 'lecture',
-    academic_year: '2025-2026',
+    academic_year: '2026-2027',
     semester: 'first',
   });
 
@@ -134,10 +146,27 @@ export default function ScheduleCreate({ subjects, teachers, levels }: { subject
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <Label htmlFor="room">{c.schedules.room}</Label>
               <Input id="room" value={data.room} onChange={(e) => setData('room', e.target.value)} placeholder={c.schedules.roomPlaceholder} />
+            </div>
+
+            <div>
+              <Label htmlFor="facility_id">{ar ? 'المرفق / المعمل' : 'Facility / Lab'}</Label>
+              <select
+                id="facility_id"
+                className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"
+                value={data.facility_id}
+                onChange={(e) => setData('facility_id', e.target.value)}
+              >
+                <option value="">—</option>
+                {facilities.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>

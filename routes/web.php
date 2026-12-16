@@ -4,18 +4,23 @@ use App\Http\Controllers\ApplicationStatusController;
 use App\Http\Controllers\BannerController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\BlogPostController;
+use App\Http\Controllers\Cms\CmsAcademicLifeController;
 use App\Http\Controllers\Cms\CmsApplicationController;
 use App\Http\Controllers\Cms\CmsAttendanceController;
 use App\Http\Controllers\Cms\CmsAuditLogController;
 use App\Http\Controllers\Cms\CmsDepartmentController;
 use App\Http\Controllers\Cms\CmsEnrollmentController;
+use App\Http\Controllers\Cms\CmsFacilityController;
 use App\Http\Controllers\Cms\CmsGradeController;
 use App\Http\Controllers\Cms\CmsLevelController;
+use App\Http\Controllers\Cms\CmsPartnerController;
+use App\Http\Controllers\Cms\CmsProgramController;
 use App\Http\Controllers\Cms\CmsReportController;
 use App\Http\Controllers\Cms\CmsScheduleController;
 use App\Http\Controllers\Cms\CmsSettingController;
 use App\Http\Controllers\Cms\CmsStudentController;
 use App\Http\Controllers\Cms\CmsStudentSearchController;
+use App\Http\Controllers\Cms\CmsStudentServicesController;
 use App\Http\Controllers\Cms\CmsSubjectController;
 use App\Http\Controllers\Cms\CmsTeacherController;
 use App\Http\Controllers\DashboardController;
@@ -132,6 +137,9 @@ Route::middleware(['auth', 'dashboard.role'])->group(function () {
         Route::get('dashboard/my-grades', MyGradesController::class)
             ->middleware('dashboard.access:student')
             ->name('dashboard.my-grades');
+        Route::post('dashboard/grade-appeals', [MyGradesController::class, 'storeAppeal'])
+            ->middleware('dashboard.access:student')
+            ->name('dashboard.grade-appeals.store');
 
         Route::get('dashboard/subject-registration', [SubjectRegistrationController::class, 'index'])
             ->middleware('dashboard.access:student')
@@ -281,6 +289,11 @@ Route::middleware(['auth', 'dashboard.role'])->group(function () {
         // Global top-bar student search: scoped by CmsAuthorizationService.
         Route::get('search/students', CmsStudentSearchController::class)->name('students.search');
 
+        // Academic life & advising office hours (teachers manage own office hours; managers manage all)
+        Route::get('academic-life', [CmsAcademicLifeController::class, 'index'])->name('academic-life.index');
+        Route::post('office-hours', [CmsAcademicLifeController::class, 'storeOfficeHour'])->name('office-hours.store');
+        Route::delete('office-hours/{officeHour}', [CmsAcademicLifeController::class, 'destroyOfficeHour'])->name('office-hours.destroy');
+
         // Admin + Manager: full academic management
         Route::middleware(['cms.manage'])->group(function () {
             // Admission queue: dedicated accept/reject/review path for
@@ -297,8 +310,47 @@ Route::middleware(['auth', 'dashboard.role'])->group(function () {
             Route::post('applications/{application}/review', [CmsApplicationController::class, 'review'])
                 ->whereNumber('application')
                 ->name('applications.review');
+            Route::patch('applications/{application}/documents/{document}', [CmsApplicationController::class, 'updateDocument'])
+                ->whereNumber(['application', 'document'])
+                ->name('applications.documents.update');
 
             Route::resource('departments', CmsDepartmentController::class);
+            Route::get('programs', [CmsProgramController::class, 'index'])->name('programs.index');
+            Route::post('programs', [CmsProgramController::class, 'store'])->name('programs.store');
+            Route::put('programs/{program}', [CmsProgramController::class, 'update'])->name('programs.update');
+            Route::delete('programs/{program}', [CmsProgramController::class, 'destroy'])->name('programs.destroy');
+            Route::post('programs/{program}/subjects', [CmsProgramController::class, 'syncSubject'])->name('programs.subjects.sync');
+            Route::delete('programs/{program}/subjects/{subject}', [CmsProgramController::class, 'detachSubject'])->name('programs.subjects.detach');
+
+            Route::get('facilities', [CmsFacilityController::class, 'index'])->name('facilities.index');
+            Route::post('facilities', [CmsFacilityController::class, 'store'])->name('facilities.store');
+            Route::put('facilities/{facility}', [CmsFacilityController::class, 'update'])->name('facilities.update');
+            Route::delete('facilities/{facility}', [CmsFacilityController::class, 'destroy'])->name('facilities.destroy');
+
+            Route::get('partners', [CmsPartnerController::class, 'index'])->name('partners.index');
+            Route::post('partners', [CmsPartnerController::class, 'store'])->name('partners.store');
+            Route::delete('partners/{partner}', [CmsPartnerController::class, 'destroy'])->name('partners.destroy');
+            Route::post('partners/{partner}/departments', [CmsPartnerController::class, 'linkDepartment'])->name('partners.departments.link');
+            Route::post('field-trainings', [CmsPartnerController::class, 'storeFieldTraining'])->name('field-trainings.store');
+            Route::patch('field-trainings/{fieldTraining}', [CmsPartnerController::class, 'updateFieldTraining'])->name('field-trainings.update');
+            Route::post('graduate-outcomes', [CmsPartnerController::class, 'storeGraduateOutcome'])->name('graduate-outcomes.store');
+            Route::delete('graduate-outcomes/{graduateOutcome}', [CmsPartnerController::class, 'destroyGraduateOutcome'])->name('graduate-outcomes.destroy');
+
+            Route::get('student-services', [CmsStudentServicesController::class, 'index'])->name('student-services.index');
+            Route::patch('grade-appeals/{appeal}', [CmsStudentServicesController::class, 'resolveAppeal'])->name('grade-appeals.resolve');
+            Route::post('conduct-cases', [CmsStudentServicesController::class, 'storeConductCase'])->name('conduct-cases.store');
+            Route::patch('conduct-cases/{conductCase}', [CmsStudentServicesController::class, 'decideConductCase'])->name('conduct-cases.decide');
+            Route::post('support-records', [CmsStudentServicesController::class, 'storeSupportRecord'])->name('support-records.store');
+            Route::post('status-changes', [CmsStudentServicesController::class, 'storeStatusChange'])->name('status-changes.store');
+            Route::post('transfer-credits', [CmsStudentServicesController::class, 'storeTransferCredit'])->name('transfer-credits.store');
+
+            Route::post('activities', [CmsAcademicLifeController::class, 'storeActivity'])->name('activities.store');
+            Route::post('activities/{activity}/participants', [CmsAcademicLifeController::class, 'addActivityParticipant'])->name('activities.participants.store');
+            Route::post('graduation-projects', [CmsAcademicLifeController::class, 'storeProject'])->name('graduation-projects.store');
+            Route::post('graduation-projects/{project}/members', [CmsAcademicLifeController::class, 'addProjectMember'])->name('graduation-projects.members.store');
+            Route::post('resources', [CmsAcademicLifeController::class, 'storeResource'])->name('resources.store');
+            Route::delete('resources/{resource}', [CmsAcademicLifeController::class, 'destroyResource'])->name('resources.destroy');
+            Route::post('brochures', [CmsAcademicLifeController::class, 'storeBrochure'])->name('brochures.store');
             Route::resource('levels', CmsLevelController::class);
             Route::get('levels/{level}/students-print', [CmsLevelController::class, 'studentsPrint'])
                 ->whereNumber('level')

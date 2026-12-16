@@ -66,6 +66,11 @@ class CmsSettingController extends Controller
                 // is missing, so it only applies alongside a semester end date.
                 ...$request->filled('semester_end') ? ['before_or_equal:semester_end'] : [],
             ],
+            'classes_start_at' => ['nullable', 'date'],
+            'classes_end_at' => ['nullable', 'date', 'after_or_equal:classes_start_at'],
+            'midterm_starts_at' => ['nullable', 'date'],
+            'final_exams_start_at' => ['nullable', 'date'],
+            'grades_due_at' => ['nullable', 'date'],
             'admission_open' => ['boolean'],
             'admission_opens_at' => ['nullable', 'date'],
             'admission_closes_at' => ['nullable', 'date', 'after_or_equal:admission_opens_at'],

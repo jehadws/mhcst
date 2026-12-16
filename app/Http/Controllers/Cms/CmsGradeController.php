@@ -181,7 +181,7 @@ class CmsGradeController extends Controller
         return CmsSpreadsheetService::downloadXlsx(
             'grades-export-'.now()->format('Ymd-His').'.xlsx',
             $title,
-            ['رقم القيد', 'اسم الطالب', 'رمز المادة', 'اسم المادة', 'النصفي (30%)', 'النهائي (40%)', 'الواجبات (15%)', 'المشاريع (10%)', 'المشاركة (5%)', 'المجموع', 'التقدير'],
+            ['رقم القيد', 'اسم الطالب', 'رمز المادة', 'اسم المادة', 'النصفي (30%)', 'النهائي (50%)', 'الواجبات (10%)', 'المشاريع والمعمل (5%)', 'المشاركة (5%)', 'المجموع', 'التقدير'],
             $enrollments->map(fn (CmsEnrollment $enrollment) => [
                 $enrollment->student?->student_no ?? '',
                 $enrollment->student?->name ?? '',

@@ -1,24 +1,24 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import Editor from '@/components/editor';
 import FormField from '@/components/shared/form-field';
 import FormHeader from '@/components/shared/form-header';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
-import Editor from '@/components/editor';
 import { useSite } from '@/context/site-context';
+import AppLayout from '@/layouts/app-layout';
+import { cn } from '@/lib/utils';
+import { Head, useForm, usePage } from '@inertiajs/react';
+import { toast } from 'sonner';
 
 type SiteContent = {
   id: number;
   slug: string;
   title: string;
   content: string;
-}
+};
 
 type FormValues = {
   title: string;
   content: string;
-}
+};
 
 export default function EditSiteContentPage() {
   const { t } = useSite();
@@ -27,7 +27,7 @@ export default function EditSiteContentPage() {
 
   const breadcrumbs = [
     { title: d.sidebar.items.dashboard, href: '/dashboard' },
-    { title: content.title, href: `/dashboard/pages/${content.slug}` }
+    { title: content.title, href: `/dashboard/pages/${content.slug}` },
   ];
 
   const form = useForm<FormValues>({
@@ -72,30 +72,19 @@ export default function EditSiteContentPage() {
         />
 
         <div className="grid grid-cols-1 gap-6">
-          <FormField
-            label={d.form.labels.title}
-            error={form.errors.title}
-            className="mb-6"
-          >
+          <FormField label={d.form.labels.title} error={form.errors.title} className="mb-6">
             <Input
               id="title"
               name="title"
               value={form.data.title || ''}
-              onChange={(e) => handleInputChange("title", e.target.value)}
+              onChange={(e) => handleInputChange('title', e.target.value)}
               className={cn(form.errors.title && 'border-destructive')}
               required
             />
           </FormField>
 
-          <FormField
-            label={d.form.labels.content}
-            htmlFor="content"
-            error={form.errors.content}
-          >
-            <Editor
-              content={form.data.content || ''}
-              onChange={(value) => handleInputChange("content", value)}
-            />
+          <FormField label={d.form.labels.content} htmlFor="content" error={form.errors.content}>
+            <Editor content={form.data.content || ''} onChange={(value) => handleInputChange('content', value)} />
           </FormField>
         </div>
       </div>

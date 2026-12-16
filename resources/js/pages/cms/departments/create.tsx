@@ -34,12 +34,12 @@ export default function DepartmentCreate({ teachers }: { teachers: CmsTeacher[] 
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title={c.departments.addTitle} />
       <div className="mx-auto max-w-2xl p-4 sm:p-6">
-        <h1 className="mb-6 font-display text-2xl sm:text-3xl font-extrabold leading-snug">{c.departments.addHeading}</h1>
-        <form onSubmit={submit} className="space-y-5 rounded-xl border bg-card p-4 sm:p-6">
+        <h1 className="font-display mb-6 text-2xl leading-snug font-extrabold sm:text-3xl">{c.departments.addHeading}</h1>
+        <form onSubmit={submit} className="bg-card space-y-5 rounded-xl border p-4 sm:p-6">
           <div>
             <Label htmlFor="name">{c.departments.name}</Label>
             <Input id="name" value={data.name} onChange={(e) => setData('name', e.target.value)} placeholder={c.departments.namePlaceholder} />
-            {errors.name && <p className="mt-1 text-xs text-destructive">{errors.name}</p>}
+            {errors.name && <p className="text-destructive mt-1 text-xs">{errors.name}</p>}
           </div>
 
           <div>
@@ -66,7 +66,7 @@ export default function DepartmentCreate({ teachers }: { teachers: CmsTeacher[] 
 
           <div>
             <ImageUploader value={data.image} onChange={(path) => setData('image', path)} folder="departments" label={c.departments.image} />
-            {errors.image && <p className="mt-1 text-xs text-destructive">{errors.image}</p>}
+            {errors.image && <p className="text-destructive mt-1 text-xs">{errors.image}</p>}
           </div>
 
           <div className="flex items-center gap-3 pt-4">

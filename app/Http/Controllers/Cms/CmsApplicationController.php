@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Cms;
 
 use App\Http\Controllers\Controller;
 use App\Models\CmsApplication;
+use App\Models\CmsApplicationDocument;
 use App\Services\CmsAdmissionService;
 use App\Services\CmsApplicationNotifier;
 use App\Services\CmsAuthorizationService;
@@ -32,7 +33,7 @@ class CmsApplicationController extends Controller
 
         $query = CmsApplication::query()
             ->notDraft()
-            ->with(['user', 'level.department']);
+            ->with(['user', 'level.department', 'program', 'documents.documentType']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->string('status'));
@@ -220,6 +221,29 @@ class CmsApplicationController extends Controller
             ->all();
     }
 
+    public function updateDocument(Request $request, CmsApplication $application, CmsApplicationDocument $document)
+    {
+        $this->cmsAuth->ensureCanManage(auth()->user());
+
+        abort_unless((int) $document->application_id === (int) $application->id, 404);
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:pending,received,verified,rejected,expired'],
+            'copies_received' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'original_received' => ['nullable', 'boolean'],
+            'expires_at' => ['nullable', 'date'],
+            'notes' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $document->update([
+            ...$validated,
+            'verified_by' => $validated['status'] === 'verified' ? auth()->id() : $document->verified_by,
+            'verified_at' => $validated['status'] === 'verified' ? now() : $document->verified_at,
+        ]);
+
+        return redirect()->back()->with('success', 'تم تحديث حالة المستند بنجاح. — Document status updated.');
+    }
+
     /**
      * Present an application for the queue: applicant fields resolved from
      * form_data with a user fallback, plus the one-tap WhatsApp payload.
@@ -234,18 +258,40 @@ class CmsApplicationController extends Controller
         return [
             'id' => $application->id,
             'status' => $application->status,
+            'applicant_type' => $application->applicant_type ?? 'new',
+            'is_international' => (bool) $application->is_international,
             'rejected_reason' => $application->rejected_reason,
             'submitted_at' => $application->submitted_at?->toIso8601String(),
             'applicant' => [
                 'name' => $formData['name'] ?? $application->user?->name,
                 'email' => $formData['email'] ?? $application->user?->email,
                 'phone' => $formData['phone'] ?? null,
+                'nationality' => $formData['nationality'] ?? null,
+                'national_id' => $formData['national_id'] ?? null,
+                'passport_no' => $formData['passport_no'] ?? null,
+                'previous_qualification' => $formData['previous_qualification'] ?? null,
+                'previous_institution' => $formData['previous_institution'] ?? null,
             ],
             'department' => $application->level?->department?->name,
+            'program' => $application->program?->name ?? $application->level?->program?->name,
             'level' => $application->level === null ? null : [
                 'year' => (int) $application->level->year,
                 'section' => $application->level->section,
             ],
+            'documents' => $application->documents->map(fn (CmsApplicationDocument $doc) => [
+                'id' => $doc->id,
+                'status' => $doc->status,
+                'copies_received' => (int) $doc->copies_received,
+                'original_received' => (bool) $doc->original_received,
+                'expires_at' => $doc->expires_at?->toDateString(),
+                'notes' => $doc->notes,
+                'type' => $doc->documentType === null ? null : [
+                    'code' => $doc->documentType->code,
+                    'name' => $doc->documentType->name,
+                    'must_be_original' => (bool) $doc->documentType->must_be_original,
+                    'copies_required' => (int) $doc->documentType->copies_required,
+                ],
+            ])->values()->all(),
             'student_no' => $application->user?->student?->student_no,
             'wa_link' => $wa['link'],
             'wa_message' => $wa['message'],

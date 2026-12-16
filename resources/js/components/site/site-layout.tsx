@@ -6,26 +6,21 @@ import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
 type SiteLayoutProps = {
-    children: ReactNode;
-    headerVariant?: 'overlay' | 'solid';
+  children: ReactNode;
+  headerVariant?: 'overlay' | 'solid';
 };
 
 export function SiteLayout({ children, headerVariant = 'overlay' }: SiteLayoutProps) {
-    const { locale } = useSite();
+  const { locale } = useSite();
 
-    return (
-        <div
-            className={cn(
-                'bg-paper text-ink flex min-h-screen flex-col',
-                locale === 'ar' ? 'font-site' : 'font-site-latin',
-            )}
-        >
-            <SiteHeader variant={headerVariant} />
-            <main id="main-content" className="flex-1">
-                {children}
-            </main>
-            <SiteFooter />
-            <FloatingButtons />
-        </div>
-    );
+  return (
+    <div className={cn('bg-paper text-ink flex min-h-screen flex-col', locale === 'ar' ? 'font-site' : 'font-site-latin')}>
+      <SiteHeader variant={headerVariant} />
+      <main id="main-content" className="flex-1">
+        {children}
+      </main>
+      <SiteFooter />
+      <FloatingButtons />
+    </div>
+  );
 }

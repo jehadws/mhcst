@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Cms;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cms\StoreScheduleRequest;
+use App\Models\CmsFacility;
 use App\Models\CmsLevel;
 use App\Models\CmsSchedule;
 use App\Models\CmsStudent;
@@ -23,7 +24,7 @@ class CmsScheduleController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = CmsSchedule::with(['subject', 'teacher', 'level.department']);
+        $query = CmsSchedule::with(['subject', 'teacher', 'level.department', 'facility']);
         $this->cmsAuth->scopeSchedulesForUser($query, auth()->user());
 
         if ($request->filled('level_id')) {
@@ -52,7 +53,8 @@ class CmsScheduleController extends Controller
         return Inertia::render('cms/schedules/create', [
             'subjects' => CmsSubject::get(['id', 'code', 'name']),
             'teachers' => CmsTeacher::where('status', 'active')->get(['id', 'name']),
-            'levels' => CmsLevel::with('department')->get(),
+            'levels' => CmsLevel::with(['department', 'program:id,name'])->get(),
+            'facilities' => CmsFacility::where('is_active', true)->orderBy('name')->get(['id', 'name', 'code', 'type', 'capacity']),
         ]);
     }
 
@@ -86,7 +88,7 @@ class CmsScheduleController extends Controller
     {
         $this->cmsAuth->ensureTeacherCanViewSchedule(auth()->user(), $schedule);
 
-        $schedule->load(['subject', 'teacher', 'level.department']);
+        $schedule->load(['subject', 'teacher', 'level.department', 'facility']);
 
         return Inertia::render('cms/schedules/show', [
             'schedule' => $schedule,
@@ -102,7 +104,7 @@ class CmsScheduleController extends Controller
     {
         $this->cmsAuth->ensureTeacherCanViewSchedule(auth()->user(), $schedule);
 
-        $schedule->load(['subject', 'teacher', 'level.department']);
+        $schedule->load(['subject', 'teacher', 'level.department', 'facility']);
 
         $students = CmsStudent::query()
             ->where('level_id', $schedule->level_id)
@@ -129,7 +131,8 @@ class CmsScheduleController extends Controller
             'schedule' => $schedule,
             'subjects' => CmsSubject::get(['id', 'code', 'name']),
             'teachers' => CmsTeacher::where('status', 'active')->get(['id', 'name']),
-            'levels' => CmsLevel::with('department')->get(),
+            'levels' => CmsLevel::with(['department', 'program:id,name'])->get(),
+            'facilities' => CmsFacility::where('is_active', true)->orderBy('name')->get(['id', 'name', 'code', 'type', 'capacity']),
         ]);
     }
 

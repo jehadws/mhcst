@@ -188,7 +188,7 @@ test('my grades page renders graded enrollments and gpa', function () {
         'source' => 'self',
     ]);
 
-    // 90*0.30 + 95*0.40 + 90*0.15 + 100*0.10 + 80*0.05 = 92.50 → A
+    // 90*0.30 + 95*0.50 + 90*0.10 + 100*0.05 + 80*0.05 = 92.50 → A
     CmsGrade::create([
         'enrollment_id' => $activeEnrollment->id,
         'midterm' => 90,
@@ -199,7 +199,7 @@ test('my grades page renders graded enrollments and gpa', function () {
         'entered_at' => now(),
     ]);
 
-    // 60*0.30 + 55*0.40 + 60*0.15 + 60*0.10 + 60*0.05 = 58.00 → F
+    // 60*0.30 + 55*0.50 + 60*0.10 + 60*0.05 + 60*0.05 = 57.50 → F
     CmsGrade::create([
         'enrollment_id' => $completedEnrollment->id,
         'midterm' => 60,
@@ -220,7 +220,7 @@ test('my grades page renders graded enrollments and gpa', function () {
             ->where('grades.0.subject.code', 'MG301')
             ->where('grades.0.grade.grade_letter', 'A')
             ->where('grades.1.grade.grade_letter', 'F')
-            ->where('gpa', 75.25)
+            ->where('gpa', 75)
         );
 });
 

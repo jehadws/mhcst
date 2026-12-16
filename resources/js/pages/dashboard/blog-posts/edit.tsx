@@ -1,7 +1,7 @@
-import AppLayout from "@/layouts/app-layout";
-import { BlogPost, BreadcrumbItem } from "@/types";
-import { Head } from "@inertiajs/react";
-import BlogPostForm from "@/components/forms/blog-post-form";
+import BlogPostForm from '@/components/forms/blog-post-form';
+import AppLayout from '@/layouts/app-layout';
+import { BlogPost, BreadcrumbItem } from '@/types';
+import { Head } from '@inertiajs/react';
 
 interface Props {
   post: BlogPost;

@@ -10,7 +10,10 @@ use App\Models\CmsEnrollment;
 use App\Models\CmsGrade;
 use App\Models\CmsGradeRevision;
 use App\Models\CmsLevel;
+use App\Models\CmsProgram;
 use App\Models\CmsStudent;
+use App\Models\CmsSubject;
+use App\Models\CmsTeacher;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\CmsAcademicSettingsService;
@@ -36,7 +39,7 @@ class CmsStudentController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = CmsStudent::with(['level.department', 'user'])->withCount('enrollments');
+        $query = CmsStudent::with(['level.department', 'program:id,name', 'advisor:id,name', 'user'])->withCount('enrollments');
         $this->cmsAuth->scopeStudentsForUser($query, auth()->user());
 
         if ($request->filled('level_id')) {
@@ -66,7 +69,9 @@ class CmsStudentController extends Controller
     public function create(): Response
     {
         return Inertia::render('cms/students/create', [
-            'levels' => CmsLevel::with('department')->get(),
+            'levels' => CmsLevel::with(['department', 'program:id,name'])->get(),
+            'programs' => CmsProgram::orderBy('sort_order')->get(['id', 'department_id', 'name']),
+            'teachers' => CmsTeacher::where('status', 'active')->orderBy('name')->get(['id', 'name', 'department_id']),
         ]);
     }
 
@@ -106,11 +111,20 @@ class CmsStudentController extends Controller
         return Inertia::render('cms/students/show', [
             'student' => $student->load([
                 'level.department',
+                'program',
+                'advisor:id,name,academic_rank',
                 'user',
                 'enrollments.subject',
                 'enrollments.grade',
                 'enrollments.attendance',
+                'transferCredits.subject:id,code,name',
+                'statusChanges.term',
+                'gradeAppeals.enrollment.subject:id,code,name',
+                'conductCases',
+                'supportRecords',
+                'applicationDocuments.documentType',
             ]),
+            'subjects' => CmsSubject::orderBy('code')->get(['id', 'code', 'name', 'credits']),
         ]);
     }
 
@@ -119,8 +133,10 @@ class CmsStudentController extends Controller
         $this->authorize('manage', CmsStudent::class);
 
         return Inertia::render('cms/students/edit', [
-            'student' => $student->load(['level', 'user']),
-            'levels' => CmsLevel::with('department')->get(),
+            'student' => $student->load(['level', 'program', 'advisor:id,name', 'user']),
+            'levels' => CmsLevel::with(['department', 'program:id,name'])->get(),
+            'programs' => CmsProgram::orderBy('sort_order')->get(['id', 'department_id', 'name']),
+            'teachers' => CmsTeacher::where('status', 'active')->orderBy('name')->get(['id', 'name', 'department_id']),
         ]);
     }
 

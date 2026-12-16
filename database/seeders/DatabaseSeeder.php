@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             BlogPostSeeder::class,
             LeadSeeder::class,
             NewsletterSubscriberSeeder::class,
+            CollegeBrochureSeeder::class,
             CmsDemoDataSeeder::class,
             NotificationTemplateSeeder::class,
         ]);

@@ -10,8 +10,8 @@ import { StatsStrip } from '@/components/site/sections/stats-strip';
 import { TrustBand } from '@/components/site/sections/trust-band';
 import { Values } from '@/components/site/sections/values';
 import { SiteLayout } from '@/components/site/site-layout';
-import type { Banner } from '@/types';
 import { type NewsPost } from '@/lib/news';
+import type { Banner } from '@/types';
 
 interface Props {
   departments?: Department[];

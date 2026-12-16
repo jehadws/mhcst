@@ -7,10 +7,10 @@ import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 type RegisterForm = {
-    name: string;
-    email: string;
-    password: string;
-    password_confirmation: string;
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
 };
 
 export default function Register() {
@@ -35,9 +35,9 @@ export default function Register() {
       <Head title={t.auth.register} />
 
       <form className="flex flex-col" onSubmit={submit}>
-        <p className="font-site-latin m-0 mb-3 text-[11px] font-bold tracking-[0.1em] text-teal-dark">{brandName}</p>
+        <p className="font-site-latin text-teal-dark m-0 mb-3 text-[11px] font-bold tracking-[0.1em]">{brandName}</p>
         <h1 className="m-0 text-[25px] font-semibold tracking-[-0.04em]">{t.auth.registerTitle}</h1>
-        <p className="m-0 mt-3 text-[13px] leading-[1.9] text-ink-muted">{t.auth.registerSubtitle}</p>
+        <p className="text-ink-muted m-0 mt-3 text-[13px] leading-[1.9]">{t.auth.registerSubtitle}</p>
 
         <div className="mt-9 grid gap-[26px]">
           <AuthField
@@ -98,7 +98,7 @@ export default function Register() {
 
         <button
           type="submit"
-          className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-site-button border border-transparent bg-ink px-[21px] py-[14px] text-[13px] font-bold text-white transition-colors hover:bg-ink-2 disabled:opacity-50"
+          className="rounded-site-button bg-ink hover:bg-ink-2 mt-8 inline-flex w-full items-center justify-center gap-2 border border-transparent px-[21px] py-[14px] text-[13px] font-bold text-white transition-colors disabled:opacity-50"
           tabIndex={5}
           disabled={processing}
         >
@@ -106,9 +106,13 @@ export default function Register() {
           {t.auth.register}
         </button>
 
-        <p className="m-0 mt-6 text-center text-[12px] text-ink-muted">
+        <p className="text-ink-muted m-0 mt-6 text-center text-[12px]">
           {t.auth.haveAccount}{' '}
-          <Link href={route('login')} tabIndex={6} className="font-bold text-teal-dark underline underline-offset-4 transition-colors hover:text-coral">
+          <Link
+            href={route('login')}
+            tabIndex={6}
+            className="text-teal-dark hover:text-coral font-bold underline underline-offset-4 transition-colors"
+          >
             {t.auth.login}
           </Link>
         </p>

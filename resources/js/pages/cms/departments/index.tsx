@@ -1,5 +1,5 @@
-import CmsPagination from '@/components/cms/cms-pagination';
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
+import CmsPagination from '@/components/cms/cms-pagination';
 import ConfirmationDialog from '@/components/confirmation-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,7 +38,7 @@ export default function DepartmentsIndex({ departments, filters }: { departments
         <CmsErrorBanner />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <h1 className="font-display text-2xl sm:text-3xl leading-snug font-extrabold">{c.departments.title}</h1>
+            <h1 className="font-display text-2xl leading-snug font-extrabold sm:text-3xl">{c.departments.title}</h1>
             <p className="text-muted-foreground text-sm">{c.departments.subtitle}</p>
           </div>
           <Button asChild className="gap-2">

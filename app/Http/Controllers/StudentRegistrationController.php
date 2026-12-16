@@ -47,6 +47,7 @@ class StudentRegistrationController extends Controller
 
         return Inertia::render('site/student/register', [
             'departments' => $admissionOpen ? $this->admission->departmentOptions() : [],
+            'documentChecklist' => $this->admission->documentChecklist(),
             'admission' => [
                 'open' => $admissionOpen,
                 'message' => $admissionOpen ? null : $this->closedMessage(),
@@ -73,6 +74,14 @@ class StudentRegistrationController extends Controller
             'birth_date' => ['nullable', 'string', 'max:10'],
             'city' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:500'],
+            'applicant_type' => ['nullable', 'string', 'in:new,transfer'],
+            'is_international' => ['nullable', 'boolean'],
+            'nationality' => ['nullable', 'string', 'max:60'],
+            'national_id' => ['nullable', 'string', 'max:30'],
+            'passport_no' => ['nullable', 'string', 'max:30'],
+            'previous_qualification' => ['nullable', 'string', 'in:secondary_science,technical_diploma,other'],
+            'previous_institution' => ['nullable', 'string', 'max:255'],
+            'qualification_year' => ['nullable', 'integer'],
             'department_id' => ['nullable'],
             'level_id' => ['nullable'],
         ]);
@@ -159,6 +168,8 @@ class StudentRegistrationController extends Controller
 
         return [
             ...($draft->form_data ?? []),
+            'applicant_type' => $draft->applicant_type ?? 'new',
+            'is_international' => (bool) ($draft->is_international ?? false),
             'department_id' => $draft->department_id !== null ? (string) $draft->department_id : '',
             'level_id' => $draft->level_id !== null ? (string) $draft->level_id : '',
         ];

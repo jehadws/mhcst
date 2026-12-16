@@ -17,6 +17,7 @@ class StoreScheduleRequest extends FormRequest
             'subject_id' => ['required', 'exists:cms_subjects,id'],
             'teacher_id' => ['nullable', 'exists:cms_teachers,id'],
             'level_id' => ['required', 'exists:cms_levels,id'],
+            'facility_id' => ['nullable', 'exists:cms_facilities,id'],
             'day' => ['required', 'in:saturday,sunday,monday,tuesday,wednesday,thursday,friday'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],

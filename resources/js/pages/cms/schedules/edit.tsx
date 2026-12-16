@@ -5,7 +5,7 @@ import { useCms } from '@/hooks/use-cms';
 import AppLayout from '@/layouts/app-layout';
 import { cmsBreadcrumbs, dayLabel, sessionTypeLabel } from '@/lib/cms-helpers';
 import { BreadcrumbItem } from '@/types';
-import { CmsLevel, CmsSchedule, CmsSubject, CmsTeacher } from '@/types/cms';
+import { CmsFacility, CmsLevel, CmsSchedule, CmsSubject, CmsTeacher } from '@/types/cms';
 import { Head, Link, useForm } from '@inertiajs/react';
 
 const DAY_KEYS = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday'] as const;
@@ -19,13 +19,16 @@ export default function ScheduleEdit({
   subjects,
   teachers,
   levels,
+  facilities = [],
 }: {
-  schedule: CmsSchedule;
+  schedule: CmsSchedule & { facility_id?: number | null };
   subjects: CmsSubject[];
   teachers: CmsTeacher[];
   levels: CmsLevel[];
+  facilities?: CmsFacility[];
 }) {
-  const { c } = useCms();
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [
     { label: c.nav.schedules, href: '/cms/schedules' },
@@ -36,6 +39,7 @@ export default function ScheduleEdit({
     subject_id: String(schedule.subject_id),
     teacher_id: schedule.teacher_id != null ? String(schedule.teacher_id) : '',
     level_id: String(schedule.level_id),
+    facility_id: schedule.facility_id != null ? String(schedule.facility_id) : '',
     day: schedule.day,
     start_time: formatTime(schedule.start_time),
     end_time: formatTime(schedule.end_time),
@@ -148,10 +152,27 @@ export default function ScheduleEdit({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <Label htmlFor="room">{c.schedules.room}</Label>
               <Input id="room" value={data.room} onChange={(e) => setData('room', e.target.value)} />
+            </div>
+
+            <div>
+              <Label htmlFor="facility_id">{ar ? 'المرفق / المعمل' : 'Facility / Lab'}</Label>
+              <select
+                id="facility_id"
+                className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"
+                value={data.facility_id}
+                onChange={(e) => setData('facility_id', e.target.value)}
+              >
+                <option value="">—</option>
+                {facilities.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>

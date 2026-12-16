@@ -327,7 +327,7 @@ test('pasted grades save through the bulk update path with totals computed', fun
     $grade = $enrollment->grade()->first();
     expect($grade)->not->toBeNull();
     expect((float) $grade->midterm)->toBe(27.5);
-    expect((float) $grade->total)->toBe(26.05);
+    expect((float) $grade->total)->toBe(29.28);
     expect($grade->entered_by)->toBe($ctx['user']->id);
 });
 

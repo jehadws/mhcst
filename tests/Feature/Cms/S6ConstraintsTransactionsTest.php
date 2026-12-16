@@ -4,6 +4,7 @@ use App\Enums\UserRole;
 use App\Models\CmsDepartment;
 use App\Models\CmsEnrollment;
 use App\Models\CmsLevel;
+use App\Models\CmsProgram;
 use App\Models\CmsStudent;
 use App\Models\CmsSubject;
 use App\Models\CmsTeacher;
@@ -25,7 +26,7 @@ function s6CreateAdmin(): User
     return $user;
 }
 
-test('duplicate dept, year, section is rejected via validation and db constraint', function () {
+test('duplicate dept, year, section is rejected via validation and duplicate program, year, section via db constraint', function () {
     $admin = s6CreateAdmin();
 
     $department = CmsDepartment::create([
@@ -34,8 +35,17 @@ test('duplicate dept, year, section is rejected via validation and db constraint
         'description' => 'CS Dept',
     ]);
 
+    // The DB unique is per program (several tracks share one department).
+    $program = CmsProgram::create([
+        'department_id' => $department->id,
+        'slug' => 's6-program',
+        'name' => 'S6 Program',
+        'degree_title' => 'S6 Program',
+    ]);
+
     CmsLevel::create([
         'department_id' => $department->id,
+        'program_id' => $program->id,
         'year' => 1,
         'section' => 'A',
         'capacity' => 40,
@@ -54,6 +64,7 @@ test('duplicate dept, year, section is rejected via validation and db constraint
     // DB constraint check directly
     expect(fn () => DB::table('cms_levels')->insert([
         'department_id' => $department->id,
+        'program_id' => $program->id,
         'year' => 1,
         'section' => 'A',
         'capacity' => 35,

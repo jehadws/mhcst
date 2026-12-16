@@ -1,7 +1,7 @@
-import AppLayout from "@/layouts/app-layout";
-import { BreadcrumbItem, Testimonial } from "@/types";
-import { Head } from "@inertiajs/react";
-import TestimonialForm from "@/components/forms/testimonial-form";
+import TestimonialForm from '@/components/forms/testimonial-form';
+import AppLayout from '@/layouts/app-layout';
+import { BreadcrumbItem, Testimonial } from '@/types';
+import { Head } from '@inertiajs/react';
 
 interface Props {
   testimonial: Testimonial;

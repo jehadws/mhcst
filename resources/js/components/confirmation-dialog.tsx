@@ -1,111 +1,97 @@
-"use client"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { AlertTriangle, Info, CheckCircle, XCircle, HelpCircle } from "lucide-react"
-import { ReactNode } from "react"
+'use client';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { AlertTriangle, CheckCircle, HelpCircle, Info, XCircle } from 'lucide-react';
+import { ReactNode } from 'react';
 
-export type ConfirmationVariant = "default" | "destructive" | "warning" | "info" | "success"
+export type ConfirmationVariant = 'default' | 'destructive' | 'warning' | 'info' | 'success';
 
 export interface ConfirmationDialogProps {
-  isOpen: boolean
-  onClose: () => void
-  onConfirm: () => void
-  title?: string
-  description?: string
-  confirmText?: string
-  cancelText?: string
-  variant?: ConfirmationVariant
-  loading?: boolean
-  children?: ReactNode
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  title?: string;
+  description?: string;
+  confirmText?: string;
+  cancelText?: string;
+  variant?: ConfirmationVariant;
+  loading?: boolean;
+  children?: ReactNode;
 }
 
 const variantConfig = {
   default: {
     icon: HelpCircle,
-    iconColor: "text-blue-500",
-    confirmButtonVariant: "default" as const,
+    iconColor: 'text-blue-500',
+    confirmButtonVariant: 'default' as const,
   },
   destructive: {
     icon: XCircle,
-    iconColor: "text-red-500",
-    confirmButtonVariant: "destructive" as const,
+    iconColor: 'text-red-500',
+    confirmButtonVariant: 'destructive' as const,
   },
   warning: {
     icon: AlertTriangle,
-    iconColor: "text-yellow-500",
-    confirmButtonVariant: "default" as const,
+    iconColor: 'text-yellow-500',
+    confirmButtonVariant: 'default' as const,
   },
   info: {
     icon: Info,
-    iconColor: "text-blue-500",
-    confirmButtonVariant: "default" as const,
+    iconColor: 'text-blue-500',
+    confirmButtonVariant: 'default' as const,
   },
   success: {
     icon: CheckCircle,
-    iconColor: "text-green-500",
-    confirmButtonVariant: "default" as const,
+    iconColor: 'text-green-500',
+    confirmButtonVariant: 'default' as const,
   },
-}
+};
 
 export default function ConfirmationDialog({
   isOpen,
   onClose,
   onConfirm,
-  title = "Are you sure?",
-  description = "This action cannot be undone.",
-  confirmText = "Confirm",
-  cancelText = "Cancel",
-  variant = "default",
+  title = 'Are you sure?',
+  description = 'This action cannot be undone.',
+  confirmText = 'Confirm',
+  cancelText = 'Cancel',
+  variant = 'default',
   loading = false,
   children,
 }: ConfirmationDialogProps) {
-  const config = variantConfig[variant]
-  const Icon = config.icon
+  const config = variantConfig[variant];
+  const Icon = config.icon;
 
   const handleConfirm = () => {
-    onConfirm()
-  }
+    onConfirm();
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !loading && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-full bg-muted ${config.iconColor}`}>
+            <div className={`bg-muted rounded-full p-2 ${config.iconColor}`}>
               <Icon className="h-5 w-5" />
             </div>
             <div className="flex-1">
-              <DialogTitle className="text-left">{title}</DialogTitle>
+              <DialogTitle className="text-start">{title}</DialogTitle>
             </div>
           </div>
-          {description && <DialogDescription className="text-left mt-2">{description}</DialogDescription>}
+          {description && <DialogDescription className="mt-2 text-start">{description}</DialogDescription>}
         </DialogHeader>
 
         {children}
 
-        <DialogFooter className="flex-col sm:flex-row gap-2">
+        <DialogFooter className="flex-col gap-2 sm:flex-row">
           <Button type="button" variant="outline" onClick={onClose} disabled={loading} className="flex-1">
             {cancelText}
           </Button>
-          <Button
-            type="button"
-            variant={config.confirmButtonVariant}
-            onClick={handleConfirm}
-            disabled={loading}
-            className="flex-1"
-          >
-            {loading ? "Loading..." : confirmText}
+          <Button type="button" variant={config.confirmButtonVariant} onClick={handleConfirm} disabled={loading} className="flex-1">
+            {loading ? 'Loading...' : confirmText}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
-

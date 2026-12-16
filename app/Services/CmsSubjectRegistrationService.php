@@ -29,8 +29,27 @@ class CmsSubjectRegistrationService
     ) {}
 
     /**
-     * Subjects the student may self-register: their department's subjects for
-     * the current term (from the CMS academic settings), excluding subjects
+     * The program whose study plan scopes this student's subject choices, or
+     * null when the student has no program or the program has no plan loaded
+     * yet (legacy department-based scoping applies then).
+     */
+    private function studyPlanProgramId(CmsStudent $student): ?int
+    {
+        $programId = $student->program_id ?? $student->level?->program_id;
+
+        if ($programId === null) {
+            return null;
+        }
+
+        return DB::table('cms_program_subject')->where('program_id', $programId)->exists()
+            ? (int) $programId
+            : null;
+    }
+
+    /**
+     * Subjects the student may self-register: the subjects of their program's
+     * study plan (or, while no plan is loaded, their department's subjects)
+     * for the current term (from the CMS academic settings), excluding subjects
      * they already hold a pending, active, or completed enrollment for in
      * that same term. Enrollments from earlier terms are history — they never
      * block this term's registration (e.g. retaking a failed course).
@@ -48,8 +67,17 @@ class CmsSubjectRegistrationService
             return collect();
         }
 
+        $planProgramId = $this->studyPlanProgramId($student);
+
         return CmsSubject::query()
-            ->where('department_id', $departmentId)
+            ->when(
+                $planProgramId !== null,
+                fn ($query) => $query->whereIn(
+                    'cms_subjects.id',
+                    DB::table('cms_program_subject')->where('program_id', $planProgramId)->select('subject_id'),
+                ),
+                fn ($query) => $query->where('department_id', $departmentId),
+            )
             ->where('semester', $semester)
             ->whereNotExists(function ($query) use ($student, $academicYear, $semester) {
                 $query->selectRaw(1)
@@ -116,8 +144,19 @@ class CmsSubjectRegistrationService
 
         $subjects = CmsSubject::query()->whereIn('id', $subjectIds)->get();
 
+        $planProgramId = $this->studyPlanProgramId($student);
+        $planSubjectIds = $planProgramId !== null
+            ? DB::table('cms_program_subject')->where('program_id', $planProgramId)->pluck('subject_id')->map(fn ($id) => (int) $id)->all()
+            : [];
+
         foreach ($subjects as $subject) {
-            if ((int) $subject->department_id !== (int) $departmentId) {
+            if ($planProgramId !== null) {
+                if (! in_array((int) $subject->id, $planSubjectIds, true)) {
+                    $problems[] = "Subject {$subject->code} is not in your program's study plan.";
+
+                    continue;
+                }
+            } elseif ((int) $subject->department_id !== (int) $departmentId) {
                 $problems[] = "Subject {$subject->code} does not belong to your department.";
 
                 continue;
@@ -373,7 +412,11 @@ class CmsSubjectRegistrationService
                     continue;
                 }
 
-                $enrollment->update(['status' => 'active']);
+                $enrollment->update([
+                    'status' => 'active',
+                    'approved_by' => auth()->id(),
+                    'approved_at' => now(),
+                ]);
                 $approved->push($enrollment);
             }
         });

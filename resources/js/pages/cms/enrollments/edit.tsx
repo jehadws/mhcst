@@ -1,7 +1,7 @@
+import CmsErrorBanner from '@/components/cms/cms-error-banner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import CmsErrorBanner from '@/components/cms/cms-error-banner';
 import { useCms } from '@/hooks/use-cms';
 import AppLayout from '@/layouts/app-layout';
 import { cmsBreadcrumbs, semesterLabel } from '@/lib/cms-helpers';
@@ -14,11 +14,11 @@ import { Head, Link, useForm } from '@inertiajs/react';
  * selectable (no-op save), plus the transitions the backend allows.
  */
 const ENROLLMENT_TRANSITIONS: Record<string, string[]> = {
-    pending: ['active', 'withdrawn'],
-    active: ['withdrawn', 'completed'],
-    dropped: ['pending', 'withdrawn'],
-    withdrawn: ['pending'],
-    completed: [],
+  pending: ['active', 'withdrawn'],
+  active: ['withdrawn', 'completed'],
+  dropped: ['pending', 'withdrawn'],
+  withdrawn: ['pending'],
+  completed: [],
 };
 
 export default function EnrollmentEdit({

@@ -4,7 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Banner;
 use App\Models\BlogPost;
+use App\Models\CmsActivity;
+use App\Models\CmsAssessmentComponent;
 use App\Models\CmsDepartment;
+use App\Models\CmsDocumentType;
+use App\Models\CmsFacility;
+use App\Models\CmsPartner;
+use App\Models\CmsProgram;
 use App\Models\CmsSchedule;
 use App\Models\CmsStudent;
 use App\Models\CmsTeacher;
@@ -15,6 +21,7 @@ use App\Models\Testimonial;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -23,8 +30,10 @@ class SiteController extends Controller
     public function home(): Response
     {
         $banners = Banner::where('is_active', true)->orderBy('sort_order')->get();
-        $departments = CmsDepartment::withCount(['students', 'subjects'])->get();
-        $faqs = Faq::where('is_published', true)->get();
+        $departments = CmsDepartment::with([
+            'programs' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order'),
+        ])->withCount(['students', 'subjects'])->orderBy('sort_order')->get();
+        $faqs = Faq::where('is_published', true)->orderBy('sort_order')->get();
         $testimonials = Testimonial::where('is_published', true)->get();
         $posts = BlogPost::with('author')
             ->where('status', 'published')
@@ -36,7 +45,16 @@ class SiteController extends Controller
             'students_count' => CmsStudent::count(),
             'teachers_count' => CmsTeacher::count(),
             'departments_count' => CmsDepartment::count(),
+            'programs_count' => Schema::hasTable('cms_programs') ? CmsProgram::where('is_active', true)->count() : 0,
         ];
+
+        $partners = Schema::hasTable('cms_partners')
+            ? CmsPartner::where('is_active', true)->get(['id', 'name', 'name_en', 'type', 'description'])
+            : [];
+
+        $facilities = Schema::hasTable('cms_facilities')
+            ? CmsFacility::where('is_active', true)->get(['id', 'department_id', 'type', 'name', 'code', 'capacity', 'description'])
+            : [];
 
         return Inertia::render('welcome', [
             'banners' => $banners,
@@ -45,6 +63,8 @@ class SiteController extends Controller
             'testimonials' => $testimonials,
             'posts' => $posts,
             'stats' => $stats,
+            'partners' => $partners,
+            'facilities' => $facilities,
         ]);
     }
 
@@ -54,14 +74,36 @@ class SiteController extends Controller
 
         // When names are hidden, load only the head relation's id so teacher
         // names never reach the client; the UI shows a localized placeholder.
-        $with = $hideInstructorNames ? ['levels', 'head:id'] : ['levels', 'head'];
+        $with = [
+            'levels',
+            $hideInstructorNames ? 'head:id' : 'head:id,name,academic_rank',
+            'programs' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order'),
+        ];
+
+        if (Schema::hasTable('cms_facilities')) {
+            $with['facilities'] = fn ($q) => $q->where('is_active', true);
+        }
+        if (Schema::hasTable('cms_partners')) {
+            $with['partners'] = fn ($q) => $q->where('is_active', true);
+        }
 
         $departments = CmsDepartment::with($with)
             ->withCount(['students', 'subjects'])
+            ->orderBy('sort_order')
             ->get();
+
+        $documentChecklist = Schema::hasTable('cms_document_types')
+            ? CmsDocumentType::where('is_active', true)->orderBy('sort_order')->get()
+            : [];
+
+        $assessmentComponents = Schema::hasTable('cms_assessment_components')
+            ? CmsAssessmentComponent::orderBy('sort_order')->get()
+            : [];
 
         return Inertia::render('site/departments', [
             'departments' => $departments,
+            'documentChecklist' => $documentChecklist,
+            'assessmentComponents' => $assessmentComponents,
         ]);
     }
 
@@ -112,10 +154,14 @@ class SiteController extends Controller
     {
         $testimonials = Testimonial::where('is_published', true)->get();
         $aboutContent = SiteSetting::get('about_page');
+        $activities = Schema::hasTable('cms_activities')
+            ? CmsActivity::where('is_public', true)->orderBy('starts_at')->limit(6)->get(['id', 'title', 'type', 'description', 'location', 'starts_at'])
+            : [];
 
         return Inertia::render('site/about', [
             'testimonials' => $testimonials,
             'aboutContent' => $aboutContent,
+            'activities' => $activities,
         ]);
     }
 

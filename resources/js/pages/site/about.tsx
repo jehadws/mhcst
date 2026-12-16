@@ -1,166 +1,248 @@
 import { SeoHead } from '@/components/seo-head';
-import { CtaBand } from '@/components/site/sections/cta-band';
-import { TestimonialsBand, type TestimonialItem } from '@/components/site/sections/testimonials-band';
 import { InnerHero } from '@/components/site/primitives/inner-hero';
 import { InnerSection } from '@/components/site/primitives/inner-section';
 import { Reveal } from '@/components/site/primitives/reveal';
+import { CtaBand } from '@/components/site/sections/cta-band';
+import { TestimonialsBand, type TestimonialItem } from '@/components/site/sections/testimonials-band';
 import { SiteLayout } from '@/components/site/site-layout';
 import { useSite } from '@/context/site-context';
 import { aboutIcon } from '@/lib/about-icons';
 import type { AboutItemContent, AboutMilestoneContent, AboutPageContent } from '@/types';
 import { useMemo } from 'react';
 
+interface PublicActivity {
+  id: number;
+  title: string;
+  type: string;
+  description?: string | null;
+  location?: string | null;
+  starts_at: string;
+}
+
 interface Props {
-    testimonials?: TestimonialItem[];
-    aboutContent?: AboutPageContent | null;
+  testimonials?: TestimonialItem[];
+  aboutContent?: AboutPageContent | null;
+  activities?: PublicActivity[];
 }
 
 const resolveImage = (image: string) => (image.startsWith('http') || image.startsWith('/') ? image : `/storage/${image}`);
 
-export default function PublicAboutPage({ testimonials, aboutContent }: Props) {
-    const { t, locale, tr } = useSite();
-    const isAr = locale === 'ar';
+export default function PublicAboutPage({ testimonials, aboutContent, activities = [] }: Props) {
+  const { t, locale, tr } = useSite();
+  const isAr = locale === 'ar';
 
-    const fallback = useMemo(
-        () => ({
-            pillars: [
-                {
-                    icon: 'target',
-                    title: 'Deliver accredited professional training that empowers individuals and organisations.',
-                    title_ar: 'تقديم برامج تدريبية احترافية معتمدة تُمكّن الأفراد والمؤسسات من تطوير مهاراتهم.',
-                    body: 'Our programs combine accredited curricula with applied practice so that graduates are ready for the labour market.',
-                    body_ar: 'جمع مناهجنا بين الاعتماد والتطبيق العملي ليخرج المتدرب جاهزاً لسوق العمل.',
-                },
-                {
-                    icon: 'eye',
-                    title: 'To be the premier reference for accredited professional training in Libya and the region.',
-                    title_ar: 'أن نكون المرجع الأول في التدريب المهني المعتمد في ليبيا والمنطقة.',
-                    body: 'We measure that ambition by the quality of our instructors, our facilities, and the outcomes of our graduates.',
-                    body_ar: 'نقيس هذا الطموح بجودة المدربين والمنشآت ومخرجات المتخرجين.',
-                },
-                {
-                    icon: 'lightbulb',
-                    title: 'A message from the college leadership',
-                    title_ar: 'رسالة من إدارة الكلية',
-                    body: 'We believe every learner deserves training they can trust — and a certificate that changes their career path.',
-                    body_ar: 'نؤمن بأن كل متعلم يستحق تدريباً يثق به وشهادة تُغيّر مساره المهني.',
-                },
-            ] as AboutItemContent[],
-            values: [
-                { icon: 'shield-check', title: 'Accredited & recognized', title_ar: 'الاعتماد والجودة', body: 'Certificates recognized by employers and professional bodies.', body_ar: 'شهادات معتمدة ومعترف بها إقليمياً ودولياً.' },
-                { icon: 'users', title: 'Expert instructors', title_ar: 'مدربون من الخبراء', body: 'Practitioners with real-world expertise.', body_ar: 'نخبة من الممارسين الحقيقيين في مجالاتهم.' },
-                { icon: 'graduation-cap', title: 'Flexible learning', title_ar: 'مرونة التعلم', body: 'Onsite, online, and blended options.', body_ar: 'حضوري وعبر الإنترنت ومدمج.' },
-                { icon: 'award', title: 'Practical application', title_ar: 'التطبيق العملي', body: 'Real projects for your portfolio.', body_ar: 'مشاريع حقيقية لمعرض أعمالك.' },
-            ] as AboutItemContent[],
-            milestones: [
-                { year: '2010', label: 'Founded', label_ar: 'التأسيس' },
-                { year: '2016', label: 'First Accreditation', label_ar: 'أول اعتماد' },
-                { year: '2019', label: '5,000+ Graduates', label_ar: '٥٠٠+ خريج' },
-                { year: '2023', label: 'Digital Expansion', label_ar: 'توسّع رقمي' },
-                { year: '2025', label: '20,000+ Learners', label_ar: '٢٠٠٠+ متدرب' },
-            ] as AboutMilestoneContent[],
-        }),
-        [],
-    );
+  const fallback = useMemo(
+    () => ({
+      pillars: [
+        {
+          icon: 'eye',
+          title: 'Our Vision (2031)',
+          title_ar: 'الرؤية (2031)',
+          body: 'To be a leading technical educational institution in Tripoli by 2031 in Cybersecurity, IT, Digital Marketing, Oil & Gas, and Occupational Safety.',
+          body_ar:
+            'أن تكون كلية المعايير الحديثة للعلوم والتقنية مؤسسة تعليمية تقنية رائدة على مستوى طرابلس بحلول عام 2031 في مجالات تقنية الأمن السيبراني وتقنية المعلومات والتسويق الرقمي والنفط والغاز والسلامة المهنية.',
+        },
+        {
+          icon: 'target',
+          title: 'Our Mission',
+          title_ar: 'الرسالة',
+          body: 'Preparing qualified technical professionals capable of competing in the labor market through modern bachelor programs and active partnerships.',
+          body_ar:
+            'إعداد كوادر تقنية مؤهلة وقادرة على المنافسة في سوق العمل من خلال برامج بكالوريوس علمية وتقنية حديثة وبيئة تعليمية محفزة وشراكات فاعلة.',
+        },
+        {
+          icon: 'compass',
+          title: 'Strategic Goals',
+          title_ar: 'الأهداف الاستراتيجية',
+          body: 'Achieving institutional & program accreditation, growing enrollment, graduating our first cohort by 2029/2030, and advancing applied research.',
+          body_ar:
+            'بناء الأساس المؤسسي وتحقيق الاعتماد وفق معايير الجودة، وتنمية القيد الطلابي، وتخريج أول دفعة بحلول 2029/2030، ودعم البحث العلمي وخدمة المجتمع.',
+        },
+      ] as AboutItemContent[],
+      values: [
+        {
+          icon: 'shield-check',
+          title: 'Quality & Excellence',
+          title_ar: 'الجودة والتميز',
+          body: 'Commitment to national quality standards across all academic and administrative processes.',
+          body_ar: 'التزام بمعايير الجودة في كل عناصر العملية التعليمية والإدارية.',
+        },
+        {
+          icon: 'sparkles',
+          title: 'Innovation & Modern Tech',
+          title_ar: 'الابتكار ومواكبة التقنيات الحديثة',
+          body: 'Especially in cybersecurity, information technology, and digital marketing.',
+          body_ar: 'خاصة في مجالات الأمن السيبراني وتقنية المعلومات والتسويق الرقمي.',
+        },
+        {
+          icon: 'users',
+          title: 'Teamwork',
+          title_ar: 'العمل الجماعي',
+          body: 'Integrated roles across academic departments and directorates.',
+          body_ar: 'تكامل الأدوار بين الأقسام والإدارات الثلاث.',
+        },
+        {
+          icon: 'check-circle',
+          title: 'Transparency & Consultation',
+          title_ar: 'الشفافية والشورى',
+          body: 'Institutional decision-making through the College Scientific Council.',
+          body_ar: 'في اتخاذ القرار المؤسسي عبر المجلس العلمي للكلية.',
+        },
+        {
+          icon: 'flag',
+          title: 'Responsibility & Accountability',
+          title_ar: 'المسؤولية والمحاسبة',
+          body: 'Clear roles and performance accountability.',
+          body_ar: 'وضوح الأدوار والمساءلة عن الأداء.',
+        },
+        {
+          icon: 'globe',
+          title: 'Community Partnership',
+          title_ar: 'الشراكة المجتمعية',
+          body: 'Openness to the local community and business sector.',
+          body_ar: 'الانفتاح على المجتمع المحلي وقطاع الأعمال.',
+        },
+        {
+          icon: 'book-open',
+          title: 'Academic Freedom',
+          title_ar: 'الحرية الأكاديمية والفكرية',
+          body: 'Academic and intellectual freedom within applicable laws.',
+          body_ar: 'بما لا يخالف التشريعات النافذة.',
+        },
+      ] as AboutItemContent[],
+      milestones: [
+        { year: '2026', label: 'Academic Launch (2026/2027)', label_ar: 'انطلاق العام الجامعي 2026/2027' },
+        { year: '25', label: 'Students / Practical Section', label_ar: 'طالباً / الشعبة العملية' },
+        { year: '8', label: 'Semesters (4-Year B.Sc.)', label_ar: 'فصول دراسية (4 سنوات)' },
+        { year: '2029', label: 'First Cohort (2029/2030)', label_ar: 'تخريج أول دفعة 2029/2030' },
+        { year: '2031', label: 'Tripoli Leadership Vision', label_ar: 'رؤية الريادة على مستوى طرابلس' },
+      ] as AboutMilestoneContent[],
+    }),
+    [],
+  );
 
-    const pillars = aboutContent?.pillars?.length ? aboutContent.pillars : fallback.pillars;
-    const values = aboutContent?.values?.length ? aboutContent.values : fallback.values;
-    const milestones = aboutContent?.milestones?.length ? aboutContent.milestones : fallback.milestones;
+  const pillars = aboutContent?.pillars?.length ? aboutContent.pillars : fallback.pillars;
+  const values = aboutContent?.values?.length ? aboutContent.values : fallback.values;
+  const milestones = aboutContent?.milestones?.length ? aboutContent.milestones : fallback.milestones;
 
-    const hero = aboutContent?.hero;
-    const heroTitle = tr({ en: hero?.title || t.about.title, ar: hero?.title_ar || t.about.title });
-    const heroIntro = tr({ en: hero?.description || t.about.body, ar: hero?.description_ar || hero?.description || t.about.body });
-    const campusImage = resolveImage(hero?.image || '/images/research.webp');
+  const hero = aboutContent?.hero;
+  const heroTitle = tr({ en: hero?.title || t.about.title, ar: hero?.title_ar || t.about.title });
+  const heroIntro = tr({ en: hero?.description || t.about.body, ar: hero?.description_ar || hero?.description || t.about.body });
+  const campusImage = resolveImage(hero?.image || '/images/research.webp');
 
-    return (
-        <>
-            <SeoHead title={isAr ? 'من نحن' : 'About Us'} description={heroIntro} />
-            <SiteLayout headerVariant="solid">
-                <InnerHero index="01" eyebrow={t.nav.about} title={heroTitle} intro={heroIntro} />
+  return (
+    <>
+      <SeoHead title={isAr ? 'من نحن' : 'About Us'} description={heroIntro} />
+      <SiteLayout headerVariant="solid">
+        <InnerHero index="01" eyebrow={t.nav.about} title={heroTitle} intro={heroIntro} />
 
-                <InnerSection tone="cream" kicker={t.nav.about}>
-                    <div className="mt-2 grid gap-x-4 site-md:grid-cols-3">
-                        {pillars.map((pillar, index) => (
-                            <article key={index} className="border-t border-line pt-[22px]">
-                                <span className="font-site-latin text-[11px] font-bold text-coral" dir="ltr">
-                                    {String(index + 1).padStart(2, '0')}
-                                </span>
-                                <h3 className="m-[22px_0_8px] text-[20px] font-semibold leading-snug tracking-[-0.03em]">
-                                    {tr({ en: pillar.title, ar: pillar.title_ar })}
-                                </h3>
-                                <p className="m-0 text-[13px] leading-[1.95] text-ink-muted">{tr({ en: pillar.body, ar: pillar.body_ar })}</p>
-                            </article>
-                        ))}
-                    </div>
-                </InnerSection>
+        <InnerSection tone="cream" kicker={t.nav.about}>
+          <div className="site-md:grid-cols-3 mt-2 grid gap-x-4">
+            {pillars.map((pillar, index) => (
+              <article key={index} className="border-line border-t pt-[22px]">
+                <span className="font-site-latin text-coral text-[11px] font-bold" dir="ltr">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <h3 className="m-[22px_0_8px] text-[20px] leading-snug font-semibold tracking-[-0.03em]">
+                  {tr({ en: pillar.title, ar: pillar.title_ar })}
+                </h3>
+                <p className="text-ink-muted m-0 text-[13px] leading-[1.95]">{tr({ en: pillar.body, ar: pillar.body_ar })}</p>
+              </article>
+            ))}
+          </div>
+        </InnerSection>
 
-                <section className="bg-ink text-white">
-                    <div className="site-container grid items-center site-lg:grid-cols-[1.1fr_0.9fr]">
-                        <div className="relative h-[320px] overflow-hidden site-md:h-[460px] site-lg:h-[560px]">
-                            <img src={campusImage} alt={t.campus.title} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
-                        </div>
-                        <Reveal className="p-[35px] site-md:p-[60px]">
-                            <span className="font-site-latin text-[10px] font-bold tracking-[0.13em] text-kicker-light">{t.campus.label}</span>
-                            <h2 className="m-[18px_0_25px] text-[clamp(2.1rem,5vw,3.4rem)] leading-[1.24] font-semibold tracking-[-0.06em]">
-                                {t.campus.title} <span className="text-coral">{t.campus.titleAccent}</span>
-                            </h2>
-                            <p className="m-0 max-w-[470px] text-[15px] leading-[2.05] text-white/[0.64]">{t.campus.description}</p>
+        <section className="bg-ink text-white">
+          <div className="site-container site-lg:grid-cols-[1.1fr_0.9fr] grid items-center">
+            <div className="site-md:h-[460px] site-lg:h-[560px] relative h-[320px] overflow-hidden">
+              <img src={campusImage} alt={t.campus.title} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+            </div>
+            <Reveal className="site-md:p-[60px] p-[35px]">
+              <span className="font-site-latin text-kicker-light text-[10px] font-bold tracking-[0.13em]">{t.campus.label}</span>
+              <h2 className="m-[18px_0_25px] text-[clamp(2.1rem,5vw,3.4rem)] leading-[1.24] font-semibold tracking-[-0.06em]">
+                {t.campus.title} <span className="text-coral">{t.campus.titleAccent}</span>
+              </h2>
+              <p className="m-0 max-w-[470px] text-[15px] leading-[2.05] text-white/[0.64]">{t.campus.description}</p>
 
-                            <div className="mt-9 grid gap-7 site-md:grid-cols-2">
-                                {t.campus.cards.map((card, index) => (
-                                    <article key={card.name} className="border-t border-white/15 pt-[18px]">
-                                        <b className="font-site-latin text-[11px] font-bold text-coral" dir="ltr">
-                                            {String(index + 1).padStart(2, '0')}
-                                        </b>
-                                        <h3 className="m-[18px_0_8px] text-[17px] font-semibold">{card.name}</h3>
-                                        <p className="m-0 text-[12px] leading-[1.95] text-white/[0.55]">{card.desc}</p>
-                                    </article>
-                                ))}
-                            </div>
-                        </Reveal>
-                    </div>
-                </section>
+              <div className="site-md:grid-cols-2 mt-9 grid gap-7">
+                {t.campus.cards.map((card, index) => (
+                  <article key={card.name} className="border-t border-white/15 pt-[18px]">
+                    <b className="font-site-latin text-coral text-[11px] font-bold" dir="ltr">
+                      {String(index + 1).padStart(2, '0')}
+                    </b>
+                    <h3 className="m-[18px_0_8px] text-[17px] font-semibold">{card.name}</h3>
+                    <p className="m-0 text-[12px] leading-[1.95] text-white/[0.55]">{card.desc}</p>
+                  </article>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+        </section>
 
-                <InnerSection tone="paper" kicker={t.whyUs.groupTitle} title={t.whyUs.titlePrefix} accent={t.whyUs.titleAccent} lead={t.whyUs.description}>
-                    <ul className="m-0 grid list-none gap-0 p-0 site-md:grid-cols-2">
-                        {values.map((value, index) => {
-                            const Icon = aboutIcon(value.icon);
-                            return (
-                                <li key={index} className="flex items-start gap-4 border-b border-line py-[22px] site-md:odd:pe-8 site-md:even:border-s site-md:even:ps-8">
-                                    <span className="bg-cream text-teal-dark grid size-[38px] shrink-0 place-items-center rounded-[2px]">
-                                        <Icon className="size-[17px]" aria-hidden="true" />
-                                    </span>
-                                    <div className="min-w-0">
-                                        <h3 className="m-0 text-[16px] font-semibold">{tr({ en: value.title, ar: value.title_ar })}</h3>
-                                        <p className="m-0 mt-1.5 text-[13px] leading-[1.9] text-ink-muted">{tr({ en: value.body, ar: value.body_ar })}</p>
-                                    </div>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </InnerSection>
-
-                <InnerSection
-                    tone="cream"
-                    kicker={t.statsBar.founded}
-                    title={isAr ? 'محطات مسيرتنا' : 'Our milestones'}
-                    lead={isAr ? 'من التأسيس إلى اليوم — محطات صنعت الكلية.' : 'From founding day to today — the milestones that shaped the college.'}
+        <InnerSection tone="paper" kicker={t.whyUs.groupTitle} title={t.whyUs.titlePrefix} accent={t.whyUs.titleAccent} lead={t.whyUs.description}>
+          <ul className="site-md:grid-cols-2 m-0 grid list-none gap-0 p-0">
+            {values.map((value, index) => {
+              const Icon = aboutIcon(value.icon);
+              return (
+                <li
+                  key={index}
+                  className="border-line site-md:odd:pe-8 site-md:even:border-s site-md:even:ps-8 flex items-start gap-4 border-b py-[22px]"
                 >
-                    <div className="grid grid-cols-2 gap-x-6 gap-y-9 site-md:grid-cols-3 site-lg:grid-cols-5">
-                        {milestones.map((milestone, index) => (
-                            <article key={milestone.year} className={index > 0 ? 'site-lg:border-s site-lg:border-line site-lg:ps-7' : undefined}>
-                                <p className="font-site-latin m-0 text-[34px] leading-none font-extrabold tracking-[-0.05em] text-teal-dark" dir="ltr">
-                                    {milestone.year}
-                                </p>
-                                <p className="mt-2 text-[13px] font-semibold text-ink-muted">{tr({ en: milestone.label, ar: milestone.label_ar })}</p>
-                            </article>
-                        ))}
-                    </div>
-                </InnerSection>
+                  <span className="bg-cream text-teal-dark grid size-[38px] shrink-0 place-items-center rounded-[2px]">
+                    <Icon className="size-[17px]" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="m-0 text-[16px] font-semibold">{tr({ en: value.title, ar: value.title_ar })}</h3>
+                    <p className="text-ink-muted m-0 mt-1.5 text-[13px] leading-[1.9]">{tr({ en: value.body, ar: value.body_ar })}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </InnerSection>
 
-                <TestimonialsBand items={testimonials} />
-                <CtaBand />
-            </SiteLayout>
-        </>
-    );
+        <InnerSection
+          tone="cream"
+          kicker={t.statsBar.founded}
+          title={isAr ? 'محطات مسيرتنا' : 'Our milestones'}
+          lead={isAr ? 'من التأسيس إلى اليوم — محطات صنعت الكلية.' : 'From founding day to today — the milestones that shaped the college.'}
+        >
+          <div className="site-md:grid-cols-3 site-lg:grid-cols-5 grid grid-cols-2 gap-x-6 gap-y-9">
+            {milestones.map((milestone, index) => (
+              <article key={milestone.year} className={index > 0 ? 'site-lg:border-s site-lg:border-line site-lg:ps-7' : undefined}>
+                <p className="font-site-latin text-teal-dark m-0 text-[34px] leading-none font-extrabold tracking-[-0.05em]">
+                  <span dir="ltr">{milestone.year}</span>
+                </p>
+                <p className="text-ink-muted mt-2 text-[13px] font-semibold">{tr({ en: milestone.label, ar: milestone.label_ar })}</p>
+              </article>
+            ))}
+          </div>
+        </InnerSection>
+
+        {activities.length > 0 && (
+          <InnerSection
+            tone="paper"
+            kicker={isAr ? 'الأنشطة الطلابية' : 'Student Activities'}
+            title={isAr ? 'الأنشطة العلمية والمسابقات' : 'Scientific activities & competitions'}
+          >
+            <div className="site-md:grid-cols-2 grid gap-4">
+              {activities.map((act) => (
+                <article key={act.id} className="border-line bg-cream border p-5">
+                  <span className="font-site-latin text-coral text-[10px] font-bold tracking-[0.1em]" dir="ltr">
+                    {act.starts_at.slice(0, 10)}
+                  </span>
+                  <h3 className="text-ink m-0 mt-2 text-[16px] font-semibold">{act.title}</h3>
+                  {act.description && <p className="text-ink-muted m-0 mt-2 text-[13px] leading-[1.9]">{act.description}</p>}
+                  {act.location && <p className="text-teal-dark m-0 mt-2 text-[11px] font-medium">{act.location}</p>}
+                </article>
+              ))}
+            </div>
+          </InnerSection>
+        )}
+
+        <TestimonialsBand items={testimonials} />
+        <CtaBand />
+      </SiteLayout>
+    </>
+  );
 }

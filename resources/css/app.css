@@ -29,32 +29,32 @@
   --font-weight-extrabold: 800;
 
   /* ── Typography: modular scale (ratio 1.25, base 16px) ───── */
-  --font-size-xs: 0.75rem;   /* 12px — captions, badges */
+  --font-size-xs: 0.75rem; /* 12px — captions, badges */
   --font-size-xs--line-height: 1.15;
-  --font-size-sm: 0.875rem;  /* 14px — labels, table cells */
+  --font-size-sm: 0.875rem; /* 14px — labels, table cells */
   --font-size-sm--line-height: 1.5;
-  --font-size-base: 1rem;    /* 16px — body */
+  --font-size-base: 1rem; /* 16px — body */
   --font-size-base--line-height: 1.5;
-  --font-size-lg: 1.125rem;  /* 18px — lead paragraphs */
+  --font-size-lg: 1.125rem; /* 18px — lead paragraphs */
   --font-size-lg--line-height: 1.5;
-  --font-size-xl: 1.25rem;   /* 20px — KPI labels, card subtitles */
+  --font-size-xl: 1.25rem; /* 20px — KPI labels, card subtitles */
   --font-size-xl--line-height: 1.25;
-  --font-size-2xl: 1.5rem;   /* 24px — card titles, dialog titles */
+  --font-size-2xl: 1.5rem; /* 24px — card titles, dialog titles */
   --font-size-2xl--line-height: 1.25;
   --font-size-3xl: 1.875rem; /* 30px — h3 */
   --font-size-3xl--line-height: 1.25;
-  --font-size-4xl: 2.25rem;  /* 36px — h2 section titles */
+  --font-size-4xl: 2.25rem; /* 36px — h2 section titles */
   --font-size-4xl--line-height: 1.25;
-  --font-size-5xl: 3rem;     /* 48px — h1 page titles */
+  --font-size-5xl: 3rem; /* 48px — h1 page titles */
   --font-size-5xl--line-height: 1.15;
-  --font-size-6xl: 3.75rem;  /* 60px — hero headline only */
+  --font-size-6xl: 3.75rem; /* 60px — hero headline only */
   --font-size-6xl--line-height: 1.15;
 
   /* ── Typography: line-height semantic aliases ────────────── */
-  --leading-tight: 1.15;    /* hero, h1-h2, display numbers */
-  --leading-snug: 1.25;     /* h3-h6, card titles, stats */
-  --leading-normal: 1.5;    /* all body 14–18px */
-  --leading-relaxed: 1.7;   /* long-form: blog, about, legal */
+  --leading-tight: 1.15; /* hero, h1-h2, display numbers */
+  --leading-snug: 1.25; /* h3-h6, card titles, stats */
+  --leading-normal: 1.5; /* all body 14–18px */
+  --leading-relaxed: 1.7; /* long-form: blog, about, legal */
 
   /* ── Typography: letter-spacing (small caps) ─────────────── */
   --tracking-widest: 0.2em; /* section eyebrow labels */
@@ -68,12 +68,12 @@
      Extensions for the MHCST system:
        rounded-xl = 16px, large CMS wrappers / dialogs
        rounded-2xl = 24px, marketing cards / testimonial tiles */
-  --radius: 0.625rem;                       /* md-lg pivot = 10px */
-  --radius-sm: calc(var(--radius) - 4px);   /* 6px */
-  --radius-md: calc(var(--radius) - 2px);   /* 8px */
-  --radius-lg: var(--radius);               /* 10px — shadcn card */
-  --radius-xl: 1rem;                        /* 16px — CMS wrappers */
-  --radius-2xl: 1.5rem;                     /* 24px — marketing */
+  --radius: 0.625rem; /* md-lg pivot = 10px */
+  --radius-sm: calc(var(--radius) - 4px); /* 6px */
+  --radius-md: calc(var(--radius) - 2px); /* 8px */
+  --radius-lg: var(--radius); /* 10px — shadcn card */
+  --radius-xl: 1rem; /* 16px — CMS wrappers */
+  --radius-2xl: 1.5rem; /* 24px — marketing */
 
   /* ── Colors ──────────────────────────────────────────────── */
   /* Every --color-* below generates `bg-*`, `text-*`, `border-*`,
@@ -136,24 +136,18 @@
   /* Light-mode compositions use slate-tinted rgb(15,23,42).
      Dark-mode overrides are in the .dark block below. */
   --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.05);
-  --shadow-md:
-    0 4px 6px -1px rgb(15 23 42 / 0.08),
-    0 2px 4px -2px rgb(15 23 42 / 0.05);
-  --shadow-lg:
-    0 10px 15px -3px rgb(15 23 42 / 0.10),
-    0 4px 6px -4px rgb(15 23 42 / 0.05);
-  --shadow-xl:
-    0 20px 25px -5px rgb(15 23 42 / 0.12),
-    0 8px 10px -6px rgb(15 23 42 / 0.08);
-  --shadow-2xl: 0 25px 50px -12px rgb(15 23 42 / 0.20);
+  --shadow-md: 0 4px 6px -1px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.05);
+  --shadow-lg: 0 10px 15px -3px rgb(15 23 42 / 0.1), 0 4px 6px -4px rgb(15 23 42 / 0.05);
+  --shadow-xl: 0 20px 25px -5px rgb(15 23 42 / 0.12), 0 8px 10px -6px rgb(15 23 42 / 0.08);
+  --shadow-2xl: 0 25px 50px -12px rgb(15 23 42 / 0.2);
 
   /* Layout tokens */
   --container-7xl: 80rem; /* 1280px — shared content max-width */
-  --breakpoint-sm: 40rem;   /*  640px */
-  --breakpoint-md: 48rem;   /*  768px */
-  --breakpoint-lg: 64rem;   /* 1024px */
-  --breakpoint-xl: 80rem;   /* 1280px */
-  --breakpoint-2xl: 96rem;  /* 1536px */
+  --breakpoint-sm: 40rem; /*  640px */
+  --breakpoint-md: 48rem; /*  768px */
+  --breakpoint-lg: 64rem; /* 1024px */
+  --breakpoint-xl: 80rem; /* 1280px */
+  --breakpoint-2xl: 96rem; /* 1536px */
 
   /* ── Public site redesign (Manus kit) ──────────────────────────
      Authority: redesign/01_DESIGN_SYSTEM.md. Fixed hex values, NOT
@@ -176,15 +170,15 @@
   --color-coral-hover: #c96547;
 
   /* Supporting accents from the Manus source (04_MANUS_SOURCE_HANDOFF §1.1) */
-  --color-mint: #8fcdc1;          /* trust-band index labels */
-  --color-note: #acb0b0;          /* very low-emphasis section note */
+  --color-mint: #8fcdc1; /* trust-band index labels */
+  --color-note: #acb0b0; /* very low-emphasis section note */
   --color-eyebrow-light: #c8dbd2; /* eyebrow label on navy */
-  --color-kicker-light: #b6d6cc;  /* inner-page kicker on dark */
+  --color-kicker-light: #b6d6cc; /* inner-page kicker on dark */
 
   /* Manus breakpoints (the only two in the reference): mobile <760px,
      tablet <1050px. Used mobile-first as site-md:/site-lg: variants. */
-  --breakpoint-site-md: 47.5rem;    /* 760px */
-  --breakpoint-site-lg: 65.625rem;  /* 1050px */
+  --breakpoint-site-md: 47.5rem; /* 760px */
+  --breakpoint-site-lg: 65.625rem; /* 1050px */
 
   /* Square system: buttons 2px; the one decorative arch (hero image,
      top-leading corner only). */
@@ -214,10 +208,14 @@
   margin-inline: auto;
 }
 @media (max-width: 1050px) {
-  .site-container { width: min(900px, calc(100% - 48px)); }
+  .site-container {
+    width: min(900px, calc(100% - 48px));
+  }
 }
 @media (max-width: 760px) {
-  .site-container { width: calc(100% - 40px); }
+  .site-container {
+    width: calc(100% - 40px);
+  }
 }
 
 /* ── Public site redesign: scroll reveal (kit §Animations) ─────── */
@@ -232,8 +230,12 @@
   opacity: 1;
   transform: none;
 }
-.reveal-delay { transition-delay: 0.12s; }
-.reveal-delay-2 { transition-delay: 0.22s; }
+.reveal-delay {
+  transition-delay: 0.12s;
+}
+.reveal-delay-2 {
+  transition-delay: 0.22s;
+}
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;
@@ -241,7 +243,9 @@
     transition: none;
   }
   .reveal-delay,
-  .reveal-delay-2 { transition-delay: 0s; }
+  .reveal-delay-2 {
+    transition-delay: 0s;
+  }
 }
 
 /* ── Public site redesign: hero decorative glow + slide fade ───── */
@@ -273,7 +277,9 @@
   font-size: 15px;
   line-height: 2.05;
 }
-.article-body > * + * { margin-top: 1.4em; }
+.article-body > * + * {
+  margin-top: 1.4em;
+}
 .article-body h2,
 .article-body h3,
 .article-body h4 {
@@ -283,20 +289,37 @@
   line-height: 1.45;
   margin-top: 2em;
 }
-.article-body h2 { font-size: 26px; }
-.article-body h3 { font-size: 20px; }
-.article-body h4 { font-size: 16px; }
-.article-body strong { color: var(--color-ink); }
+.article-body h2 {
+  font-size: 26px;
+}
+.article-body h3 {
+  font-size: 20px;
+}
+.article-body h4 {
+  font-size: 16px;
+}
+.article-body strong {
+  color: var(--color-ink);
+}
 .article-body a {
   color: var(--color-teal-dark);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.article-body a:hover { color: var(--color-coral); }
+.article-body a:hover {
+  color: var(--color-coral);
+}
 .article-body ul,
-.article-body ol { padding-inline-start: 22px; }
-.article-body li { margin-top: 0.5em; }
-.article-body img { width: 100%; height: auto; }
+.article-body ol {
+  padding-inline-start: 22px;
+}
+.article-body li {
+  margin-top: 0.5em;
+}
+.article-body img {
+  width: 100%;
+  height: auto;
+}
 .article-body blockquote {
   border-inline-start: 2px solid var(--color-coral);
   color: var(--color-ink);
@@ -304,9 +327,17 @@
   margin-inline-start: 0;
   padding-inline-start: 20px;
 }
-.article-body table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
 .article-body th,
-.article-body td { border: 1px solid var(--color-line); padding: 8px 10px; text-align: start; }
+.article-body td {
+  border: 1px solid var(--color-line);
+  padding: 8px 10px;
+  text-align: start;
+}
 
 @keyframes site-hero-fade {
   from {
@@ -327,53 +358,53 @@
 
   /* Surfaces */
   --background: oklch(0.985 0.005 240);
-  --foreground: oklch(0.20 0.055 260);
-  --card: oklch(1.0 0 0);
-  --card-foreground: oklch(0.20 0.055 260);
-  --popover: oklch(1.0 0 0);
-  --popover-foreground: oklch(0.20 0.055 260);
+  --foreground: oklch(0.2 0.055 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.055 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.055 260);
 
   /* Brand (MHCST navy + amber) */
-  --primary: oklch(0.30 0.10 262);
+  --primary: oklch(0.3 0.1 262);
   --primary-foreground: oklch(0.985 0.005 240);
-  --secondary: oklch(0.95 0.010 250);
-  --secondary-foreground: oklch(0.30 0.10 262);
-  --muted: oklch(0.95 0.010 250);
-  --muted-foreground: oklch(0.50 0.040 260);
-  --accent: oklch(0.72 0.10 78);
+  --secondary: oklch(0.95 0.01 250);
+  --secondary-foreground: oklch(0.3 0.1 262);
+  --muted: oklch(0.95 0.01 250);
+  --muted-foreground: oklch(0.5 0.04 260);
+  --accent: oklch(0.72 0.1 78);
   --accent-foreground: oklch(0.22 0.05 260);
 
   /* Status / semantic */
   --success: oklch(0.62 0.19 145);
   --success-foreground: oklch(0.985 0.005 240);
   --warning: oklch(0.72 0.15 85);
-  --warning-foreground: oklch(0.15 0.040 60);
+  --warning-foreground: oklch(0.15 0.04 60);
   --info: oklch(0.68 0.15 235);
   --info-foreground: oklch(0.985 0.005 240);
   --destructive: oklch(0.577 0.245 27.3);
   --destructive-foreground: oklch(0.985 0.005 240);
 
   /* Interactions */
-  --border: oklch(0.90 0.012 255);
-  --input: oklch(0.90 0.012 255);
-  --ring: oklch(0.30 0.10 262);
+  --border: oklch(0.9 0.012 255);
+  --input: oklch(0.9 0.012 255);
+  --ring: oklch(0.3 0.1 262);
 
   /* Brand bands */
-  --hero: oklch(0.30 0.10 262);
+  --hero: oklch(0.3 0.1 262);
   --hero-foreground: oklch(0.985 0.005 240);
-  --hero-muted: oklch(0.75 0.030 260);
-  --hero-accent: oklch(0.72 0.10 78);
+  --hero-muted: oklch(0.75 0.03 260);
+  --hero-accent: oklch(0.72 0.1 78);
   --hero-accent-foreground: oklch(0.22 0.05 260);
 
   /* App sidebar */
   --sidebar-background: oklch(0.985 0.005 240);
-  --sidebar-foreground: oklch(0.20 0.055 260);
-  --sidebar-primary: oklch(0.30 0.10 262);
+  --sidebar-foreground: oklch(0.2 0.055 260);
+  --sidebar-primary: oklch(0.3 0.1 262);
   --sidebar-primary-foreground: oklch(0.985 0.005 240);
-  --sidebar-accent: oklch(0.95 0.010 250);
-  --sidebar-accent-foreground: oklch(0.30 0.10 262);
-  --sidebar-border: oklch(0.90 0.012 255);
-  --sidebar-ring: oklch(0.30 0.10 262);
+  --sidebar-accent: oklch(0.95 0.01 250);
+  --sidebar-accent-foreground: oklch(0.3 0.1 262);
+  --sidebar-border: oklch(0.9 0.012 255);
+  --sidebar-ring: oklch(0.3 0.1 262);
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -393,9 +424,9 @@
   /* Surfaces */
   --background: oklch(0.17 0.035 262);
   --foreground: oklch(0.94 0.008 240);
-  --card: oklch(0.21 0.040 262);
+  --card: oklch(0.21 0.04 262);
   --card-foreground: oklch(0.94 0.008 240);
-  --popover: oklch(0.21 0.040 262);
+  --popover: oklch(0.21 0.04 262);
   --popover-foreground: oklch(0.94 0.008 240);
 
   /* Brand — primary softens in dark so buttons have contrast on navy bg */
@@ -404,29 +435,29 @@
   --secondary: oklch(0.22 0.038 262);
   --secondary-foreground: oklch(0.92 0.01 240);
   --muted: oklch(0.25 0.035 262);
-  --muted-foreground: oklch(0.65 0.030 260);
+  --muted-foreground: oklch(0.65 0.03 260);
   --accent: oklch(0.76 0.11 78);
   --accent-foreground: oklch(0.18 0.04 262);
 
   /* Status / semantic — darkened base slightly, on-color same */
   --success: oklch(0.68 0.16 145);
-  --success-foreground: oklch(0.10 0.030 260);
+  --success-foreground: oklch(0.1 0.03 260);
   --warning: oklch(0.75 0.14 82);
-  --warning-foreground: oklch(0.15 0.040 60);
+  --warning-foreground: oklch(0.15 0.04 60);
   --info: oklch(0.72 0.13 235);
-  --info-foreground: oklch(0.18 0.040 262);
+  --info-foreground: oklch(0.18 0.04 262);
   --destructive: oklch(0.62 0.22 25);
   --destructive-foreground: oklch(0.98 0.01 240);
 
   /* Interactions — ring uses accent in dark for a11y pop on navy */
-  --border: oklch(0.30 0.040 262);
+  --border: oklch(0.3 0.04 262);
   --input: oklch(0.26 0.038 262);
   --ring: oklch(0.76 0.11 78);
 
   /* Brand bands — kept deep navy even in dark (brand identity) */
   --hero: oklch(0.24 0.085 262);
-  --hero-foreground: oklch(0.95 0.010 240);
-  --hero-muted: oklch(0.65 0.030 260);
+  --hero-foreground: oklch(0.95 0.01 240);
+  --hero-muted: oklch(0.65 0.03 260);
   --hero-accent: oklch(0.76 0.11 78);
   --hero-accent-foreground: oklch(0.18 0.04 262);
 
@@ -437,20 +468,14 @@
   --sidebar-primary-foreground: oklch(0.18 0.04 262);
   --sidebar-accent: oklch(0.24 0.04 262);
   --sidebar-accent-foreground: oklch(0.94 0.008 240);
-  --sidebar-border: oklch(0.30 0.04 262);
+  --sidebar-border: oklch(0.3 0.04 262);
   --sidebar-ring: oklch(0.76 0.11 78);
 
   /* ── Shadow re-tint for dark mode (navy black 20,16,48) ──── */
   --tw-shadow-sm: 0 1px 2px 0 rgb(20 16 48 / 0.25);
-  --tw-shadow-md:
-    0 4px 6px -1px rgb(20 16 48 / 0.30),
-    0 2px 4px -2px rgb(20 16 48 / 0.25);
-  --tw-shadow-lg:
-    0 10px 15px -3px rgb(20 16 48 / 0.38),
-    0 4px 6px -4px rgb(20 16 48 / 0.25);
-  --tw-shadow-xl:
-    0 20px 25px -5px rgb(20 16 48 / 0.45),
-    0 8px 10px -6px rgb(20 16 48 / 0.32);
+  --tw-shadow-md: 0 4px 6px -1px rgb(20 16 48 / 0.3), 0 2px 4px -2px rgb(20 16 48 / 0.25);
+  --tw-shadow-lg: 0 10px 15px -3px rgb(20 16 48 / 0.38), 0 4px 6px -4px rgb(20 16 48 / 0.25);
+  --tw-shadow-xl: 0 20px 25px -5px rgb(20 16 48 / 0.45), 0 8px 10px -6px rgb(20 16 48 / 0.32);
   --tw-shadow-2xl: 0 25px 50px -12px rgb(20 16 48 / 0.55);
 }
 
@@ -479,6 +504,10 @@
   body {
     @apply bg-background text-foreground selection:bg-accent/25 selection:text-foreground font-sans antialiased;
     font-family: 'Tajawal', 'Cairo', system-ui, sans-serif;
+  }
+
+  th {
+    text-align: inherit;
   }
 
   .dark body {
@@ -567,30 +596,18 @@
 
 /* Hero subtle ambient glow — sits behind hero content on page top */
 .hero-glow {
-  background: radial-gradient(
-    ellipse 80% 60% at 50% 0%,
-    color-mix(in oklab, var(--color-primary) 8%, transparent) 0%,
-    transparent 70%
-  );
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in oklab, var(--color-primary) 8%, transparent) 0%, transparent 70%);
 }
 
 .dark .hero-glow {
-  background: radial-gradient(
-    ellipse 80% 60% at 50% 0%,
-    color-mix(in oklab, var(--color-accent) 10%, transparent) 0%,
-    transparent 70%
-  );
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in oklab, var(--color-accent) 10%, transparent) 0%, transparent 70%);
 }
 
 /* Underline highlight — callout underline for marketing copy */
 .text-accent-underline {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  background-image: linear-gradient(
-    to top,
-    color-mix(in oklab, var(--color-accent) 35%, transparent) 0.35em,
-    transparent 0.35em
-  );
+  background-image: linear-gradient(to top, color-mix(in oklab, var(--color-accent) 35%, transparent) 0.35em, transparent 0.35em);
 }
 
 /* Section surface — muted translucent overlay for alternating bands */
@@ -709,7 +726,7 @@
 .tiptap-content .is-editor-empty:first-child::before,
 .tiptap-content .is-empty::before {
   content: attr(data-placeholder);
-  float: left;
+  float: inline-start;
   color: var(--color-muted-foreground);
   pointer-events: none;
   height: 0;

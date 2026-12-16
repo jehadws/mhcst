@@ -19,6 +19,8 @@ class StoreTeacherRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', 'unique:cms_teachers,email,'.$teacherId],
             'phone' => ['nullable', 'string', 'max:20'],
+            'department_id' => ['nullable', 'exists:cms_departments,id'],
+            'academic_rank' => ['nullable', 'string', 'max:50'],
             'specialization' => ['nullable', 'string', 'max:255'],
             'qualification' => ['nullable', 'string', 'max:255'],
             'join_date' => ['nullable', 'date'],

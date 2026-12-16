@@ -10,6 +10,7 @@ use App\Models\CmsEnrollment;
 use App\Models\CmsGrade;
 use App\Models\CmsGradeRevision;
 use App\Models\CmsLevel;
+use App\Models\CmsProgram;
 use App\Models\CmsSchedule;
 use App\Models\CmsStudent;
 use App\Models\SiteSetting;
@@ -29,10 +30,14 @@ class CmsLevelController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = CmsLevel::with('department')->withCount('students');
+        $query = CmsLevel::with(['department', 'program'])->withCount('students');
 
         if ($request->filled('department_id')) {
             $query->where('department_id', $request->department_id);
+        }
+
+        if ($request->filled('program_id')) {
+            $query->where('program_id', $request->program_id);
         }
 
         if ($request->filled('search')) {
@@ -42,7 +47,8 @@ class CmsLevelController extends Controller
         return Inertia::render('cms/levels/index', [
             'levels' => $query->latest()->paginate(15)->withQueryString(),
             'departments' => CmsDepartment::get(['id', 'name']),
-            'filters' => $request->only('search', 'department_id'),
+            'programs' => CmsProgram::orderBy('sort_order')->get(['id', 'department_id', 'name', 'name_en']),
+            'filters' => $request->only('search', 'department_id', 'program_id'),
         ]);
     }
 
@@ -50,6 +56,7 @@ class CmsLevelController extends Controller
     {
         return Inertia::render('cms/levels/create', [
             'departments' => CmsDepartment::get(['id', 'name']),
+            'programs' => CmsProgram::orderBy('sort_order')->get(['id', 'department_id', 'name', 'name_en']),
         ]);
     }
 
@@ -65,8 +72,9 @@ class CmsLevelController extends Controller
     public function edit(CmsLevel $level): Response
     {
         return Inertia::render('cms/levels/edit', [
-            'level' => $level->load('department'),
+            'level' => $level->load(['department', 'program']),
             'departments' => CmsDepartment::get(['id', 'name']),
+            'programs' => CmsProgram::orderBy('sort_order')->get(['id', 'department_id', 'name', 'name_en']),
         ]);
     }
 

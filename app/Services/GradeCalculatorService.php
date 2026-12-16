@@ -8,9 +8,9 @@ class GradeCalculatorService
 {
     public const WEIGHTS = [
         'midterm' => 0.30,
-        'final' => 0.40,
-        'assignments' => 0.15,
-        'projects' => 0.10,
+        'final' => 0.50,
+        'assignments' => 0.10,
+        'projects' => 0.05,
         'participation' => 0.05,
     ];
 

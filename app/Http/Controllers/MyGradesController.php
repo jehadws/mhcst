@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CmsAssessmentComponent;
 use App\Models\CmsEnrollment;
+use App\Models\CmsGradeAppeal;
+use App\Models\CmsGradeScale;
 use App\Models\CmsStudent;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -57,11 +62,69 @@ class MyGradesController extends Controller
             ->filter(fn (array $row): bool => $row['grade'] !== null && $row['grade']['total'] !== null)
             ->pluck('grade.total');
 
+        $appeals = $student !== null && Schema::hasTable('cms_grade_appeals')
+            ? CmsGradeAppeal::query()
+                ->with('enrollment.subject:id,code,name')
+                ->where('student_id', $student->id)
+                ->latest()
+                ->get()
+                ->map(fn (CmsGradeAppeal $appeal) => [
+                    'id' => $appeal->id,
+                    'enrollment_id' => $appeal->enrollment_id,
+                    'subject' => $appeal->enrollment?->subject?->name,
+                    'subject_code' => $appeal->enrollment?->subject?->code,
+                    'kind' => $appeal->kind,
+                    'submitted_via' => $appeal->submitted_via,
+                    'reason' => $appeal->reason,
+                    'status' => $appeal->status,
+                    'resolution' => $appeal->resolution,
+                    'created_at' => $appeal->created_at?->toDateString(),
+                ])
+                ->all()
+            : [];
+
         return Inertia::render('dashboard/student/my-grades', [
             'student' => $this->studentPayload($student),
             'grades' => $grades,
             'gpa' => $gradedTotals->isEmpty() ? null : round($gradedTotals->avg(), 2),
+            'appeals' => $appeals,
+            'assessmentComponents' => Schema::hasTable('cms_assessment_components')
+                ? CmsAssessmentComponent::orderBy('sort_order')->get(['code', 'name', 'weight_percent'])
+                : [],
+            'gradeScale' => Schema::hasTable('cms_grade_scales')
+                ? CmsGradeScale::orderBy('sort_order')->get(['letter', 'min_score', 'max_score', 'gpa_points', 'is_passing'])
+                : [],
         ]);
+    }
+
+    public function storeAppeal(Request $request): RedirectResponse
+    {
+        $student = CmsStudent::query()
+            ->where('user_id', $request->user()->id)
+            ->firstOrFail();
+
+        $validated = $request->validate([
+            'enrollment_id' => ['required', 'integer', 'exists:cms_enrollments,id'],
+            'kind' => ['required', 'in:grade_review,grievance'],
+            'submitted_via' => ['required', 'in:registrar,department'],
+            'reason' => ['required', 'string', 'min:5', 'max:2000'],
+        ]);
+
+        $enrollment = CmsEnrollment::query()
+            ->where('id', $validated['enrollment_id'])
+            ->where('student_id', $student->id)
+            ->firstOrFail();
+
+        CmsGradeAppeal::create([
+            'student_id' => $student->id,
+            'enrollment_id' => $enrollment->id,
+            'kind' => $validated['kind'],
+            'submitted_via' => $validated['submitted_via'],
+            'reason' => $validated['reason'],
+            'status' => 'submitted',
+        ]);
+
+        return redirect()->back()->with('success', 'تم إرسال طلب المراجعة / التظلم بنجاح. — Grade appeal submitted.');
     }
 
     /**

@@ -1,38 +1,19 @@
-import { useEditor, EditorContent } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
-import Link from '@tiptap/extension-link'
-import Image from '@tiptap/extension-image'
-import { Button } from '@/components/ui/button'
-import {
-  Bold,
-  Italic,
-  List,
-  ListOrdered,
-  Quote,
-  Undo,
-  Redo,
-  Link as LinkIcon,
-  Image as ImageIcon,
-  ChevronDown
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Input } from '@/components/ui/input'
-import { useState } from 'react'
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useSite } from '@/context/site-context';
+import { cn } from '@/lib/utils';
+import Image from '@tiptap/extension-image';
+import Link from '@tiptap/extension-link';
+import { EditorContent, useEditor } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import { Bold, ChevronDown, Image as ImageIcon, Italic, Link as LinkIcon, List, ListOrdered, Quote, Redo, Undo } from 'lucide-react';
+import { useState } from 'react';
 
 interface EditorProps {
-  content: string
-  onChange: (content: string) => void
+  content: string;
+  onChange: (content: string) => void;
   editable?: boolean;
 }
 
@@ -44,13 +25,14 @@ const headingOptions = [
   { label: 'عنوان 4', value: 4 },
   { label: 'عنوان 5', value: 5 },
   { label: 'عنوان 6', value: 6 },
-]
+];
 
 export default function Editor({ content, onChange, editable = true }: EditorProps) {
-  const [linkUrl, setLinkUrl] = useState('')
-  const [imageUrl, setImageUrl] = useState('')
-  const [linkOpen, setLinkOpen] = useState(false)
-  const [imageOpen, setImageOpen] = useState(false)
+  const { dir } = useSite();
+  const [linkUrl, setLinkUrl] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [imageOpen, setImageOpen] = useState(false);
 
   const editor = useEditor({
     extensions: [
@@ -70,8 +52,8 @@ export default function Editor({ content, onChange, editable = true }: EditorPro
     content: content,
     editable: editable,
     onUpdate: ({ editor }) => {
-      if (!editable) return
-      onChange(editor.getHTML())
+      if (!editable) return;
+      onChange(editor.getHTML());
     },
     editorProps: {
       attributes: {
@@ -79,42 +61,42 @@ export default function Editor({ content, onChange, editable = true }: EditorPro
         'data-placeholder': 'Write your content here...',
       },
     },
-  })
+  });
 
   if (!editor) {
-    return null
+    return null;
   }
 
   const addLink = () => {
     if (linkUrl) {
-      editor.chain().focus().setLink({ href: linkUrl }).run()
-      setLinkUrl('')
-      setLinkOpen(false)
+      editor.chain().focus().setLink({ href: linkUrl }).run();
+      setLinkUrl('');
+      setLinkOpen(false);
     }
-  }
+  };
 
   const addImage = () => {
     if (imageUrl) {
-      editor.chain().focus().setImage({ src: imageUrl }).run()
-      setImageUrl('')
-      setImageOpen(false)
+      editor.chain().focus().setImage({ src: imageUrl }).run();
+      setImageUrl('');
+      setImageOpen(false);
     }
-  }
+  };
 
   const getCurrentHeading = () => {
-    if (editor.isActive('paragraph')) return 'فقرة'
+    if (editor.isActive('paragraph')) return 'فقرة';
     for (let i = 1; i <= 6; i++) {
       if (editor.isActive('heading', { level: i })) {
-        return `عنوان ${i}`
+        return `عنوان ${i}`;
       }
     }
-    return 'فقرة'
-  }
+    return 'فقرة';
+  };
 
   return (
     <div className="">
       {editable && (
-        <div className="flex flex-wrap gap-2 p-2 border-b">
+        <div className="flex flex-wrap gap-2 border-b p-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="gap-2">
@@ -128,16 +110,19 @@ export default function Editor({ content, onChange, editable = true }: EditorPro
                   key={option.value}
                   className={cn(
                     'flex items-center gap-2',
-                    (option.value === 0 && editor.isActive('paragraph')) ||
-                      (option.value > 0 && editor.isActive('heading', { level: option.value }))
+                    (option.value === 0 && editor.isActive('paragraph')) || (option.value > 0 && editor.isActive('heading', { level: option.value }))
                       ? 'bg-accent'
-                      : ''
+                      : '',
                   )}
                   onClick={() => {
                     if (option.value === 0) {
-                      editor.chain().focus().setParagraph().run()
+                      editor.chain().focus().setParagraph().run();
                     } else {
-                      editor.chain().focus().toggleHeading({ level: option.value as 1 | 2 | 3 | 4 | 5 | 6 }).run()
+                      editor
+                        .chain()
+                        .focus()
+                        .toggleHeading({ level: option.value as 1 | 2 | 3 | 4 | 5 | 6 })
+                        .run();
                     }
                   }}
                 >
@@ -146,7 +131,7 @@ export default function Editor({ content, onChange, editable = true }: EditorPro
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <div className="w-px h-4 bg-border mx-2 self-center" />
+          <div className="bg-border mx-2 h-4 w-px self-center" />
           <Button
             variant="ghost"
             size="sm"
@@ -189,11 +174,7 @@ export default function Editor({ content, onChange, editable = true }: EditorPro
           </Button>
           <Popover open={linkOpen} onOpenChange={setLinkOpen}>
             <PopoverTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className={cn(editor.isActive('link') && 'bg-accent')}
-              >
+              <Button variant="ghost" size="sm" className={cn(editor.isActive('link') && 'bg-accent')}>
                 <LinkIcon className="h-4 w-4" />
               </Button>
             </PopoverTrigger>
@@ -227,29 +208,17 @@ export default function Editor({ content, onChange, editable = true }: EditorPro
               </div>
             </PopoverContent>
           </Popover>
-          <div className="ml-auto flex gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => editor.chain().focus().undo().run()}
-            >
+          <div className="ms-auto flex gap-2">
+            <Button variant="ghost" size="sm" onClick={() => editor.chain().focus().undo().run()}>
               <Undo className="h-4 w-4" />
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => editor.chain().focus().redo().run()}
-            >
+            <Button variant="ghost" size="sm" onClick={() => editor.chain().focus().redo().run()}>
               <Redo className="h-4 w-4" />
             </Button>
           </div>
         </div>
       )}
-      <EditorContent
-        editor={editor}
-        className="min-h-[200px] p-4 max-w-none"
-        disabled={!editable}
-      />
+      <EditorContent editor={editor} dir={dir} className="tiptap-content min-h-[200px] max-w-none p-4" disabled={!editable} />
     </div>
-  )
+  );
 }

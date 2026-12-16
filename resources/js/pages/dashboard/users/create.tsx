@@ -1,7 +1,7 @@
-import AppLayout from "@/layouts/app-layout";
-import { BreadcrumbItem } from "@/types";
-import { Head } from "@inertiajs/react";
-import UserForm from "@/components/forms/user-form";
+import UserForm from '@/components/forms/user-form';
+import AppLayout from '@/layouts/app-layout';
+import { BreadcrumbItem } from '@/types';
+import { Head } from '@inertiajs/react';
 
 interface Props {
   availableRoles: string[];

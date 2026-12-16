@@ -11,7 +11,8 @@ import { CmsDepartment } from '@/types/cms';
 import { Head, Link, useForm } from '@inertiajs/react';
 
 export default function SubjectCreate({ departments }: { departments: CmsDepartment[] }) {
-  const { c } = useCms();
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [
     { label: c.nav.subjects, href: '/cms/subjects' },
@@ -19,12 +20,16 @@ export default function SubjectCreate({ departments }: { departments: CmsDepartm
   ]);
 
   const { data, setData, post, processing, errors } = useForm({
-    department_id: departments[0]?.id ? String(departments[0].id) : '',
+    department_id: '',
     code: '',
     name: '',
+    name_en: '',
     credits: '3',
+    theory_hours: '2',
+    practical_hours: '2',
     has_lab: false,
     semester: 'first',
+    instruction_language: 'both',
     description: '',
   });
 
@@ -47,6 +52,7 @@ export default function SubjectCreate({ departments }: { departments: CmsDepartm
               value={data.department_id}
               onChange={(e) => setData('department_id', e.target.value)}
             >
+              <option value="">{ar ? 'مقرر عام مشترك على مستوى الكلية' : 'Shared / College-wide Subject'}</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -66,6 +72,40 @@ export default function SubjectCreate({ departments }: { departments: CmsDepartm
               <Label htmlFor="name">{c.subjects.name}</Label>
               <Input id="name" value={data.name} onChange={(e) => setData('name', e.target.value)} placeholder={c.subjects.namePlaceholder} />
               {errors.name && <p className="text-destructive mt-1 text-xs">{errors.name}</p>}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            <div>
+              <Label htmlFor="name_en">{ar ? 'اسم المادة (إنجليزي)' : 'Name (EN)'}</Label>
+              <Input id="name_en" value={data.name_en} onChange={(e) => setData('name_en', e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="theory_hours">{ar ? 'ساعات نظرية' : 'Theory hrs'}</Label>
+              <Input id="theory_hours" type="number" min="0" value={data.theory_hours} onChange={(e) => setData('theory_hours', e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="practical_hours">{ar ? 'ساعات عملية' : 'Practical hrs'}</Label>
+              <Input
+                id="practical_hours"
+                type="number"
+                min="0"
+                value={data.practical_hours}
+                onChange={(e) => setData('practical_hours', e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="instruction_language">{ar ? 'لغة التدريس' : 'Language'}</Label>
+              <select
+                id="instruction_language"
+                className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"
+                value={data.instruction_language}
+                onChange={(e) => setData('instruction_language', e.target.value)}
+              >
+                <option value="both">{ar ? 'العربية والإنجليزية' : 'Arabic & English'}</option>
+                <option value="ar">{ar ? 'العربية' : 'Arabic'}</option>
+                <option value="en">{ar ? 'الإنجليزية' : 'English'}</option>
+              </select>
             </div>
           </div>
 

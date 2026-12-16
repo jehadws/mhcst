@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CmsActivity;
 use App\Models\CmsEnrollment;
+use App\Models\CmsOfficeHour;
 use App\Models\CmsSchedule;
 use App\Models\CmsStudent;
 use App\Services\CmsAcademicSettingsService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,11 +23,12 @@ class MyTermController extends Controller
         Request $request,
         CmsAcademicSettingsService $academicSettings,
     ): Response {
-        $student = CmsStudent::with('level.department')
+        $student = CmsStudent::with(['level.department', 'program', 'advisor'])
             ->where('user_id', $request->user()->id)
             ->first();
 
         $term = $academicSettings->currentTerm();
+        $activeTerm = $academicSettings->activeTerm();
 
         $enrollments = collect();
         $sessions = [];
@@ -74,14 +78,46 @@ class MyTermController extends Controller
             }
         }
 
+        $advisorOfficeHours = ($student?->advisor_id && Schema::hasTable('cms_office_hours'))
+            ? CmsOfficeHour::query()
+                ->where('teacher_id', $student->advisor_id)
+                ->when($activeTerm !== null, fn ($q) => $q->where(fn ($sub) => $sub->where('term_id', $activeTerm->id)->orWhereNull('term_id')))
+                ->get(['id', 'day', 'start_time', 'end_time', 'location'])
+                ->all()
+            : [];
+
+        $activities = Schema::hasTable('cms_activities')
+            ? CmsActivity::query()
+                ->where('is_public', true)
+                ->where('starts_at', '>=', now()->subDay())
+                ->orderBy('starts_at')
+                ->limit(5)
+                ->get(['id', 'title', 'type', 'location', 'starts_at'])
+                ->all()
+            : [];
+
         return Inertia::render('dashboard/student/my-term', [
             'student' => $this->studentPayload($student),
-            'term' => $term,
+            'term' => [
+                ...$term,
+                'classes_start_at' => $activeTerm?->classes_start_at?->toDateString(),
+                'classes_end_at' => $activeTerm?->classes_end_at?->toDateString(),
+                'midterm_starts_at' => $activeTerm?->midterm_starts_at?->toDateString(),
+                'final_exams_start_at' => $activeTerm?->final_exams_start_at?->toDateString(),
+                'grades_due_at' => $activeTerm?->grades_due_at?->toDateString(),
+            ],
             'registration_window' => $student === null
                 ? ['open' => false, 'student_active' => false]
                 : $academicSettings->registrationWindowFor($student),
             'enrollments' => $enrollments,
             'sessions' => $sessions,
+            'advisor' => $student?->advisor === null ? null : [
+                'name' => $student->advisor->name,
+                'academic_rank' => $student->advisor->academic_rank,
+                'email' => $student->advisor->email,
+                'office_hours' => $advisorOfficeHours,
+            ],
+            'activities' => $activities,
         ]);
     }
 

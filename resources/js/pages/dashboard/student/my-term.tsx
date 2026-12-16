@@ -33,9 +33,30 @@ interface TermEnrollment {
   attendance: { total: number; absent: number; rate: number | null };
 }
 
+interface AdvisorInfo {
+  name: string;
+  academic_rank?: string | null;
+  email?: string | null;
+  office_hours: Array<{ id: number; day: string; start_time: string; end_time: string; location?: string | null }>;
+}
+
+interface ActivityItem {
+  id: number;
+  title: string;
+  type: string;
+  location?: string | null;
+  starts_at: string;
+}
+
 interface MyTermProps {
   student: StudentProfile | null;
-  term: { academic_year: string | null; semester: string | null };
+  term: {
+    academic_year: string | null;
+    semester: string | null;
+    classes_start_at?: string | null;
+    midterm_starts_at?: string | null;
+    final_exams_start_at?: string | null;
+  };
   registration_window: {
     open: boolean;
     student_active: boolean;
@@ -46,12 +67,23 @@ interface MyTermProps {
   };
   enrollments: TermEnrollment[];
   sessions: StudentScheduleSession[];
+  advisor?: AdvisorInfo | null;
+  activities?: ActivityItem[];
 }
 
-export default function MyTerm({ student, term, registration_window: registrationWindow, enrollments, sessions }: MyTermProps) {
+export default function MyTerm({
+  student,
+  term,
+  registration_window: registrationWindow,
+  enrollments,
+  sessions,
+  advisor,
+  activities = [],
+}: MyTermProps) {
   const { t, locale } = useSite();
   const c = t.cms;
   const termC = c.myTerm;
+  const ar = locale === 'ar';
 
   const termConfigured = term.academic_year !== null && term.semester !== null;
   const pending = enrollments.filter((enrollment) => enrollment.status === 'pending');
@@ -64,16 +96,16 @@ export default function MyTerm({ student, term, registration_window: registratio
     const label = enrollmentStatusLabel(c, status);
     switch (status) {
       case 'pending':
-        return <span className="rounded-full bg-warning/10 px-2.5 py-0.5 text-xs font-semibold text-warning">{label}</span>;
+        return <span className="bg-warning/10 text-warning rounded-full px-2.5 py-0.5 text-xs font-semibold">{label}</span>;
       case 'active':
-        return <span className="rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">{label}</span>;
+        return <span className="bg-success/10 text-success rounded-full px-2.5 py-0.5 text-xs font-semibold">{label}</span>;
       case 'completed':
-        return <span className="rounded-full bg-info/10 px-2.5 py-0.5 text-xs font-semibold text-info">{label}</span>;
+        return <span className="bg-info/10 text-info rounded-full px-2.5 py-0.5 text-xs font-semibold">{label}</span>;
       case 'dropped':
       case 'withdrawn':
-        return <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-semibold text-destructive">{label}</span>;
+        return <span className="bg-destructive/10 text-destructive rounded-full px-2.5 py-0.5 text-xs font-semibold">{label}</span>;
       default:
-        return <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">{label}</span>;
+        return <span className="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-xs font-semibold">{label}</span>;
     }
   };
 
@@ -94,12 +126,12 @@ export default function MyTerm({ student, term, registration_window: registratio
             <StudentProfileHeader locale={locale} student={student} transcriptUrl={route('dashboard.my-transcript')} />
 
             <div className="flex flex-col gap-2">
-              <h2 className="font-display text-2xl font-extrabold leading-snug tracking-tight">{termC.title}</h2>
-              <p className="text-sm text-muted-foreground">{termC.subtitle}</p>
+              <h2 className="font-display text-2xl leading-snug font-extrabold tracking-tight">{termC.title}</h2>
+              <p className="text-muted-foreground text-sm">{termC.subtitle}</p>
             </div>
 
             {!termConfigured ? (
-              <div className="flex items-start gap-3 rounded-xl border border-warning/20 bg-warning/10 p-4 text-sm text-warning">
+              <div className="border-warning/20 bg-warning/10 text-warning flex items-start gap-3 rounded-xl border p-4 text-sm">
                 <Info className="mt-1 h-4 w-4 shrink-0" />
                 <p>{termC.termNotConfigured}</p>
               </div>
@@ -123,18 +155,68 @@ export default function MyTerm({ student, term, registration_window: registratio
                       </Link>
                     </Button>
                   </CardHeader>
-                  <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-muted-foreground">
+                  <CardContent className="text-muted-foreground flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
                     {registrationWindow.add_drop_deadline && (
                       <span className="inline-flex items-center gap-1.5">
                         <Clock3 className="h-3.5 w-3.5" />
                         {c.registration.deadlineLabel.replace('{date}', registrationWindow.add_drop_deadline)}
                       </span>
                     )}
-                    {!registrationWindow.open && (
-                      <span className="text-warning">{c.registration.blockedClosed}</span>
+                    {!registrationWindow.open && <span className="text-warning">{c.registration.blockedClosed}</span>}
+                    {term.midterm_starts_at && <span>{ar ? `النصفية: ${term.midterm_starts_at}` : `Midterms: ${term.midterm_starts_at}`}</span>}
+                    {term.final_exams_start_at && (
+                      <span>{ar ? `النهائية: ${term.final_exams_start_at}` : `Finals: ${term.final_exams_start_at}`}</span>
                     )}
                   </CardContent>
                 </Card>
+
+                {(advisor || activities.length > 0) && (
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {advisor && (
+                      <Card>
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-base">{ar ? 'المرشد الأكاديمي والساعات المكتبية' : 'Academic Advisor & Office Hours'}</CardTitle>
+                          <CardDescription>
+                            {advisor.academic_rank ? `${advisor.academic_rank} ` : ''}
+                            {advisor.name}
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-1.5 text-xs">
+                          {advisor.office_hours.length === 0 ? (
+                            <p className="text-muted-foreground">{ar ? 'لم تُعلن الساعات المكتبية بعد.' : 'No office hours posted yet.'}</p>
+                          ) : (
+                            advisor.office_hours.map((oh) => (
+                              <div key={oh.id} className="flex items-center justify-between border-b py-1 last:border-0">
+                                <span className="font-medium">{dayLabel(c, oh.day)}</span>
+                                <span className="text-muted-foreground" dir="ltr">
+                                  {oh.start_time.slice(0, 5)} – {oh.end_time.slice(0, 5)}
+                                </span>
+                                {oh.location && <span>{oh.location}</span>}
+                              </div>
+                            ))
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
+                    {activities.length > 0 && (
+                      <Card>
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-base">{ar ? 'الأنشطة العلمية والمسابقات القادمة' : 'Upcoming Scientific Activities'}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2 text-xs">
+                          {activities.map((act) => (
+                            <div key={act.id} className="border-b pb-1.5 last:border-0">
+                              <p className="font-semibold">{act.title}</p>
+                              <p className="text-muted-foreground">
+                                {act.location ?? ''} · {act.starts_at.slice(0, 10)}
+                              </p>
+                            </div>
+                          ))}
+                        </CardContent>
+                      </Card>
+                    )}
+                  </div>
+                )}
 
                 <div className="grid gap-6 lg:grid-cols-5">
                   <Card className="lg:col-span-3">
@@ -146,7 +228,7 @@ export default function MyTerm({ student, term, registration_window: registratio
                     </CardHeader>
                     <CardContent className="space-y-2">
                       {enrollments.length === 0 ? (
-                        <p className="py-10 text-center text-sm text-muted-foreground">{termC.noSubjects}</p>
+                        <p className="text-muted-foreground py-10 text-center text-sm">{termC.noSubjects}</p>
                       ) : (
                         enrollments.map((enrollment) => (
                           <div key={enrollment.id} className="rounded-xl border p-3 text-sm">
@@ -155,19 +237,24 @@ export default function MyTerm({ student, term, registration_window: registratio
                                 <p className="truncate font-medium">
                                   {enrollment.subject ? `${enrollment.subject.name} (${enrollment.subject.code})` : c.common.notSpecified}
                                 </p>
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-muted-foreground text-xs">
                                   {enrollment.subject ? `${enrollment.subject.credits} ${c.registration.credits}` : ''}
                                   {enrollment.subject?.has_lab ? ` • ${c.registration.lab}` : ''}
                                 </p>
                               </div>
                               {statusBadge(enrollment.status)}
                             </div>
-                            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-2 text-xs text-muted-foreground">
+                            <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-2 text-xs">
                               <span>
                                 {termC.grade}:{' '}
-                                {enrollment.grade?.total !== null && enrollment.grade?.total !== undefined
-                                  ? <span className="tabular-nums font-semibold text-foreground">{enrollment.grade.total}{enrollment.grade.grade_letter ? ` (${enrollment.grade.grade_letter})` : ''}</span>
-                                  : c.myStudies.notGraded}
+                                {enrollment.grade?.total !== null && enrollment.grade?.total !== undefined ? (
+                                  <span className="text-foreground font-semibold tabular-nums">
+                                    {enrollment.grade.total}
+                                    {enrollment.grade.grade_letter ? ` (${enrollment.grade.grade_letter})` : ''}
+                                  </span>
+                                ) : (
+                                  c.myStudies.notGraded
+                                )}
                               </span>
                               {enrollment.attendance.total > 0 && (
                                 <span>
@@ -182,7 +269,7 @@ export default function MyTerm({ student, term, registration_window: registratio
                               )}
                             </div>
                             {enrollment.status === 'withdrawn' && enrollment.withdrawn_reason && (
-                              <p className="mt-2 border-t pt-2 text-xs text-destructive">
+                              <p className="text-destructive mt-2 border-t pt-2 text-xs">
                                 {termC.withdrawnReason}: {enrollment.withdrawn_reason}
                               </p>
                             )}
@@ -203,7 +290,7 @@ export default function MyTerm({ student, term, registration_window: registratio
                       </CardHeader>
                       <CardContent className="space-y-2">
                         {pending.length === 0 ? (
-                          <p className="py-6 text-center text-sm text-muted-foreground">{c.common.noRecords}</p>
+                          <p className="text-muted-foreground py-6 text-center text-sm">{c.common.noRecords}</p>
                         ) : (
                           pending.map((enrollment) => (
                             <div key={enrollment.id} className="flex items-center justify-between gap-3 rounded-xl border p-3 text-sm">
@@ -226,11 +313,11 @@ export default function MyTerm({ student, term, registration_window: registratio
                       </CardHeader>
                       <CardContent className="space-y-4">
                         {dayGroups.length === 0 ? (
-                          <p className="py-6 text-center text-sm text-muted-foreground">{c.myStudies.noClasses}</p>
+                          <p className="text-muted-foreground py-6 text-center text-sm">{c.myStudies.noClasses}</p>
                         ) : (
                           dayGroups.map(({ day, daySessions }) => (
                             <div key={day}>
-                              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{dayLabel(c, day)}</p>
+                              <p className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">{dayLabel(c, day)}</p>
                               <StudentScheduleList sessions={daySessions} locale={locale} />
                             </div>
                           ))

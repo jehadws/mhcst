@@ -40,12 +40,15 @@ class CmsEnrollment extends Model
         'status',
         'source',
         'withdrawn_reason',
+        'approved_by',
+        'approved_at',
     ];
 
     protected function casts(): array
     {
         return [
             'enrollment_date' => 'date',
+            'approved_at' => 'datetime',
             'deleted_at' => 'datetime',
         ];
     }
@@ -73,5 +76,20 @@ class CmsEnrollment extends Model
     public function attendance(): HasMany
     {
         return $this->hasMany(CmsAttendance::class, 'enrollment_id');
+    }
+
+    public function approvedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function fieldTraining(): HasOne
+    {
+        return $this->hasOne(CmsFieldTraining::class, 'enrollment_id');
+    }
+
+    public function gradeAppeals(): HasMany
+    {
+        return $this->hasMany(CmsGradeAppeal::class, 'enrollment_id');
     }
 }

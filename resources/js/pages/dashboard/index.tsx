@@ -332,7 +332,7 @@ export default function Dashboard() {
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="text-muted-foreground border-b text-left text-xs [&_th]:px-3 [&_th]:py-2.5">
+                          <tr className="text-muted-foreground border-b text-start text-xs [&_th]:px-3 [&_th]:py-2.5">
                             <th>{locale === 'ar' ? 'المادة' : 'Subject'}</th>
                             <th>{locale === 'ar' ? 'الأستاذ' : 'Teacher'}</th>
                             <th>{locale === 'ar' ? 'القاعة' : 'Room'}</th>
@@ -347,8 +347,10 @@ export default function Dashboard() {
                               <td className="px-3 py-3">
                                 <Badge variant="outline">{schedule.room || '—'}</Badge>
                               </td>
-                              <td className="text-muted-foreground dir-ltr px-3 py-3 text-xs">
-                                {schedule.start_time} - {schedule.end_time}
+                              <td className="text-muted-foreground px-3 py-3 text-xs">
+                                <span dir="ltr">
+                                  {schedule.start_time} - {schedule.end_time}
+                                </span>
                               </td>
                             </tr>
                           ))}
@@ -381,7 +383,7 @@ export default function Dashboard() {
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="text-muted-foreground border-b text-left text-xs [&_th]:px-3 [&_th]:py-2.5">
+                          <tr className="text-muted-foreground border-b text-start text-xs [&_th]:px-3 [&_th]:py-2.5">
                             <th>{locale === 'ar' ? 'الرقم الدراسي' : 'Student No'}</th>
                             <th>{locale === 'ar' ? 'الاسم' : 'Name'}</th>
                             <th>{locale === 'ar' ? 'القسم' : 'Department'}</th>
@@ -429,7 +431,7 @@ export default function Dashboard() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="text-muted-foreground border-b text-left text-xs [&_th]:px-3 [&_th]:py-2.5">
+                        <tr className="text-muted-foreground border-b text-start text-xs [&_th]:px-3 [&_th]:py-2.5">
                           <th>{locale === 'ar' ? 'الطالب' : 'Student'}</th>
                           <th>{locale === 'ar' ? 'المادة' : 'Subject'}</th>
                           <th>{locale === 'ar' ? 'المجموع' : 'Total'}</th>

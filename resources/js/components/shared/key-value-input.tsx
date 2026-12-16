@@ -1,7 +1,7 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { useSite } from "@/context/site-context";
-import { Plus, Trash2 } from "lucide-react";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useSite } from '@/context/site-context';
+import { Plus, Trash2 } from 'lucide-react';
 
 interface KeyValueInputProps {
   value: { key: string; value: string }[];
@@ -10,19 +10,14 @@ interface KeyValueInputProps {
   valuePlaceholder?: string;
 }
 
-export default function KeyValueInput({
-  value,
-  onChange,
-  keyPlaceholder,
-  valuePlaceholder,
-}: KeyValueInputProps) {
+export default function KeyValueInput({ value, onChange, keyPlaceholder, valuePlaceholder }: KeyValueInputProps) {
   const { t } = useSite();
   const d = t.dashboard;
   const keyPlh = keyPlaceholder ?? d.form.placeholders.socialPlatform;
   const valPlh = valuePlaceholder ?? d.form.placeholders.socialUrl;
 
   const handleAdd = () => {
-    onChange([...value, { key: "", value: "" }]);
+    onChange([...value, { key: '', value: '' }]);
   };
 
   const handleRemove = (index: number) => {
@@ -47,35 +42,15 @@ export default function KeyValueInput({
     <div className="flex flex-col gap-4">
       {value.map((item, index) => (
         <div key={index} className="flex items-center gap-4">
-          <Input
-            type="text"
-            value={item.key}
-            onChange={(e) => handleKeyChange(index, e.target.value)}
-            placeholder={keyPlh}
-          />
-          <Input
-            type="text"
-            value={item.value}
-            onChange={(e) => handleValueChange(index, e.target.value)}
-            placeholder={valPlh}
-          />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => handleRemove(index)}
-          >
+          <Input type="text" value={item.key} onChange={(e) => handleKeyChange(index, e.target.value)} placeholder={keyPlh} />
+          <Input type="text" value={item.value} onChange={(e) => handleValueChange(index, e.target.value)} placeholder={valPlh} />
+          <Button type="button" variant="ghost" size="icon" onClick={() => handleRemove(index)}>
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
       ))}
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full"
-        onClick={handleAdd}
-      >
-        <Plus className="h-4 w-4 me-2" />
+      <Button type="button" variant="outline" className="w-full" onClick={handleAdd}>
+        <Plus className="me-2 h-4 w-4" />
         {d.siteSettings.social.add}
       </Button>
     </div>

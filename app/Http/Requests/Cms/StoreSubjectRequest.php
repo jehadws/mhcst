@@ -17,12 +17,18 @@ class StoreSubjectRequest extends FormRequest
         $subjectId = $this->route('subject')?->id;
 
         return [
-            'department_id' => ['required', Rule::exists('cms_departments', 'id')->whereNull('deleted_at')],
+            // NULL = college-wide (shared) subject; programs pick it up through their study plan.
+            'department_id' => ['nullable', Rule::exists('cms_departments', 'id')->whereNull('deleted_at')],
             'code' => ['required', 'string', 'max:50', 'unique:cms_subjects,code,'.$subjectId],
             'name' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
             'credits' => ['required', 'integer', 'min:1', 'max:10'],
+            'theory_hours' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'practical_hours' => ['nullable', 'integer', 'min:0', 'max:20'],
             'has_lab' => ['required', 'boolean'],
             'semester' => ['required', 'in:first,second,summer'],
+            'instruction_language' => ['nullable', 'in:ar,en,both'],
+            'is_active' => ['nullable', 'boolean'],
             'description' => ['nullable', 'string'],
         ];
     }

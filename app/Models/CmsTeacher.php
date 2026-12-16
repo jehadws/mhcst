@@ -18,6 +18,8 @@ class CmsTeacher extends Model
         'name',
         'email',
         'phone',
+        'department_id',
+        'academic_rank',
         'specialization',
         'qualification',
         'join_date',
@@ -37,6 +39,11 @@ class CmsTeacher extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(CmsDepartment::class, 'department_id');
+    }
+
     public function headOfDepartment(): HasOne
     {
         return $this->hasOne(CmsDepartment::class, 'head_id');
@@ -45,5 +52,15 @@ class CmsTeacher extends Model
     public function schedules(): HasMany
     {
         return $this->hasMany(CmsSchedule::class, 'teacher_id');
+    }
+
+    public function officeHours(): HasMany
+    {
+        return $this->hasMany(CmsOfficeHour::class, 'teacher_id');
+    }
+
+    public function advisedStudents(): HasMany
+    {
+        return $this->hasMany(CmsStudent::class, 'advisor_id');
     }
 }

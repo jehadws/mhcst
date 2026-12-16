@@ -14,6 +14,7 @@ class CmsLevel extends Model
 
     protected $fillable = [
         'department_id',
+        'program_id',
         'year',
         'section',
         'capacity',
@@ -31,6 +32,11 @@ class CmsLevel extends Model
     public function department(): BelongsTo
     {
         return $this->belongsTo(CmsDepartment::class, 'department_id');
+    }
+
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(CmsProgram::class, 'program_id');
     }
 
     public function students(): HasMany

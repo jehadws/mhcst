@@ -1,18 +1,18 @@
-import { useSite } from '@/context/site-context'
-import { usePage } from '@inertiajs/react'
-import type { CmsCapabilities } from '@/lib/dashboard-access'
-import type { SharedData } from '@/types'
+import { useSite } from '@/context/site-context';
+import type { CmsCapabilities } from '@/lib/dashboard-access';
+import type { SharedData } from '@/types';
+import { usePage } from '@inertiajs/react';
 
 export function useCms() {
-    const { t, locale, isRTL } = useSite()
-    const page = usePage<SharedData>()
-    const capabilities = (page.props.cmsCapabilities ?? { canManage: false, isTeacher: false }) as CmsCapabilities
+  const { t, locale, isRTL } = useSite();
+  const page = usePage<SharedData>();
+  const capabilities = (page.props.cmsCapabilities ?? { canManage: false, isTeacher: false }) as CmsCapabilities;
 
-    return {
-        c: t.cms,
-        locale,
-        isRTL,
-        canManage: capabilities.canManage,
-        isTeacher: capabilities.isTeacher,
-    }
+  return {
+    c: t.cms,
+    locale,
+    isRTL,
+    canManage: capabilities.canManage,
+    isTeacher: capabilities.isTeacher,
+  };
 }

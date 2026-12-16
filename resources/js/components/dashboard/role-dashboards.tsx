@@ -49,7 +49,9 @@ export function TeacherDashboardView({
   return (
     <>
       <div className="flex flex-col gap-2">
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold leading-snug tracking-tight">{ar ? `مرحباً، ${teacherProfile.name}` : `Welcome, ${teacherProfile.name}`}</h1>
+        <h1 className="font-display text-2xl leading-snug font-extrabold tracking-tight sm:text-3xl">
+          {ar ? `مرحباً، ${teacherProfile.name}` : `Welcome, ${teacherProfile.name}`}
+        </h1>
         <p className="text-muted-foreground text-sm">{teacherProfile.specialization ?? (ar ? 'لوحة المعلم' : 'Teacher Dashboard')}</p>
       </div>
 
@@ -64,7 +66,7 @@ export function TeacherDashboardView({
             <CardContent className="flex items-center justify-between p-5">
               <div className="space-y-2">
                 <p className="text-muted-foreground text-sm">{card.label}</p>
-                <p className="font-display text-2xl sm:text-3xl font-extrabold leading-snug tabular-nums">{card.value}</p>
+                <p className="font-display text-2xl leading-snug font-extrabold tabular-nums sm:text-3xl">{card.value}</p>
               </div>
               <card.icon className="text-primary h-8 w-8 opacity-80" />
             </CardContent>
@@ -90,7 +92,7 @@ export function TeacherDashboardView({
                         {s.level?.department?.name} — {s.room}
                       </p>
                     </div>
-                    <span className="dir-ltr text-xs">
+                    <span dir="ltr" className="text-xs">
                       {s.start_time}–{s.end_time}
                     </span>
                   </li>
@@ -123,16 +125,10 @@ export function TeacherDashboardView({
                         {c.pending_grades} {ar ? 'معلّقة' : 'pending'}
                       </Badge>
                     )}
-                    <Link
-                      href={`/cms/attendance?subject_id=${c.id}`}
-                      className="text-primary hover:underline text-xs font-semibold"
-                    >
+                    <Link href={`/cms/attendance?subject_id=${c.id}`} className="text-primary text-xs font-semibold hover:underline">
                       {ar ? 'حضور' : 'Attendance'}
                     </Link>
-                    <Link
-                      href={`/cms/grades?subject_id=${c.id}`}
-                      className="text-primary hover:underline text-xs font-semibold"
-                    >
+                    <Link href={`/cms/grades?subject_id=${c.id}`} className="text-primary text-xs font-semibold hover:underline">
                       {ar ? 'درجات' : 'Grades'}
                     </Link>
                   </div>
@@ -199,7 +195,7 @@ export function StudentDashboardView({
           <Card key={card.label}>
             <CardContent className="p-5">
               <p className="text-muted-foreground text-sm">{card.label}</p>
-              <p className="font-display text-2xl sm:text-3xl font-extrabold leading-snug tabular-nums">{card.value}</p>
+              <p className="font-display text-2xl leading-snug font-extrabold tabular-nums sm:text-3xl">{card.value}</p>
             </CardContent>
           </Card>
         ))}
@@ -255,7 +251,7 @@ export function ContentDashboardView({
   return (
     <>
       <div className="flex flex-col gap-2">
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold leading-snug">{ar ? 'لوحة المحتوى' : 'Content Dashboard'}</h1>
+        <h1 className="font-display text-2xl leading-snug font-extrabold sm:text-3xl">{ar ? 'لوحة المحتوى' : 'Content Dashboard'}</h1>
         <p className="text-muted-foreground text-sm">{ar ? 'إدارة الأخبار والمحتوى العام للموقع' : 'Manage site content and publications'}</p>
       </div>
 
@@ -270,7 +266,7 @@ export function ContentDashboardView({
             <Link href={card.href}>
               <CardContent className="p-5">
                 <p className="text-muted-foreground text-sm">{card.label}</p>
-                <p className="font-display text-2xl sm:text-3xl font-extrabold leading-snug tabular-nums">{card.value}</p>
+                <p className="font-display text-2xl leading-snug font-extrabold tabular-nums sm:text-3xl">{card.value}</p>
               </CardContent>
             </Link>
           </Card>

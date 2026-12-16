@@ -5,21 +5,21 @@ import { SiteLayout } from '@/components/site/site-layout';
 import { useSite } from '@/context/site-context';
 
 export default function StaticPage({ title, content }: { title: string; content: string }) {
-    const { t } = useSite();
+  const { t } = useSite();
 
-    return (
-        <>
-            <SeoHead title={title} />
-            <SiteLayout headerVariant="solid">
-                <InnerHero eyebrow={t.nav.home} title={title} />
-                <article className="bg-paper py-[75px] site-md:py-[110px]">
-                    <div className="site-container">
-                        <div className="article-body">
-                            <Editor content={content || ''} editable={false} onChange={() => {}} />
-                        </div>
-                    </div>
-                </article>
-            </SiteLayout>
-        </>
-    );
+  return (
+    <>
+      <SeoHead title={title} />
+      <SiteLayout headerVariant="solid">
+        <InnerHero eyebrow={t.nav.home} title={title} />
+        <article className="bg-paper site-md:py-[110px] py-[75px]">
+          <div className="site-container">
+            <div className="article-body">
+              <Editor content={content || ''} editable={false} onChange={() => {}} />
+            </div>
+          </div>
+        </article>
+      </SiteLayout>
+    </>
+  );
 }

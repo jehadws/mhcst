@@ -8,22 +8,24 @@ import { useState } from 'react';
  * and the logo artwork has a white ground.
  */
 export function BrandMark({ className }: { className?: string }) {
-    const settings = useSiteSettings();
-    const [logoMissing, setLogoMissing] = useState(false);
-    const logoUrl = logoMissing ? brandingAssets.header : resolveLogoUrl(settings, 'header');
+  const settings = useSiteSettings();
+  const [logoMissing, setLogoMissing] = useState(false);
+  const logoUrl = logoMissing ? brandingAssets.header : resolveLogoUrl(settings, 'header');
 
-    return (
-        <span className={cn('grid size-[42px] shrink-0 place-items-center rounded-full bg-white overflow-hidden p-[4px] ring-1 ring-black/10', className)}>
-            <img
-                src={logoUrl}
-                alt=""
-                aria-hidden="true"
-                width={42}
-                height={42}
-                decoding="async"
-                onError={() => setLogoMissing(true)}
-                className="size-full object-contain"
-            />
-        </span>
-    );
+  return (
+    <span
+      className={cn('grid size-[42px] shrink-0 place-items-center overflow-hidden rounded-full bg-white p-[4px] ring-1 ring-black/10', className)}
+    >
+      <img
+        src={logoUrl}
+        alt=""
+        aria-hidden="true"
+        width={42}
+        height={42}
+        decoding="async"
+        onError={() => setLogoMissing(true)}
+        className="size-full object-contain"
+      />
+    </span>
+  );
 }

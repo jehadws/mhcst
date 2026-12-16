@@ -5,11 +5,12 @@ import { useCms } from '@/hooks/use-cms';
 import AppLayout from '@/layouts/app-layout';
 import { cmsBreadcrumbs } from '@/lib/cms-helpers';
 import { BreadcrumbItem } from '@/types';
-import { CmsDepartment } from '@/types/cms';
+import { CmsDepartment, CmsProgram } from '@/types/cms';
 import { Head, Link, useForm } from '@inertiajs/react';
 
-export default function LevelCreate({ departments }: { departments: CmsDepartment[] }) {
-  const { c } = useCms();
+export default function LevelCreate({ departments, programs = [] }: { departments: CmsDepartment[]; programs?: CmsProgram[] }) {
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [
     { label: c.nav.levels, href: '/cms/levels' },
@@ -18,10 +19,13 @@ export default function LevelCreate({ departments }: { departments: CmsDepartmen
 
   const { data, setData, post, processing, errors } = useForm({
     department_id: departments[0]?.id ? String(departments[0].id) : '',
+    program_id: '',
     year: '1',
     section: 'A',
-    capacity: '40',
+    capacity: '25',
   });
+
+  const deptPrograms = programs.filter((p) => String(p.department_id) === data.department_id);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +44,7 @@ export default function LevelCreate({ departments }: { departments: CmsDepartmen
               id="department_id"
               className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"
               value={data.department_id}
-              onChange={(e) => setData('department_id', e.target.value)}
+              onChange={(e) => setData({ ...data, department_id: e.target.value, program_id: '' })}
             >
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -50,6 +54,26 @@ export default function LevelCreate({ departments }: { departments: CmsDepartmen
             </select>
             {errors.department_id && <p className="text-destructive mt-1 text-xs">{errors.department_id}</p>}
           </div>
+
+          {deptPrograms.length > 0 && (
+            <div>
+              <Label htmlFor="program_id">{ar ? 'الشعبة / البرنامج (اختياري)' : 'Program / Track (optional)'}</Label>
+              <select
+                id="program_id"
+                className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"
+                value={data.program_id}
+                onChange={(e) => setData('program_id', e.target.value)}
+              >
+                <option value="">—</option>
+                {deptPrograms.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {ar ? p.name : p.name_en || p.name}
+                  </option>
+                ))}
+              </select>
+              {errors.program_id && <p className="text-destructive mt-1 text-xs">{errors.program_id}</p>}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             <div>

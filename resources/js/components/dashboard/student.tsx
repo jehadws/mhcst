@@ -2,7 +2,18 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cmsBilingual, sessionTypeLabel } from '@/lib/cms-helpers';
 import { Link } from '@inertiajs/react';
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, CalendarDays, CalendarRange, ClipboardList, FileSpreadsheet, FileText, XCircle } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  CalendarRange,
+  ClipboardList,
+  FileSpreadsheet,
+  FileText,
+  XCircle,
+} from 'lucide-react';
 
 export interface StudentScheduleSession {
   id: number;
@@ -46,7 +57,7 @@ export function PendingApprovalBanner({ locale }: { locale: string }) {
   const c = cmsBilingual(locale);
 
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-warning/20 bg-warning/10 p-4 text-sm text-warning">
+    <div className="border-warning/20 bg-warning/10 text-warning flex items-start gap-3 rounded-xl border p-4 text-sm">
       <AlertTriangle className="mt-1 h-4 w-4 shrink-0" />
       <div>
         <p className="font-medium">{c.myStudies.pendingApproval}</p>
@@ -71,23 +82,23 @@ export function ApplicationStatusBanner({ locale, application }: { locale: strin
   const rejected = application.status === 'rejected';
 
   const stateLabel = ar
-    ? {
+    ? ({
         submitted: 'طلبك مُرسل وبانتظار مراجعة الإدارة',
         under_review: 'طلبك قيد المراجعة الآن',
         rejected: 'لم يتم اعتماد طلبك',
-      }[application.status] ?? 'طلبك قيد المتابعة'
-    : {
+      }[application.status] ?? 'طلبك قيد المتابعة')
+    : ({
         submitted: 'Your application is submitted and awaiting review',
         under_review: 'Your application is under review',
         rejected: 'Your application was not accepted',
-      }[application.status] ?? 'Application in progress';
+      }[application.status] ?? 'Application in progress');
 
   return (
     <div
       className={
         rejected
-          ? 'border-destructive/30 bg-destructive/10 flex items-start gap-3 rounded-xl border p-4 text-sm text-destructive'
-          : 'border-warning/20 bg-warning/10 flex items-start gap-3 rounded-xl border p-4 text-sm text-warning'
+          ? 'border-destructive/30 bg-destructive/10 text-destructive flex items-start gap-3 rounded-xl border p-4 text-sm'
+          : 'border-warning/20 bg-warning/10 text-warning flex items-start gap-3 rounded-xl border p-4 text-sm'
       }
     >
       {rejected ? <XCircle className="mt-1 h-4 w-4 shrink-0" /> : <AlertTriangle className="mt-1 h-4 w-4 shrink-0" />}
@@ -99,10 +110,7 @@ export function ApplicationStatusBanner({ locale, application }: { locale: strin
             {application.rejected_reason}
           </p>
         )}
-        <Link
-          href="/student/application"
-          className="mt-2 inline-flex items-center gap-1.5 font-bold underline-offset-4 hover:underline"
-        >
+        <Link href="/student/application" className="mt-2 inline-flex items-center gap-1.5 font-bold underline-offset-4 hover:underline">
           <FileText className="h-4 w-4" />
           {ar ? 'تابع طلبك — «طلبي»' : 'Follow your application'}
         </Link>
@@ -125,9 +133,7 @@ export function ApplicantDashboardCard({ locale, application }: { locale: string
           <FileText className="h-6 w-6" />
         </div>
         <div>
-          <h1 className="font-display text-2xl font-extrabold leading-snug">
-            {ar ? 'طلب تسجيلك قيد المتابعة' : 'Your admission application'}
-          </h1>
+          <h1 className="font-display text-2xl leading-snug font-extrabold">{ar ? 'طلب تسجيلك قيد المتابعة' : 'Your admission application'}</h1>
           <p className="text-muted-foreground mt-1 text-sm">
             {ar
               ? 'بمجرد اعتماد الإدارة سيصبح حسابك حساب طالب كامل مع تسجيل المواد والدرجات والجدول.'
@@ -160,8 +166,8 @@ export function StudentProfileHeader({ locale, student, transcriptUrl }: { local
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold leading-snug tracking-tight">{student.name}</h1>
-        <p className="text-muted-foreground tabular-nums text-sm">
+        <h1 className="font-display text-2xl leading-snug font-extrabold tracking-tight sm:text-3xl">{student.name}</h1>
+        <p className="text-muted-foreground text-sm tabular-nums">
           {student.student_no}
           {student.department ? ` · ${student.department}` : ''}
           {yearSection ? ` · ${yearSection}` : ''}
@@ -196,7 +202,7 @@ export function StudentScheduleRow({ session, locale }: { session: StudentSchedu
           {session.type ? ` · ${sessionTypeLabel(c, session.type)}` : ''}
         </p>
       </div>
-      <span className="text-muted-foreground dir-ltr shrink-0 text-sm">
+      <span dir="ltr" className="text-muted-foreground shrink-0 text-sm">
         {session.start_time}–{session.end_time}
       </span>
     </li>

@@ -3,11 +3,11 @@ import { testimonials as defaultTestimonials, type Locale } from '@/data/i18n';
 import { Quote } from 'lucide-react';
 
 export interface TestimonialItem {
-  name: string | Record<Locale, string>
-  quote: string | Record<Locale, string>
-  role?: Record<Locale, string>
-  role_title?: string
-  company?: string
+  name: string | Record<Locale, string>;
+  quote: string | Record<Locale, string>;
+  role?: Record<Locale, string>;
+  role_title?: string;
+  company?: string;
 }
 
 export function Testimonials({ items }: { items?: TestimonialItem[] }) {
@@ -18,7 +18,7 @@ export function Testimonials({ items }: { items?: TestimonialItem[] }) {
   return (
     <section id="testimonials" className="bg-secondary scroll-mt-20 py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="font-display text-center text-3xl font-extrabold leading-snug text-primary sm:text-4xl">
+        <h2 className="font-display text-primary text-center text-3xl leading-snug font-extrabold sm:text-4xl">
           {t.testimonials.title} <span className="text-accent">{t.testimonials.titleAccent}</span>
         </h2>
 
@@ -32,7 +32,7 @@ export function Testimonials({ items }: { items?: TestimonialItem[] }) {
             return (
               <figure key={idx} className="border-border bg-card relative rounded-2xl border p-8 text-start shadow-md">
                 <Quote className="text-accent/40 size-9" aria-hidden="true" />
-                <blockquote className="text-foreground mt-4 text-base font-medium leading-normal">&ldquo;{quoteText}&rdquo;</blockquote>
+                <blockquote className="text-foreground mt-4 text-base leading-normal font-medium">&ldquo;{quoteText}&rdquo;</blockquote>
                 <figcaption className="mt-6 flex items-center gap-3">
                   <span className="bg-primary text-primary-foreground flex size-11 items-center justify-center rounded-full text-sm font-bold shadow-sm">
                     {initial}

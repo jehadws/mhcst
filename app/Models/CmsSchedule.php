@@ -23,6 +23,7 @@ class CmsSchedule extends Model
         'academic_year',
         'semester',
         'term_id',
+        'facility_id',
     ];
 
     public function subject(): BelongsTo
@@ -43,6 +44,11 @@ class CmsSchedule extends Model
     public function term(): BelongsTo
     {
         return $this->belongsTo(CmsTerm::class, 'term_id');
+    }
+
+    public function facility(): BelongsTo
+    {
+        return $this->belongsTo(CmsFacility::class, 'facility_id');
     }
 
     protected function casts(): array

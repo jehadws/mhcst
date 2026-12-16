@@ -150,7 +150,7 @@ test('grade import matches enrollments and upserts grades', function () {
 
     $path = makeSpreadsheetPath('grades.xlsx', [
         ['student_no', 'subject_code', 'academic_year', 'semester', 'midterm', 'final', 'assignments', 'projects', 'participation'],
-        ['2026-0001', 'CS101', '2025-2026', 'first', 90, 85, 100, 95, 100],
+        ['2026-0001', 'CS101', '2025-2026', 'first', 90, 92, 100, 95, 100],
     ]);
 
     $file = new UploadedFile($path, 'grades.xlsx', null, null, true);
@@ -162,8 +162,8 @@ test('grade import matches enrollments and upserts grades', function () {
     $grade = CmsGrade::where('enrollment_id', $enrollment->id)->first();
     expect($grade)->not->toBeNull();
     expect((float) $grade->midterm)->toBe(90.0);
-    expect((float) $grade->final)->toBe(85.0);
-    expect((float) $grade->total)->toBe(90.5);
+    expect((float) $grade->final)->toBe(92.0);
+    expect((float) $grade->total)->toBe(92.75);
     expect($grade->grade_letter)->toBe('A');
     expect($grade->entered_by)->toBe($user->id);
 });

@@ -6,20 +6,20 @@ import { usePage } from '@inertiajs/react';
  * already bilingual, so they are shown as-is.
  */
 export default function CmsErrorBanner() {
-    const serverErrors = usePage().props.errors as Record<string, string> | undefined;
-    const messages = Object.values(serverErrors ?? {});
+  const serverErrors = usePage().props.errors as Record<string, string> | undefined;
+  const messages = Object.values(serverErrors ?? {});
 
-    if (messages.length === 0) {
-        return null;
-    }
+  if (messages.length === 0) {
+    return null;
+  }
 
-    return (
-        <div className="rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
-            <ul className="ps-5 list-disc space-y-1">
-                {messages.map((message, index) => (
-                    <li key={index}>{message}</li>
-                ))}
-            </ul>
-        </div>
-    );
+  return (
+    <div className="border-destructive/20 bg-destructive/10 text-destructive rounded-xl border px-4 py-2.5 text-sm">
+      <ul className="list-disc space-y-1 ps-5">
+        {messages.map((message, index) => (
+          <li key={index}>{message}</li>
+        ))}
+      </ul>
+    </div>
+  );
 }

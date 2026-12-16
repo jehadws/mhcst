@@ -35,6 +35,11 @@ class CmsTerm extends Model
         'registration_starts_at',
         'registration_ends_at',
         'add_drop_deadline',
+        'classes_start_at',
+        'classes_end_at',
+        'midterm_starts_at',
+        'final_exams_start_at',
+        'grades_due_at',
         'is_active',
     ];
 
@@ -44,6 +49,11 @@ class CmsTerm extends Model
             'registration_starts_at' => 'date',
             'registration_ends_at' => 'date',
             'add_drop_deadline' => 'date',
+            'classes_start_at' => 'date',
+            'classes_end_at' => 'date',
+            'midterm_starts_at' => 'date',
+            'final_exams_start_at' => 'date',
+            'grades_due_at' => 'date',
             'is_active' => 'boolean',
         ];
     }

@@ -3,11 +3,14 @@
 namespace App\Services;
 
 use App\Models\CmsApplication;
+use App\Models\CmsApplicationDocument;
 use App\Models\CmsDepartment;
+use App\Models\CmsDocumentType;
 use App\Models\CmsLevel;
 use App\Models\CmsStudent;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -47,22 +50,66 @@ class CmsAdmissionService
                     ->when($levelIds !== null, fn ($q) => $q->whereIn('id', $levelIds));
             })
             ->orderBy('name')
-            ->with(['levels' => function ($query) use ($levelIds) {
-                $query->whereNull('deleted_at')
-                    ->when($levelIds !== null, fn ($q) => $q->whereIn('id', $levelIds))
-                    ->orderBy('year')
-                    ->orderBy('section');
-            }])
+            ->with([
+                'programs' => fn ($query) => $query->whereNull('deleted_at')->where('is_active', true)->orderBy('sort_order'),
+                'levels' => function ($query) use ($levelIds) {
+                    $query->whereNull('deleted_at')
+                        ->when($levelIds !== null, fn ($q) => $q->whereIn('id', $levelIds))
+                        ->with('program:id,name,name_en,degree_title,degree_title_en')
+                        ->orderBy('year')
+                        ->orderBy('section');
+                },
+            ])
             ->get()
             ->map(fn (CmsDepartment $department) => [
                 'id' => $department->id,
                 'name' => $department->name,
+                'name_en' => $department->name_en,
+                'programs' => $department->programs->map(fn ($program) => [
+                    'id' => $program->id,
+                    'name' => $program->name,
+                    'name_en' => $program->name_en,
+                    'degree_title' => $program->degree_title,
+                    'degree_title_en' => $program->degree_title_en,
+                ]),
                 'levels' => $department->levels->map(fn (CmsLevel $level) => [
                     'id' => $level->id,
-                    'label' => 'Year '.$level->year.' – '.$level->section,
+                    'program_id' => $level->program_id,
+                    'program_name' => $level->program?->name,
+                    'program_name_en' => $level->program?->name_en,
+                    'label' => ($level->program ? $level->program->name.' — ' : '').'Year '.$level->year.' – '.$level->section,
                     'year' => $level->year,
                     'section' => $level->section,
                 ]),
+            ])
+            ->all();
+    }
+
+    /**
+     * Admission document checklist definitions from the brochure.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function documentChecklist(): array
+    {
+        if (! Schema::hasTable('cms_document_types')) {
+            return [];
+        }
+
+        return CmsDocumentType::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get()
+            ->map(fn (CmsDocumentType $doc) => [
+                'id' => $doc->id,
+                'code' => $doc->code,
+                'name' => $doc->name,
+                'applies_to' => $doc->applies_to,
+                'is_required' => (bool) $doc->is_required,
+                'must_be_original' => (bool) $doc->must_be_original,
+                'copies_required' => (int) $doc->copies_required,
+                'requires_expiry' => (bool) $doc->requires_expiry,
+                'notes' => $doc->notes,
             ])
             ->all();
     }
@@ -94,6 +141,14 @@ class CmsAdmissionService
             'birth_date' => $data['birth_date'] ?? null,
             'city' => Str::limit(trim((string) ($data['city'] ?? '')), 100, ''),
             'address' => Str::limit(trim((string) ($data['address'] ?? '')), 500, ''),
+            'nationality' => Str::limit(trim((string) ($data['nationality'] ?? '')), 60, ''),
+            'national_id' => Str::limit(trim((string) ($data['national_id'] ?? '')), 30, ''),
+            'passport_no' => Str::limit(trim((string) ($data['passport_no'] ?? '')), 30, ''),
+            'previous_qualification' => in_array($data['previous_qualification'] ?? null, ['secondary_science', 'technical_diploma', 'other'], true)
+                ? $data['previous_qualification']
+                : null,
+            'previous_institution' => Str::limit(trim((string) ($data['previous_institution'] ?? '')), 255, ''),
+            'qualification_year' => is_numeric($data['qualification_year'] ?? null) ? (int) $data['qualification_year'] : null,
         ], fn ($value) => $value !== null && (string) $value !== '');
 
         return DB::transaction(function () use ($draftToken, $data, $form) {
@@ -111,6 +166,9 @@ class CmsAdmissionService
             $draft->forceFill([
                 'department_id' => is_numeric($data['department_id'] ?? null) ? (int) $data['department_id'] : null,
                 'level_id' => is_numeric($data['level_id'] ?? null) ? (int) $data['level_id'] : null,
+                'program_id' => is_numeric($data['level_id'] ?? null) ? $this->programIdForLevel((int) $data['level_id']) : null,
+                'applicant_type' => in_array($data['applicant_type'] ?? null, ['new', 'transfer'], true) ? $data['applicant_type'] : 'new',
+                'is_international' => filter_var($data['is_international'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 'form_data' => $form,
             ])->saveQuietly();
 
@@ -127,10 +185,16 @@ class CmsAdmissionService
     {
         $draft = $this->draftForToken($draftToken);
 
+        $activeTermId = $this->settings->activeTerm()?->id;
+
         $attributes = [
             'user_id' => $user->id,
             'department_id' => (int) $departmentId,
             'level_id' => (int) $levelId,
+            'program_id' => $this->programIdForLevel((int) $levelId),
+            'term_id' => $activeTermId,
+            'applicant_type' => in_array($validated['applicant_type'] ?? null, ['new', 'transfer'], true) ? $validated['applicant_type'] : 'new',
+            'is_international' => (bool) ($validated['is_international'] ?? false),
             'form_data' => $this->submissionFormData($validated),
             'status' => CmsApplication::STATUS_SUBMITTED,
             'submitted_at' => now(),
@@ -138,11 +202,15 @@ class CmsAdmissionService
 
         if ($draft) {
             $draft->update($attributes);
+            $this->syncApplicationDocuments($draft);
 
             return $draft;
         }
 
-        return CmsApplication::create($attributes);
+        $application = CmsApplication::create($attributes);
+        $this->syncApplicationDocuments($application);
+
+        return $application;
     }
 
     /**
@@ -171,6 +239,7 @@ class CmsAdmissionService
             $this->assertLevelSeatAvailable($level);
 
             $tempPassword = null;
+            $formData = $application->form_data ?? [];
             $student = $application->user ? CmsStudent::where('user_id', $application->user->id)->first() : null;
 
             if ($student) {
@@ -179,11 +248,13 @@ class CmsAdmissionService
                 $student->update([
                     'status' => 'active',
                     'level_id' => $application->level_id,
+                    'program_id' => $level->program_id,
+                    'admission_term_id' => $application->term_id ?? $student->admission_term_id,
+                    'admission_type' => $application->applicant_type ?? $student->admission_type ?? 'new',
+                    'is_international' => (bool) $application->is_international,
                 ]);
             } else {
-                $formData = $application->form_data ?? [];
-
-                CmsStudent::create([
+                $student = CmsStudent::create([
                     'user_id' => $application->user_id,
                     'student_no' => CmsStudent::generateStudentNo(),
                     'name' => $formData['name'] ?? $application->user?->name,
@@ -193,9 +264,26 @@ class CmsAdmissionService
                     'birth_date' => $formData['birth_date'] ?? null,
                     'address' => $formData['address'] ?? null,
                     'level_id' => $application->level_id,
+                    'program_id' => $level->program_id,
+                    'admission_term_id' => $application->term_id ?? $this->settings->activeTerm()?->id,
+                    'admission_type' => $application->applicant_type ?? 'new',
+                    'is_international' => (bool) $application->is_international,
+                    'nationality' => $formData['nationality'] ?? null,
+                    'national_id' => $formData['national_id'] ?? null,
+                    'passport_no' => $formData['passport_no'] ?? null,
+                    'previous_qualification' => $formData['previous_qualification'] ?? null,
+                    'previous_institution' => $formData['previous_institution'] ?? null,
+                    'qualification_year' => $formData['qualification_year'] ?? null,
                     'enrollment_date' => now()->toDateString(),
                     'status' => 'active',
                 ]);
+            }
+
+            if (Schema::hasTable('cms_application_documents')) {
+                CmsApplicationDocument::query()
+                    ->where('application_id', $application->id)
+                    ->whereNull('student_id')
+                    ->update(['student_id' => $student->id]);
             }
 
             if ($generateTempPassword && $application->user) {
@@ -206,7 +294,12 @@ class CmsAdmissionService
                 ]);
             }
 
-            $application->update(['status' => CmsApplication::STATUS_ACCEPTED]);
+            $application->update([
+                'status' => CmsApplication::STATUS_ACCEPTED,
+                'program_id' => $level->program_id,
+                'reviewed_by' => auth()->id(),
+                'reviewed_at' => now(),
+            ]);
 
             return [$application, $tempPassword];
         });
@@ -233,6 +326,8 @@ class CmsAdmissionService
             $application->update([
                 'status' => CmsApplication::STATUS_REJECTED,
                 'rejected_reason' => $reason,
+                'reviewed_by' => auth()->id(),
+                'reviewed_at' => now(),
             ]);
 
             return $application;
@@ -260,7 +355,11 @@ class CmsAdmissionService
                 ]);
             }
 
-            $application->update(['status' => CmsApplication::STATUS_UNDER_REVIEW]);
+            $application->update([
+                'status' => CmsApplication::STATUS_UNDER_REVIEW,
+                'reviewed_by' => auth()->id(),
+                'reviewed_at' => now(),
+            ]);
 
             return $application;
         });
@@ -282,6 +381,47 @@ class CmsAdmissionService
             ->first();
     }
 
+    /**
+     * Programs hang off levels, so the applicant's program is always derived
+     * from the chosen level rather than trusted from the public form.
+     */
+    private function programIdForLevel(int $levelId): ?int
+    {
+        $programId = CmsLevel::query()->whereKey($levelId)->value('program_id');
+
+        return $programId !== null ? (int) $programId : null;
+    }
+
+    private function syncApplicationDocuments(CmsApplication $application): void
+    {
+        if (! Schema::hasTable('cms_document_types') || ! Schema::hasTable('cms_application_documents')) {
+            return;
+        }
+
+        $scopes = [
+            'all',
+            $application->is_international ? 'international' : 'local',
+        ];
+        if ($application->applicant_type === 'transfer') {
+            $scopes[] = 'transfer';
+        }
+
+        $docTypeIds = CmsDocumentType::query()
+            ->where('is_active', true)
+            ->whereIn('applies_to', $scopes)
+            ->pluck('id');
+
+        foreach ($docTypeIds as $docTypeId) {
+            CmsApplicationDocument::firstOrCreate(
+                [
+                    'application_id' => $application->id,
+                    'document_type_id' => $docTypeId,
+                ],
+                ['status' => 'pending']
+            );
+        }
+    }
+
     private function submissionFormData(array $validated): array
     {
         return array_filter([
@@ -292,6 +432,12 @@ class CmsAdmissionService
             'birth_date' => $validated['birth_date'],
             'city' => $validated['city'] ?? null,
             'address' => $validated['address'] ?? null,
+            'nationality' => $validated['nationality'] ?? null,
+            'national_id' => $validated['national_id'] ?? null,
+            'passport_no' => $validated['passport_no'] ?? null,
+            'previous_qualification' => $validated['previous_qualification'] ?? null,
+            'previous_institution' => $validated['previous_institution'] ?? null,
+            'qualification_year' => $validated['qualification_year'] ?? null,
         ], fn ($value) => $value !== null && $value !== '');
     }
 

@@ -5,77 +5,75 @@ import { useState } from 'react';
 
 /** Kit's newsletter row: heading on one side, single-field subscribe form on the other. */
 export function NewsletterBand() {
-    const { t } = useSite();
-    const [email, setEmail] = useState('');
-    const [submitting, setSubmitting] = useState(false);
-    const [done, setDone] = useState(false);
+  const { t } = useSite();
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!email.trim()) {
-            return;
-        }
-        setSubmitting(true);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) {
+      return;
+    }
+    setSubmitting(true);
 
-        router.post(
-            route('newsletter.subscribe'),
-            { email },
-            {
-                onSuccess: () => {
-                    setDone(true);
-                    setSubmitting(false);
-                },
-                onError: () => {
-                    setSubmitting(false);
-                },
-            },
-        );
-    };
-
-    return (
-        <section className="bg-paper py-[70px] site-md:py-[90px]">
-            <div className="site-container flex flex-wrap items-end justify-between gap-[35px]">
-                <div className="min-w-0 max-w-[520px]">
-                    <span className="font-site-latin block text-[10px] font-bold tracking-[0.13em] text-teal-dark">MHCST / NOTES</span>
-                    <h2 className="m-0 mt-4 text-[clamp(2.1rem,5vw,3.4rem)] leading-[1.24] font-semibold tracking-[-0.06em]">
-                        {t.newsletter.title}
-                    </h2>
-                    <p className="m-0 mt-4 text-[15px] leading-[2.05] text-ink-muted">{t.newsletter.subtitle}</p>
-                </div>
-
-                {done ? (
-                    <p className="flex items-center gap-2 border-t border-line pt-4 text-[13px] font-semibold text-teal-dark">
-                        <Check className="size-4" aria-hidden="true" />
-                        {t.newsletter.success}
-                    </p>
-                ) : (
-                    <form onSubmit={handleSubmit} className="w-full max-w-[460px] pt-2">
-                        <label htmlFor="newsletter-email" className="mb-2 block text-[12px] text-ink-muted">
-                            {t.newsletter.emailPlaceholder}
-                        </label>
-                        <div className="flex gap-2">
-                            <input
-                                id="newsletter-email"
-                                type="email"
-                                required
-                                dir="ltr"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                placeholder="name@example.com"
-                                className="min-w-0 flex-1 border border-line bg-cream px-[14px] py-[13px] text-[14px] text-ink outline-none transition-colors focus:border-coral"
-                            />
-                            <button
-                                type="submit"
-                                disabled={submitting}
-                                className="inline-flex items-center justify-center gap-2 border border-transparent bg-ink px-[21px] py-[14px] text-[13px] font-bold whitespace-nowrap text-white transition-colors hover:bg-ink-2 disabled:opacity-50"
-                            >
-                                {submitting ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
-                                {submitting ? t.newsletter.subscribing : t.newsletter.subscribe}
-                            </button>
-                        </div>
-                    </form>
-                )}
-            </div>
-        </section>
+    router.post(
+      route('newsletter.subscribe'),
+      { email },
+      {
+        onSuccess: () => {
+          setDone(true);
+          setSubmitting(false);
+        },
+        onError: () => {
+          setSubmitting(false);
+        },
+      },
     );
+  };
+
+  return (
+    <section className="bg-paper site-md:py-[90px] py-[70px]">
+      <div className="site-container flex flex-wrap items-end justify-between gap-[35px]">
+        <div className="max-w-[520px] min-w-0">
+          <span className="font-site-latin text-teal-dark block text-[10px] font-bold tracking-[0.13em]">MHCST / NOTES</span>
+          <h2 className="m-0 mt-4 text-[clamp(2.1rem,5vw,3.4rem)] leading-[1.24] font-semibold tracking-[-0.06em]">{t.newsletter.title}</h2>
+          <p className="text-ink-muted m-0 mt-4 text-[15px] leading-[2.05]">{t.newsletter.subtitle}</p>
+        </div>
+
+        {done ? (
+          <p className="border-line text-teal-dark flex items-center gap-2 border-t pt-4 text-[13px] font-semibold">
+            <Check className="size-4" aria-hidden="true" />
+            {t.newsletter.success}
+          </p>
+        ) : (
+          <form onSubmit={handleSubmit} className="w-full max-w-[460px] pt-2">
+            <label htmlFor="newsletter-email" className="text-ink-muted mb-2 block text-[12px]">
+              {t.newsletter.emailPlaceholder}
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="newsletter-email"
+                type="email"
+                required
+                dir="ltr"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+                className="border-line bg-cream text-ink focus:border-coral min-w-0 flex-1 border px-[14px] py-[13px] text-[14px] transition-colors outline-none"
+              />
+              <button
+                type="submit"
+                disabled={submitting}
+                className="bg-ink hover:bg-ink-2 inline-flex items-center justify-center gap-2 border border-transparent px-[21px] py-[14px] text-[13px] font-bold whitespace-nowrap text-white transition-colors disabled:opacity-50"
+              >
+                {submitting ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
+                {submitting ? t.newsletter.subscribing : t.newsletter.subscribe}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </section>
+  );
 }

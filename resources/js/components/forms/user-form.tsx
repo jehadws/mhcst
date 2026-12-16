@@ -1,13 +1,13 @@
-import { User } from "@/types";
-import { useSite } from "@/context/site-context";
-import { roleLabel } from "@/lib/dashboard-access";
-import { router, useForm } from "@inertiajs/react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { toast } from "sonner";
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useSite } from '@/context/site-context';
+import { roleLabel } from '@/lib/dashboard-access';
+import { User } from '@/types';
+import { router, useForm } from '@inertiajs/react';
+import { toast } from 'sonner';
 
 interface Props {
   user?: User & { roles?: string[] };
@@ -27,9 +27,7 @@ export default function UserForm({ user, availableRoles = [] }: Props) {
   });
 
   const toggleRole = (role: string, checked: boolean) => {
-    setData('roles', checked
-      ? [...data.roles, role]
-      : data.roles.filter((r) => r !== role));
+    setData('roles', checked ? [...data.roles, role] : data.roles.filter((r) => r !== role));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -67,7 +65,9 @@ export default function UserForm({ user, availableRoles = [] }: Props) {
           </div>
 
           <div>
-            <Label htmlFor="password">{d.form.labels.password} {isEditing ? `(${d.form.placeholders.leaveEmpty})` : '*'}</Label>
+            <Label htmlFor="password">
+              {d.form.labels.password} {isEditing ? `(${d.form.placeholders.leaveEmpty})` : '*'}
+            </Label>
             <Input id="password" type="password" value={data.password} onChange={(e) => setData('password', e.target.value)} />
             {errors.password && <p className="mt-1 text-sm text-red-500">{errors.password}</p>}
           </div>
@@ -76,11 +76,8 @@ export default function UserForm({ user, availableRoles = [] }: Props) {
             <Label>{d.form.labels.roles} *</Label>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {availableRoles.map((role) => (
-                <label key={role} className="flex items-center gap-2 rounded-md border p-3 cursor-pointer hover:bg-muted/50">
-                  <Checkbox
-                    checked={data.roles.includes(role)}
-                    onCheckedChange={(checked) => toggleRole(role, checked === true)}
-                  />
+                <label key={role} className="hover:bg-muted/50 flex cursor-pointer items-center gap-2 rounded-md border p-3">
+                  <Checkbox checked={data.roles.includes(role)} onCheckedChange={(checked) => toggleRole(role, checked === true)} />
                   <span className="text-sm">{roleLabel(role, locale === 'ar' ? 'ar' : 'en')}</span>
                 </label>
               ))}
@@ -89,8 +86,12 @@ export default function UserForm({ user, availableRoles = [] }: Props) {
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={() => router.get(route('dashboard.users.list'))}>{d.form.buttons.cancel}</Button>
-            <Button type="submit" disabled={processing}>{processing ? d.form.buttons.saving : isEditing ? d.form.buttons.update : d.form.buttons.save}</Button>
+            <Button type="button" variant="outline" onClick={() => router.get(route('dashboard.users.list'))}>
+              {d.form.buttons.cancel}
+            </Button>
+            <Button type="submit" disabled={processing}>
+              {processing ? d.form.buttons.saving : isEditing ? d.form.buttons.update : d.form.buttons.save}
+            </Button>
           </div>
         </form>
       </CardContent>

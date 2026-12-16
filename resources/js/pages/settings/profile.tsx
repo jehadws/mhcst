@@ -9,109 +9,103 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useSite } from '@/context/site-context';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
-import { useSite } from '@/context/site-context';
 import { toast } from 'sonner';
 
 export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) {
-    const { t } = useSite();
-    const s = t.dashboard.settings.profile;
-    const { auth } = usePage<SharedData>().props;
+  const { t } = useSite();
+  const s = t.dashboard.settings.profile;
+  const { auth } = usePage<SharedData>().props;
 
-    const breadcrumbs: BreadcrumbItem[] = [
-        { title: s.title, href: '/settings/profile' },
-    ];
+  const breadcrumbs: BreadcrumbItem[] = [{ title: s.title, href: '/settings/profile' }];
 
-    const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({
-        name: auth.user.name,
-        email: auth.user.email,
+  const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({
+    name: auth.user.name,
+    email: auth.user.email,
+  });
+
+  const submit: FormEventHandler = (e) => {
+    e.preventDefault();
+    patch(route('profile.update'), {
+      onSuccess: () => toast.success(t.dashboard.toast.updatedSuccess),
+      onError: () => toast.error(t.dashboard.toast.operationFailed),
     });
+  };
 
-    const submit: FormEventHandler = (e) => {
-        e.preventDefault();
-        patch(route('profile.update'), {
-            onSuccess: () => toast.success(t.dashboard.toast.updatedSuccess),
-            onError: () => toast.error(t.dashboard.toast.operationFailed),
-        });
-    };
+  return (
+    <AppLayout breadcrumbs={breadcrumbs}>
+      <Head title={s.title} />
 
-    return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title={s.title} />
+      <SettingsLayout>
+        <div className="space-y-6">
+          <HeadingSmall title={s.heading} description={s.headingDesc} />
 
-            <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall title={s.heading} description={s.headingDesc} />
+          <form onSubmit={submit} className="space-y-6">
+            <div className="grid gap-2">
+              <Label htmlFor="name">{s.name}</Label>
+              <Input
+                id="name"
+                className="mt-1 block w-full"
+                value={data.name}
+                onChange={(e) => setData('name', e.target.value)}
+                required
+                autoComplete="name"
+                placeholder={s.namePlaceholder}
+              />
+              <InputError className="mt-2" message={errors.name} />
+            </div>
 
-                    <form onSubmit={submit} className="space-y-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="name">{s.name}</Label>
-                            <Input
-                                id="name"
-                                className="mt-1 block w-full"
-                                value={data.name}
-                                onChange={(e) => setData('name', e.target.value)}
-                                required
-                                autoComplete="name"
-                                placeholder={s.namePlaceholder}
-                            />
-                            <InputError className="mt-2" message={errors.name} />
-                        </div>
+            <div className="grid gap-2">
+              <Label htmlFor="email">{s.email}</Label>
+              <Input
+                id="email"
+                type="email"
+                className="mt-1 block w-full"
+                value={data.email}
+                onChange={(e) => setData('email', e.target.value)}
+                required
+                autoComplete="username"
+                placeholder={s.emailPlaceholder}
+              />
+              <InputError className="mt-2" message={errors.email} />
+            </div>
 
-                        <div className="grid gap-2">
-                            <Label htmlFor="email">{s.email}</Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                className="mt-1 block w-full"
-                                value={data.email}
-                                onChange={(e) => setData('email', e.target.value)}
-                                required
-                                autoComplete="username"
-                                placeholder={s.emailPlaceholder}
-                            />
-                            <InputError className="mt-2" message={errors.email} />
-                        </div>
+            {mustVerifyEmail && auth.user.email_verified_at === null && (
+              <div>
+                <p className="mt-2 text-sm text-neutral-800">
+                  {s.unverified}
+                  <Link
+                    href={route('verification.send')}
+                    method="post"
+                    as="button"
+                    className="rounded-md text-sm text-neutral-600 underline hover:text-neutral-900 focus:ring-2 focus:ring-offset-2 focus:outline-hidden"
+                  >
+                    {s.resend}
+                  </Link>
+                </p>
+                {status === 'verification-link-sent' && <div className="mt-2 text-sm font-medium text-green-600">{s.verificationSent}</div>}
+              </div>
+            )}
 
-                        {mustVerifyEmail && auth.user.email_verified_at === null && (
-                            <div>
-                                <p className="mt-2 text-sm text-neutral-800">
-                                    {s.unverified}
-                                    <Link
-                                        href={route('verification.send')}
-                                        method="post"
-                                        as="button"
-                                        className="rounded-md text-sm text-neutral-600 underline hover:text-neutral-900 focus:ring-2 focus:ring-offset-2 focus:outline-hidden"
-                                    >
-                                        {s.resend}
-                                    </Link>
-                                </p>
-                                {status === 'verification-link-sent' && (
-                                    <div className="mt-2 text-sm font-medium text-green-600">
-                                        {s.verificationSent}
-                                    </div>
-                                )}
-                            </div>
-                        )}
+            <div className="flex items-center gap-4">
+              <Button disabled={processing}>{s.save}</Button>
+              <Transition
+                show={recentlySuccessful}
+                enter="transition ease-in-out"
+                enterFrom="opacity-0"
+                leave="transition ease-in-out"
+                leaveTo="opacity-0"
+              >
+                <p className="text-sm text-neutral-600">{s.saved}</p>
+              </Transition>
+            </div>
+          </form>
+        </div>
 
-                        <div className="flex items-center gap-4">
-                            <Button disabled={processing}>{s.save}</Button>
-                            <Transition
-                                show={recentlySuccessful}
-                                enter="transition ease-in-out"
-                                enterFrom="opacity-0"
-                                leave="transition ease-in-out"
-                                leaveTo="opacity-0"
-                            >
-                                <p className="text-sm text-neutral-600">{s.saved}</p>
-                            </Transition>
-                        </div>
-                    </form>
-                </div>
-
-                <DeleteUser />
-            </SettingsLayout>
-        </AppLayout>
-    );
+        <DeleteUser />
+      </SettingsLayout>
+    </AppLayout>
+  );
 }

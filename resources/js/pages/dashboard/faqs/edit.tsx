@@ -1,7 +1,7 @@
-import AppLayout from "@/layouts/app-layout";
-import { BreadcrumbItem, Faq } from "@/types";
-import { Head } from "@inertiajs/react";
-import FaqForm from "@/components/forms/faq-form";
+import FaqForm from '@/components/forms/faq-form';
+import AppLayout from '@/layouts/app-layout';
+import { BreadcrumbItem, Faq } from '@/types';
+import { Head } from '@inertiajs/react';
 
 interface Props {
   faq: Faq;

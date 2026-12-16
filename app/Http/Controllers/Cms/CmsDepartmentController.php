@@ -18,6 +18,7 @@ use App\Services\CmsAuthorizationService;
 use App\Services\CmsDeletionGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -31,7 +32,7 @@ class CmsDepartmentController extends Controller
     public function index(Request $request): Response
     {
         $query = CmsDepartment::with(['head'])
-            ->withCount(['levels', 'subjects']);
+            ->withCount(['levels', 'subjects', 'programs']);
 
         if ($request->filled('search')) {
             $query->where('name', 'like', '%'.$request->search.'%');
@@ -56,6 +57,12 @@ class CmsDepartmentController extends Controller
 
         $data = $request->validated();
 
+        if (empty($data['slug']) && ! empty($data['name_en'])) {
+            $data['slug'] = Str::slug($data['name_en']);
+        } elseif (empty($data['slug'])) {
+            $data['slug'] = 'dept-'.uniqid();
+        }
+
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('departments', 'public');
         }
@@ -78,6 +85,12 @@ class CmsDepartmentController extends Controller
         $this->cmsAuth->ensureCanManage(auth()->user());
 
         $data = $request->validated();
+
+        if (empty($data['slug']) && ! empty($data['name_en'])) {
+            $data['slug'] = Str::slug($data['name_en']);
+        } elseif (empty($data['slug'])) {
+            $data['slug'] = 'dept-'.uniqid();
+        }
 
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('departments', 'public');

@@ -16,8 +16,19 @@ class StoreDepartmentRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255'],
             'head_id' => ['nullable', 'exists:cms_teachers,id'],
             'description' => ['nullable', 'string'],
+            'vision' => ['nullable', 'string'],
+            'mission' => ['nullable', 'string'],
+            'objectives' => ['nullable', 'array'],
+            'objectives.*' => ['string', 'max:500'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:1000'],
+            'is_active' => ['nullable', 'boolean'],
             'image' => ['nullable', function ($attribute, $value, $fail) {
                 if ($value instanceof UploadedFile) {
                     if (! str_starts_with($value->getMimeType(), 'image/')) {
