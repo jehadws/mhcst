@@ -1,4 +1,5 @@
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
+import CmsPageGuide from '@/components/cms/cms-page-guide';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -52,6 +53,18 @@ export default function FacilitiesIndex({ facilities, departments }: { facilitie
       <Head title={c.nav.facilities} />
       <div className="flex flex-col gap-6 p-4 sm:p-6">
         <CmsErrorBanner />
+        <CmsPageGuide
+          where={ar ? 'الموقع العام + الجدول الدراسي' : 'Public Site + Schedules'}
+          description={
+            ar
+              ? 'تظهر المعامل والمرافق المرتبطة بقسم على صفحة الأقسام للزوار، كما تُختار هنا كقاعات ومعامل عند بناء الجدول الدراسي.'
+              : 'Facilities linked to a department appear on the public Departments page, and all facilities can be assigned as rooms in Class Schedules.'
+          }
+          links={[
+            { label: c.nav.schedules, href: '/cms/schedules' },
+            { label: ar ? 'عرض في الموقع' : 'View on site', href: '/departments', external: true },
+          ]}
+        />
 
         <div>
           <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{c.nav.facilities}</h1>

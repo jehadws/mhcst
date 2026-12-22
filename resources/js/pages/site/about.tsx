@@ -3,6 +3,7 @@ import { InnerHero } from '@/components/site/primitives/inner-hero';
 import { InnerSection } from '@/components/site/primitives/inner-section';
 import { Reveal } from '@/components/site/primitives/reveal';
 import { CtaBand } from '@/components/site/sections/cta-band';
+import { OrganizationalStructure } from '@/components/site/sections/organizational-structure';
 import { TestimonialsBand, type TestimonialItem } from '@/components/site/sections/testimonials-band';
 import { SiteLayout } from '@/components/site/site-layout';
 import { useSite } from '@/context/site-context';
@@ -151,6 +152,8 @@ export default function PublicAboutPage({ testimonials, aboutContent, activities
             ))}
           </div>
         </InnerSection>
+
+        <OrganizationalStructure />
 
         <section className="bg-ink text-white">
           <div className="site-container site-lg:grid-cols-[1.1fr_0.9fr] grid items-center">

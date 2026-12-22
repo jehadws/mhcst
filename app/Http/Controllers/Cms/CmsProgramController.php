@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Cms;
 
 use App\Http\Controllers\Controller;
 use App\Models\CmsDepartment;
+use App\Models\CmsLevel;
 use App\Models\CmsProgram;
+use App\Models\CmsStudent;
 use App\Models\CmsSubject;
 use App\Services\CmsAuthorizationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -23,10 +26,7 @@ class CmsProgramController extends Controller
         $this->cmsAuth->ensureCanManage(auth()->user());
 
         $programs = CmsProgram::query()
-            ->with([
-                'department:id,name,name_en',
-                'subjects' => fn ($q) => $q->orderByPivot('study_year')->orderBy('code'),
-            ])
+            ->with('department:id,name,name_en')
             ->withCount(['levels', 'students', 'subjects'])
             ->when($request->filled('department_id'), fn ($q) => $q->where('department_id', $request->department_id))
             ->orderBy('sort_order')
@@ -36,9 +36,124 @@ class CmsProgramController extends Controller
         return Inertia::render('cms/programs/index', [
             'programs' => $programs,
             'departments' => CmsDepartment::orderBy('sort_order')->get(['id', 'name', 'name_en']),
-            'subjects' => CmsSubject::orderBy('code')->get(['id', 'code', 'name', 'credits', 'semester', 'department_id']),
             'filters' => $request->only('department_id'),
         ]);
+    }
+
+    public function show(Request $request, CmsProgram $program): Response
+    {
+        $this->cmsAuth->ensureCanManage(auth()->user());
+
+        $program->load([
+            'department:id,name,name_en',
+            'subjects' => fn ($q) => $q->orderBy('code'),
+            'levels' => fn ($q) => $q->withCount('students')->orderBy('year')->orderBy('section'),
+        ]);
+        $program->loadCount(['levels', 'students', 'subjects']);
+
+        $studentSearch = trim((string) $request->query('student_search', ''));
+
+        $students = CmsStudent::query()
+            ->where('program_id', $program->id)
+            ->with('level:id,year,section')
+            ->when($studentSearch !== '', function ($query) use ($studentSearch) {
+                $query->where(function ($inner) use ($studentSearch) {
+                    $inner->where('name', 'like', '%'.$studentSearch.'%')
+                        ->orWhere('student_no', 'like', '%'.$studentSearch.'%')
+                        ->orWhere('email', 'like', '%'.$studentSearch.'%')
+                        ->orWhere('phone', 'like', '%'.$studentSearch.'%');
+                });
+            })
+            ->orderBy('student_no')
+            ->paginate(15)
+            ->withQueryString();
+
+        $tab = (string) $request->query('tab', 'overview');
+        if (! in_array($tab, ['overview', 'plan', 'sections', 'students'], true)) {
+            $tab = 'overview';
+        }
+
+        return Inertia::render('cms/programs/show', [
+            'program' => $program,
+            'students' => $students,
+            'student_filters' => ['search' => $studentSearch],
+            'tab' => $tab,
+            'departments' => CmsDepartment::orderBy('sort_order')->get(['id', 'name', 'name_en']),
+            'subjects' => CmsSubject::orderBy('code')->get(['id', 'code', 'name', 'credits', 'semester', 'department_id']),
+        ]);
+    }
+
+    public function storeSection(Request $request, CmsProgram $program): RedirectResponse
+    {
+        $this->cmsAuth->ensureCanManage(auth()->user());
+
+        $validated = $request->validate([
+            'year' => ['required', 'integer', 'min:1', 'max:10'],
+            'section' => ['required', 'string', 'max:10'],
+            'capacity' => ['required', 'integer', 'min:1', 'max:500'],
+        ]);
+
+        $duplicate = CmsLevel::query()
+            ->where('program_id', $program->id)
+            ->where('year', $validated['year'])
+            ->where('section', $validated['section'])
+            ->exists();
+
+        if ($duplicate) {
+            return redirect()->back()->withErrors([
+                'section' => 'توجد شعبة بهذا الاسم لنفس السنة في هذا البرنامج. — A section with this year and name already exists in this program.',
+            ]);
+        }
+
+        CmsLevel::create([
+            'department_id' => $program->department_id,
+            'program_id' => $program->id,
+            'year' => $validated['year'],
+            'section' => $validated['section'],
+            'capacity' => $validated['capacity'],
+        ]);
+
+        return redirect()->back()->with('success', 'تمت إضافة الشعبة بنجاح. — Section added.');
+    }
+
+    public function storeSubject(Request $request, CmsProgram $program): RedirectResponse
+    {
+        $this->cmsAuth->ensureCanManage(auth()->user());
+
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'max:50', Rule::unique('cms_subjects', 'code')],
+            'name' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
+            'credits' => ['required', 'integer', 'min:1', 'max:10'],
+            'semester' => ['required', 'in:first,second,summer'],
+            'has_lab' => ['nullable', 'boolean'],
+            'type' => ['required', 'in:required,elective'],
+            'category' => ['nullable', 'in:humanities,general_science,general_tech,foundation,specialized,field_training,graduation_project'],
+            'study_year' => ['nullable', 'integer', 'min:1', 'max:6'],
+        ]);
+
+        DB::transaction(function () use ($program, $validated) {
+            $subject = CmsSubject::create([
+                'department_id' => $program->department_id,
+                'code' => $validated['code'],
+                'name' => $validated['name'],
+                'name_en' => $validated['name_en'] ?? null,
+                'credits' => $validated['credits'],
+                'semester' => $validated['semester'],
+                'has_lab' => (bool) ($validated['has_lab'] ?? false),
+                'is_active' => true,
+            ]);
+
+            $program->subjects()->syncWithoutDetaching([
+                $subject->id => [
+                    'type' => $validated['type'],
+                    'category' => $validated['category'] ?? null,
+                    'study_year' => $validated['study_year'] ?? null,
+                ],
+            ]);
+        });
+
+        return redirect()->back()->with('success', 'تم إنشاء المقرر وإضافته للخطة الدراسية. — Subject created and added to the study plan.');
     }
 
     public function store(Request $request): RedirectResponse
@@ -62,7 +177,7 @@ class CmsProgramController extends Controller
         $data = $this->validatedProgram($request, $program->id);
         $program->update($data);
 
-        return redirect()->route('cms.programs.index')->with('success', 'تم تحديث البرنامج الأكاديمي بنجاح. — Program updated.');
+        return redirect()->back()->with('success', 'تم تحديث البرنامج الأكاديمي بنجاح. — Program updated.');
     }
 
     public function destroy(CmsProgram $program): RedirectResponse

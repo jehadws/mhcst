@@ -1,6 +1,15 @@
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from '@/components/ui/sidebar';
 import { useSite } from '@/context/site-context';
 import { canAccessCms, canAccessCmsAdmin, canAccessContent, canAccessCrm, canAccessSettings, canAccessStudent } from '@/lib/dashboard-access';
 import { SharedData } from '@/types';
@@ -35,7 +44,42 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
+import { type UIEvent, useEffect, useLayoutEffect, useRef } from 'react';
 import AppLogo from './app-logo';
+
+const SIDEBAR_SCROLL_STORAGE_KEY = 'app-sidebar-scroll-top';
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+let cachedSidebarScrollTop: number | null = null;
+
+function readSavedSidebarScrollTop(): number {
+  if (cachedSidebarScrollTop !== null) {
+    return cachedSidebarScrollTop;
+  }
+  if (typeof window === 'undefined') {
+    return 0;
+  }
+  try {
+    const raw = window.sessionStorage.getItem(SIDEBAR_SCROLL_STORAGE_KEY);
+    const parsed = raw ? Number(raw) : 0;
+    cachedSidebarScrollTop = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  } catch {
+    cachedSidebarScrollTop = 0;
+  }
+  return cachedSidebarScrollTop;
+}
+
+function writeSavedSidebarScrollTop(scrollTop: number): void {
+  const normalized = Math.max(0, scrollTop);
+  cachedSidebarScrollTop = normalized;
+  if (typeof window === 'undefined') {
+    return;
+  }
+  try {
+    window.sessionStorage.setItem(SIDEBAR_SCROLL_STORAGE_KEY, String(normalized));
+  } catch {
+    // Ignore storage access errors (e.g. private browsing restrictions).
+  }
+}
 
 export function AppSidebar() {
   const { t, isRTL, locale } = useSite();
@@ -45,6 +89,50 @@ export function AppSidebar() {
   const cmsCapabilities = usePage<SharedData>().props.cmsCapabilities ?? { canManage: false, isTeacher: false };
   const studentState = usePage<SharedData>().props.auth.student ?? null;
   const ar = locale === 'ar';
+  const contentRef = useRef<HTMLDivElement>(null);
+  const { state, isMobile, openMobile } = useSidebar();
+
+  useIsomorphicLayoutEffect(() => {
+    if (!isMobile && state !== 'expanded') {
+      return;
+    }
+
+    const savedScrollTop = readSavedSidebarScrollTop();
+    if (savedScrollTop <= 0) {
+      return;
+    }
+
+    const restoreScroll = () => {
+      const el = contentRef.current;
+      if (!el || el.clientHeight === 0 || el.scrollHeight <= el.clientHeight) {
+        return false;
+      }
+      el.scrollTop = savedScrollTop;
+      return true;
+    };
+
+    if (restoreScroll()) {
+      return;
+    }
+
+    if (isMobile && openMobile) {
+      const frame = window.requestAnimationFrame(() => {
+        restoreScroll();
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+  }, [state, isMobile, openMobile]);
+
+  const handleContentScroll = (event: UIEvent<HTMLDivElement>) => {
+    if (!isMobile && state !== 'expanded') {
+      return;
+    }
+    const el = event.currentTarget;
+    if (el.clientHeight === 0 || el.scrollHeight <= el.clientHeight) {
+      return;
+    }
+    writeSavedSidebarScrollTop(el.scrollTop);
+  };
 
   const teacherNavItems = [
     { title: c.nav.grades, url: '/cms/grades', icon: Award },
@@ -55,27 +143,36 @@ export function AppSidebar() {
     { title: c.nav.academicLife, url: '/cms/academic-life', icon: Sparkles },
   ];
 
-  const adminNavItems = [
+  const adminDailyNavItems = [
     { title: c.nav.applications, url: '/cms/applications', icon: FileText },
+    { title: c.nav.students, url: '/cms/students', icon: Users },
+    { title: c.nav.enrollments, url: '/cms/enrollments', icon: GraduationCap },
+    { title: c.nav.schedules, url: '/cms/schedules', icon: Briefcase },
+    { title: c.nav.grades, url: '/cms/grades', icon: Award },
+    { title: c.nav.attendance, url: '/cms/attendance', icon: UserCheck },
+  ];
+
+  const adminStructureNavItems = [
     { title: c.nav.departments, url: '/cms/departments', icon: Presentation },
     { title: c.nav.programs, url: '/cms/programs', icon: Layers },
     { title: c.nav.levels, url: '/cms/levels', icon: Tag },
-    { title: c.nav.teachers, url: '/cms/teachers', icon: UserCheck },
     { title: c.nav.subjects, url: '/cms/subjects', icon: BookOpen },
-    { title: c.nav.students, url: '/cms/students', icon: Users },
-    { title: c.nav.enrollments, url: '/cms/enrollments', icon: GraduationCap },
-    { title: c.nav.grades, url: '/cms/grades', icon: Award },
-    { title: c.nav.attendance, url: '/cms/attendance', icon: UserCheck },
-    { title: c.nav.schedules, url: '/cms/schedules', icon: Briefcase },
+    { title: c.nav.teachers, url: '/cms/teachers', icon: UserCheck },
     { title: c.nav.facilities, url: '/cms/facilities', icon: Building2 },
-    { title: c.nav.partners, url: '/cms/partners', icon: Handshake },
+  ];
+
+  const adminAffairsNavItems = [
     { title: c.nav.studentServices, url: '/cms/student-services', icon: LifeBuoy },
     { title: c.nav.academicLife, url: '/cms/academic-life', icon: Sparkles },
+    { title: c.nav.partners, url: '/cms/partners', icon: Handshake },
+  ];
+
+  const adminReportsSettingsNavItems = [
     { title: c.nav.reports, url: '/cms/reports', icon: FileText },
     ...(canAccessCmsAdmin(roles)
       ? [
-          { title: c.nav.auditLog, url: '/cms/audit-logs', icon: ScrollText },
           { title: c.nav.academicSettings, url: '/cms/settings', icon: Settings2 },
+          { title: c.nav.auditLog, url: '/cms/audit-logs', icon: ScrollText },
         ]
       : []),
   ];
@@ -94,7 +191,7 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent ref={contentRef} onScroll={handleContentScroll}>
         <NavMain
           label={sidebar.overview}
           items={[
@@ -103,7 +200,17 @@ export function AppSidebar() {
           ]}
         />
 
-        {canAccessCms(roles) && <NavMain label={c.title} items={cmsCapabilities.isTeacher ? teacherNavItems : adminNavItems} />}
+        {canAccessCms(roles) &&
+          (cmsCapabilities.isTeacher ? (
+            <NavMain label={c.title} items={teacherNavItems} />
+          ) : (
+            <>
+              <NavMain label={c.navGroups.daily} items={adminDailyNavItems} />
+              <NavMain label={c.navGroups.structure} items={adminStructureNavItems} />
+              <NavMain label={c.navGroups.studentAffairs} items={adminAffairsNavItems} />
+              <NavMain label={c.navGroups.reportsSettings} items={adminReportsSettingsNavItems} />
+            </>
+          ))}
 
         {/* Pending applicants: only the "طلبي" status page is theirs. */}
         {canAccessStudent(roles) && studentState?.application_status && studentState.application_status !== 'accepted' && (

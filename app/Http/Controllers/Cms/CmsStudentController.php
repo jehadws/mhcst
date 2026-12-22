@@ -46,6 +46,10 @@ class CmsStudentController extends Controller
             $query->where('level_id', $request->level_id);
         }
 
+        if ($request->filled('program_id')) {
+            $query->where('program_id', $request->program_id);
+        }
+
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
@@ -62,7 +66,8 @@ class CmsStudentController extends Controller
         return Inertia::render('cms/students/index', [
             'students' => $query->latest()->paginate(15)->withQueryString(),
             'levels' => CmsLevel::with('department')->get(),
-            'filters' => $request->only('search', 'level_id', 'status'),
+            'programs' => CmsProgram::orderBy('sort_order')->get(['id', 'department_id', 'name', 'name_en']),
+            'filters' => $request->only('search', 'level_id', 'program_id', 'status'),
         ]);
     }
 
@@ -279,6 +284,10 @@ class CmsStudentController extends Controller
 
         if ($request->filled('level_id')) {
             $query->where('level_id', $request->level_id);
+        }
+
+        if ($request->filled('program_id')) {
+            $query->where('program_id', $request->program_id);
         }
 
         if ($request->filled('status')) {

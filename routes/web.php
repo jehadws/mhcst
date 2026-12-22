@@ -317,10 +317,13 @@ Route::middleware(['auth', 'dashboard.role'])->group(function () {
             Route::resource('departments', CmsDepartmentController::class);
             Route::get('programs', [CmsProgramController::class, 'index'])->name('programs.index');
             Route::post('programs', [CmsProgramController::class, 'store'])->name('programs.store');
+            Route::get('programs/{program}', [CmsProgramController::class, 'show'])->whereNumber('program')->name('programs.show');
             Route::put('programs/{program}', [CmsProgramController::class, 'update'])->name('programs.update');
             Route::delete('programs/{program}', [CmsProgramController::class, 'destroy'])->name('programs.destroy');
             Route::post('programs/{program}/subjects', [CmsProgramController::class, 'syncSubject'])->name('programs.subjects.sync');
+            Route::post('programs/{program}/subjects/new', [CmsProgramController::class, 'storeSubject'])->name('programs.subjects.store');
             Route::delete('programs/{program}/subjects/{subject}', [CmsProgramController::class, 'detachSubject'])->name('programs.subjects.detach');
+            Route::post('programs/{program}/sections', [CmsProgramController::class, 'storeSection'])->name('programs.sections.store');
 
             Route::get('facilities', [CmsFacilityController::class, 'index'])->name('facilities.index');
             Route::post('facilities', [CmsFacilityController::class, 'store'])->name('facilities.store');

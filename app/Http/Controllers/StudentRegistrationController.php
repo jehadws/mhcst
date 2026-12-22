@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Http\Requests\RegisterStudentRequest;
 use App\Mail\StudentRegistrationPendingMail;
 use App\Mail\StudentWelcomeMail;
+use App\Models\CmsLevel;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\CmsAcademicSettingsService;
@@ -15,9 +16,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -83,7 +84,7 @@ class StudentRegistrationController extends Controller
             'previous_institution' => ['nullable', 'string', 'max:255'],
             'qualification_year' => ['nullable', 'integer'],
             'department_id' => ['nullable'],
-            'level_id' => ['nullable'],
+            'program_id' => ['nullable'],
         ]);
 
         // Nothing typed yet — don't create a pointless draft row.
@@ -116,23 +117,37 @@ class StudentRegistrationController extends Controller
             ]);
         }
 
+        $allowedDepartmentIds = $settingsService->allowedDepartmentIds();
+
+        if ($allowedDepartmentIds !== null && ! in_array((int) $request->input('department_id'), $allowedDepartmentIds, true)) {
+            throw ValidationException::withMessages([
+                'department_id' => 'القسم المختار غير متاح للتقديم حالياً. — The selected department is not open for admission.',
+            ]);
+        }
+
         $allowedLevelIds = $settingsService->allowedLevelIds();
 
-        if ($allowedLevelIds !== null && ! in_array((int) $request->input('level_id'), $allowedLevelIds, true)) {
+        if ($allowedLevelIds !== null && ! CmsLevel::query()
+            ->where('program_id', (int) $request->input('program_id'))
+            ->whereIn('id', $allowedLevelIds)
+            ->exists()) {
             throw ValidationException::withMessages([
-                'level_id' => 'المستوى المختار غير متاح للتقديم حالياً. — The selected level is not open for admission.',
+                'program_id' => 'البرنامج المختار غير متاح للتقديم حالياً. — The selected program is not open for admission.',
             ]);
         }
 
         /** @var array<string, mixed> $data */
-        $data = $request->safe()->except(['company', 'password_confirmation']);
+        $data = $request->safe()->except(['company']);
 
         DB::transaction(function () use ($data, $request): void {
             /** @var User $user */
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
-                'password' => Hash::make($request->input('password')),
+                // No password is chosen at registration: the account becomes
+                // usable only when an admin accepts the application, which
+                // mints a temporary password and emails it to the student.
+                'password' => Str::password(24),
                 'is_active' => true,
             ]);
 
@@ -144,7 +159,7 @@ class StudentRegistrationController extends Controller
                 $user,
                 $data,
                 (string) $data['department_id'],
-                (string) $data['level_id'],
+                (string) $data['program_id'],
             );
 
             event(new Registered($user));
@@ -171,7 +186,7 @@ class StudentRegistrationController extends Controller
             'applicant_type' => $draft->applicant_type ?? 'new',
             'is_international' => (bool) ($draft->is_international ?? false),
             'department_id' => $draft->department_id !== null ? (string) $draft->department_id : '',
-            'level_id' => $draft->level_id !== null ? (string) $draft->level_id : '',
+            'program_id' => $draft->program_id !== null ? (string) $draft->program_id : '',
         ];
     }
 

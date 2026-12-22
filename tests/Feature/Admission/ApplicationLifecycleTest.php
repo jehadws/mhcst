@@ -6,6 +6,7 @@ use App\Models\CmsApplication;
 use App\Models\CmsAuditLog;
 use App\Models\CmsDepartment;
 use App\Models\CmsLevel;
+use App\Models\CmsProgram;
 use App\Models\CmsStudent;
 use App\Models\NotificationsLog;
 use App\Models\User;
@@ -19,7 +20,19 @@ use Tests\TestCase;
 function admissionDeptAndLevel(int $capacity = 30): array
 {
     $department = CmsDepartment::create(['name' => 'Admission Dept', 'description' => 'Admission testing']);
-    $level = CmsLevel::create(['department_id' => $department->id, 'year' => 1, 'section' => 'A', 'capacity' => $capacity]);
+    $program = CmsProgram::create([
+        'department_id' => $department->id,
+        'slug' => 'admission-program-'.$department->id,
+        'name' => 'Admission Program',
+        'degree_title' => 'B.Sc. Admission',
+    ]);
+    $level = CmsLevel::create([
+        'department_id' => $department->id,
+        'program_id' => $program->id,
+        'year' => 1,
+        'section' => 'A',
+        'capacity' => $capacity,
+    ]);
 
     return [$department, $level];
 }
@@ -36,7 +49,7 @@ function admissionPayload(int $departmentId, int $levelId, array $overrides = []
         'birth_date' => '2002-05-05',
         'city' => 'Tripoli',
         'department_id' => $departmentId,
-        'level_id' => $levelId,
+        'program_id' => CmsLevel::whereKey($levelId)->value('program_id'),
         'company' => '',
     ], $overrides);
 }
@@ -55,9 +68,12 @@ function registerAdmissionApplicant(TestCase $testCase, array $payload): User
 
 function createSubmittedApplicationFor(User $user, int $departmentId, int $levelId): CmsApplication
 {
+    $level = CmsLevel::findOrFail($levelId);
+
     return CmsApplication::create([
         'user_id' => $user->id,
         'department_id' => $departmentId,
+        'program_id' => $level->program_id,
         'level_id' => $levelId,
         'form_data' => [
             'name' => $user->name,
@@ -83,14 +99,15 @@ test('guest draft is autosaved server-side and resumed on the registration page'
             'email' => 'sara.draft@test.com',
             'phone' => '0911111111',
             'department_id' => $department->id,
-            'level_id' => $level->id,
+            'program_id' => $level->program_id,
         ])->assertRedirect();
 
     $draft = CmsApplication::where('status', 'draft')->first();
     expect($draft)->not->toBeNull()
         ->and($draft->form_data['name'])->toBe('Sara Draft')
         ->and($draft->user_id)->toBeNull()
-        ->and($draft->level_id)->toBe($level->id)
+        ->and($draft->level_id)->toBeNull()
+        ->and($draft->program_id)->toBe($level->program_id)
         ->and($draft->draft_token)->toBe($draftToken);
 
     // Revisiting the page (same draft cookie) resumes the progress.
@@ -163,15 +180,20 @@ test('accepting an application creates an active student with a student number a
     $admin = createAdminUser();
     $application = CmsApplication::where('user_id', $applicant->id)->firstOrFail();
 
-    $this->actingAs($admin)->post(route('cms.applications.accept', $application))->assertRedirect();
+    $this->actingAs($admin)
+        ->post(route('cms.applications.accept', $application), ['level_id' => $level->id])
+        ->assertRedirect();
 
     $application->refresh();
-    expect($application->status)->toBe('accepted');
+    expect($application->status)->toBe('accepted')
+        ->and($application->level_id)->toBe($level->id)
+        ->and($application->program_id)->toBe($level->program_id);
 
     $student = CmsStudent::where('user_id', $applicant->id)->first();
     expect($student)->not->toBeNull()
         ->and($student->status)->toBe('active')
         ->and($student->level_id)->toBe($level->id)
+        ->and($student->program_id)->toBe($level->program_id)
         ->and($student->student_no)->toMatch('/^\d{4}\d{4}$/'); // {year}{seq:04d}
 
     Mail::assertQueued(CmsNotificationMail::class);
@@ -195,7 +217,10 @@ test('acceptance with a generated temporary password forces a change on first lo
     $originalHash = $applicant->fresh()->password;
 
     $response = $this->actingAs($admin)
-        ->post(route('cms.applications.accept', $application), ['generate_password' => true]);
+        ->post(route('cms.applications.accept', $application), [
+            'level_id' => $level->id,
+            'generate_password' => true,
+        ]);
 
     $response->assertRedirect();
 
@@ -228,7 +253,7 @@ test('accepting a full level is blocked and the application stays open', functio
 
     $response = $this->actingAs($admin)
         ->from(route('cms.applications.index'))
-        ->post(route('cms.applications.accept', $application));
+        ->post(route('cms.applications.accept', $application), ['level_id' => $level->id]);
 
     $response->assertInvalid('application');
 
@@ -255,7 +280,9 @@ test('legacy pending student is activated instead of duplicated on acceptance', 
     $admin = createAdminUser();
     $application = CmsApplication::where('user_id', $applicant->id)->firstOrFail();
 
-    $this->actingAs($admin)->post(route('cms.applications.accept', $application))->assertRedirect();
+    $this->actingAs($admin)
+        ->post(route('cms.applications.accept', $application), ['level_id' => $level->id])
+        ->assertRedirect();
 
     $students = CmsStudent::where('user_id', $applicant->id)->get();
     expect($students)->toHaveCount(1)
@@ -295,11 +322,13 @@ test('decided applications cannot be decided again', function () {
     $admin = createAdminUser();
     $application = CmsApplication::where('user_id', $applicant->id)->firstOrFail();
 
-    $this->actingAs($admin)->post(route('cms.applications.accept', $application))->assertRedirect();
+    $this->actingAs($admin)
+        ->post(route('cms.applications.accept', $application), ['level_id' => $level->id])
+        ->assertRedirect();
 
     // Re-accept and reject must both fail now.
     $this->actingAs($admin)
-        ->post(route('cms.applications.accept', $application))
+        ->post(route('cms.applications.accept', $application), ['level_id' => $level->id])
         ->assertInvalid('application');
 
     $this->actingAs($admin)

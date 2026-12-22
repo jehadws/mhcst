@@ -1,4 +1,5 @@
 import { AdmissionScopeDepartment, AdmissionScopeMatrix } from '@/components/cms/admission-scope-matrix';
+import CmsPageGuide from '@/components/cms/cms-page-guide';
 import ConfirmationDialog from '@/components/confirmation-dialog';
 import { DateField, isoToDisplayDate } from '@/components/date-field';
 import { Badge } from '@/components/ui/badge';
@@ -128,7 +129,8 @@ export default function CmsSettingsIndex({
   departments?: AdmissionScopeDepartment[];
   academicYearOptions?: string[];
 }) {
-  const { c } = useCms();
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
   const s = c.settings;
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [{ label: c.nav.academicSettings, href: '/cms/settings' }]);
@@ -387,6 +389,19 @@ export default function CmsSettingsIndex({
             </Button>
           </div>
         </div>
+
+        <CmsPageGuide
+          where={ar ? 'يتحكم في كامل النظام' : 'Controls Entire CMS'}
+          description={
+            ar
+              ? 'التقويم يحدد الفصل النشط، والتسجيل يفتح/يغلق اختيار المواد للطلاب، والقبول يفتح/يغلق التقديم العام، والدرجات والحضور يتحكمان بالرصد والتنبيهات.'
+              : 'Calendar sets the active term; Registration controls student course selection; Admission controls public applications; Grades & Attendance control locks and alerts.'
+          }
+          links={[
+            { label: c.nav.applications, href: '/cms/applications' },
+            { label: ar ? 'صفحة التقديم العامة' : 'Public registration', href: '/student/register', external: true },
+          ]}
+        />
 
         <form onSubmit={submit} className="space-y-6">
           <Tabs value={activeTab} onValueChange={setActiveTab}>

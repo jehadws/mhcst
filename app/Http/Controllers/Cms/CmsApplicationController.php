@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Cms;
 use App\Http\Controllers\Controller;
 use App\Models\CmsApplication;
 use App\Models\CmsApplicationDocument;
+use App\Models\CmsLevel;
 use App\Services\CmsAdmissionService;
 use App\Services\CmsApplicationNotifier;
 use App\Services\CmsAuthorizationService;
@@ -33,7 +34,7 @@ class CmsApplicationController extends Controller
 
         $query = CmsApplication::query()
             ->notDraft()
-            ->with(['user', 'level.department', 'program', 'documents.documentType']);
+            ->with(['user', 'department', 'level.department', 'program', 'documents.documentType']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->string('status'));
@@ -62,6 +63,21 @@ class CmsApplicationController extends Controller
                 ->groupBy('status')
                 ->pluck('aggregate', 'status'),
             'filters' => $request->only('search', 'status'),
+            'levels' => CmsLevel::query()
+                ->with('program:id,name')
+                ->orderBy('program_id')
+                ->orderBy('year')
+                ->orderBy('section')
+                ->get()
+                ->map(fn (CmsLevel $level) => [
+                    'id' => $level->id,
+                    'program_id' => $level->program_id,
+                    'year' => (int) $level->year,
+                    'section' => $level->section,
+                    'label' => ($level->program ? $level->program->name.' — ' : '').'Year '.$level->year.' – '.$level->section,
+                ])
+                ->values()
+                ->all(),
         ]);
     }
 
@@ -69,14 +85,25 @@ class CmsApplicationController extends Controller
      * Accept the application: seat-checked, transactional student creation
      * (or activation for pre-phase-2 pending students), student number
      * generation, and the accepted notification — all in the service.
+     * Applicants choose only a program at registration, so the admin assigns
+     * the year/section level here.
      */
     public function accept(Request $request, CmsApplication $application)
     {
         $this->cmsAuth->ensureCanManage(auth()->user());
 
-        $result = $this->admission->accept($application, $request->boolean('generate_password'));
+        $validated = $request->validate([
+            'level_id' => ['nullable', 'integer', 'exists:cms_levels,id'],
+            'generate_password' => ['boolean'],
+        ]);
 
-        $success = 'تم قبول الطلب وإنشاء ملف الطالب بنجاح. — Application accepted and the student profile created.';
+        $result = $this->admission->accept(
+            $application,
+            $request->boolean('generate_password'),
+            isset($validated['level_id']) ? (int) $validated['level_id'] : null,
+        );
+
+        $success = 'تم قبول الطلب وإنشاء ملف الطالب بنجاح، وأُرسلت كلمة المرور المؤقتة إلى بريد الطالب. — Application accepted, the student profile created, and the temporary password emailed to the applicant.';
 
         if ($result['temp_password'] !== null) {
             $success .= ' كلمة المرور المؤقتة: '.$result['temp_password'];
@@ -144,7 +171,7 @@ class CmsApplicationController extends Controller
         }
 
         $message = $accepted->count() > 0
-            ? "تم قبول {$accepted->count()} طلباً وإنشاء ملفات الطلاب. — Accepted {$accepted->count()} applications and created the student profiles."
+            ? "تم قبول {$accepted->count()} طلباً وإنشاء ملفات الطلاب وإرسال كلمات المرور المؤقتة إليهم. — Accepted {$accepted->count()} applications, created the student profiles, and emailed temporary passwords."
             : 'No applications were accepted — see the skipped list. — لم يُقبل أي طلب؛ راجع قائمة الطلبات المتخطاة.';
 
         if ($skipped->isNotEmpty()) {
@@ -272,8 +299,11 @@ class CmsApplicationController extends Controller
                 'previous_qualification' => $formData['previous_qualification'] ?? null,
                 'previous_institution' => $formData['previous_institution'] ?? null,
             ],
-            'department' => $application->level?->department?->name,
+            'department' => $application->department?->name ?? $application->level?->department?->name,
+            'department_id' => $application->department_id,
+            'program_id' => $application->program_id,
             'program' => $application->program?->name ?? $application->level?->program?->name,
+            'level_id' => $application->level_id,
             'level' => $application->level === null ? null : [
                 'year' => (int) $application->level->year,
                 'section' => $application->level->section,

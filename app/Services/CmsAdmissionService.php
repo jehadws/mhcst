@@ -7,6 +7,7 @@ use App\Models\CmsApplicationDocument;
 use App\Models\CmsDepartment;
 use App\Models\CmsDocumentType;
 use App\Models\CmsLevel;
+use App\Models\CmsProgram;
 use App\Models\CmsStudent;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -34,54 +35,46 @@ class CmsAdmissionService
     ) {}
 
     /**
-     * Departments (with their levels) selectable on the public form, filtered
-     * by the admission settings' allowed department/level lists.
+     * Departments (with their selectable programs) on the public form,
+     * filtered by the admission settings' allowed department/level lists.
+     * Applicants choose a program; the year/section level is assigned later
+     * by the admission team.
      */
     public function departmentOptions(): array
     {
         $departmentIds = $this->settings->allowedDepartmentIds();
         $levelIds = $this->settings->allowedLevelIds();
 
+        $programFilter = function ($query) use ($levelIds) {
+            return $query->whereNull('deleted_at')
+                ->where('is_active', true)
+                ->where('accepts_applications', true)
+                ->when($levelIds !== null, fn ($q) => $q->whereHas(
+                    'levels',
+                    fn ($lq) => $lq->whereIn('id', $levelIds),
+                ));
+        };
+
         return CmsDepartment::query()
             ->whereNull('deleted_at')
             ->when($departmentIds !== null, fn ($query) => $query->whereIn('id', $departmentIds))
-            ->whereHas('levels', function ($query) use ($levelIds) {
-                $query->whereNull('deleted_at')
-                    ->when($levelIds !== null, fn ($q) => $q->whereIn('id', $levelIds));
-            })
+            ->whereHas('programs', $programFilter)
             ->orderBy('name')
-            ->with([
-                'programs' => fn ($query) => $query->whereNull('deleted_at')->where('is_active', true)->orderBy('sort_order'),
-                'levels' => function ($query) use ($levelIds) {
-                    $query->whereNull('deleted_at')
-                        ->when($levelIds !== null, fn ($q) => $q->whereIn('id', $levelIds))
-                        ->with('program:id,name,name_en,degree_title,degree_title_en')
-                        ->orderBy('year')
-                        ->orderBy('section');
-                },
-            ])
+            ->with(['programs' => fn ($query) => $programFilter($query)->orderBy('sort_order')->orderBy('name')])
             ->get()
             ->map(fn (CmsDepartment $department) => [
                 'id' => $department->id,
                 'name' => $department->name,
                 'name_en' => $department->name_en,
-                'programs' => $department->programs->map(fn ($program) => [
+                'programs' => $department->programs->map(fn (CmsProgram $program) => [
                     'id' => $program->id,
                     'name' => $program->name,
                     'name_en' => $program->name_en,
                     'degree_title' => $program->degree_title,
                     'degree_title_en' => $program->degree_title_en,
-                ]),
-                'levels' => $department->levels->map(fn (CmsLevel $level) => [
-                    'id' => $level->id,
-                    'program_id' => $level->program_id,
-                    'program_name' => $level->program?->name,
-                    'program_name_en' => $level->program?->name_en,
-                    'label' => ($level->program ? $level->program->name.' — ' : '').'Year '.$level->year.' – '.$level->section,
-                    'year' => $level->year,
-                    'section' => $level->section,
-                ]),
+                ])->values()->all(),
             ])
+            ->values()
             ->all();
     }
 
@@ -165,8 +158,8 @@ class CmsAdmissionService
 
             $draft->forceFill([
                 'department_id' => is_numeric($data['department_id'] ?? null) ? (int) $data['department_id'] : null,
-                'level_id' => is_numeric($data['level_id'] ?? null) ? (int) $data['level_id'] : null,
-                'program_id' => is_numeric($data['level_id'] ?? null) ? $this->programIdForLevel((int) $data['level_id']) : null,
+                'program_id' => is_numeric($data['program_id'] ?? null) ? (int) $data['program_id'] : null,
+                'level_id' => null,
                 'applicant_type' => in_array($data['applicant_type'] ?? null, ['new', 'transfer'], true) ? $data['applicant_type'] : 'new',
                 'is_international' => filter_var($data['is_international'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 'form_data' => $form,
@@ -181,7 +174,7 @@ class CmsAdmissionService
      * for the freshly-created user. Must be called inside the registration
      * transaction that created the user.
      */
-    public function submitFromDraft(string $draftToken, User $user, array $validated, string $departmentId, string $levelId): CmsApplication
+    public function submitFromDraft(string $draftToken, User $user, array $validated, string $departmentId, string $programId): CmsApplication
     {
         $draft = $this->draftForToken($draftToken);
 
@@ -190,8 +183,8 @@ class CmsAdmissionService
         $attributes = [
             'user_id' => $user->id,
             'department_id' => (int) $departmentId,
-            'level_id' => (int) $levelId,
-            'program_id' => $this->programIdForLevel((int) $levelId),
+            'program_id' => (int) $programId,
+            'level_id' => null,
             'term_id' => $activeTermId,
             'applicant_type' => in_array($validated['applicant_type'] ?? null, ['new', 'transfer'], true) ? $validated['applicant_type'] : 'new',
             'is_international' => (bool) ($validated['is_international'] ?? false),
@@ -214,16 +207,20 @@ class CmsAdmissionService
     }
 
     /**
-     * Accept an application: lock the level, assert a seat is left, create
-     * (or activate — pre-phase-2 transition) the student, flip the status.
-     * Returns the accepted application and, when requested, the generated
-     * temporary password to hand to the admin (shown once, never stored).
+     * Accept an application: lock the assigned level, assert a seat is left,
+     * create (or activate — pre-phase-2 transition) the student, set a fresh
+     * temporary password, and flip the status. The applicant chooses only a
+     * program at registration, so the year/section level is either supplied
+     * now by the admission team or already stamped on legacy applications.
+     * Returns the accepted application and the generated temporary password,
+     * which is emailed to the student so they can sign in (and is shown once
+     * to the admin).
      *
-     * @return array{application: CmsApplication, temp_password: ?string}
+     * @return array{application: CmsApplication, temp_password: string}
      */
-    public function accept(CmsApplication $application, bool $generateTempPassword = false): array
+    public function accept(CmsApplication $application, bool $forcePasswordChange = false, ?int $levelId = null): array
     {
-        [$application, $tempPassword] = DB::transaction(function () use ($application, $generateTempPassword) {
+        [$application, $tempPassword] = DB::transaction(function () use ($application, $forcePasswordChange, $levelId) {
             $application = CmsApplication::query()
                 ->whereKey($application->getKey())
                 ->lockForUpdate()
@@ -231,14 +228,40 @@ class CmsAdmissionService
 
             $this->assertActionable($application, 'قبول');
 
+            $targetLevelId = $levelId ?? $application->level_id;
+
+            if ($targetLevelId === null) {
+                throw ValidationException::withMessages([
+                    'level_id' => 'يرجى تحديد السنة والشعبة لمقدم الطلب قبل قبول الطلب. — Please assign a year/section before accepting the application.',
+                ]);
+            }
+
             $level = CmsLevel::query()
-                ->whereKey($application->level_id)
+                ->whereKey($targetLevelId)
                 ->lockForUpdate()
-                ->firstOrFail();
+                ->first();
+
+            if ($level === null) {
+                throw ValidationException::withMessages([
+                    'level_id' => 'السنة والشعبة المختارة غير موجودة. — The selected year/section does not exist.',
+                ]);
+            }
+
+            if ($application->program_id !== null && $level->program_id !== null && (int) $level->program_id !== (int) $application->program_id) {
+                throw ValidationException::withMessages([
+                    'level_id' => 'السنة والشعبة المختارة لا تنتمي إلى برنامج مقدم الطلب. — The selected year/section does not belong to the applicant\'s program.',
+                ]);
+            }
+
+            if ($application->department_id !== null && (int) $level->department_id !== (int) $application->department_id) {
+                throw ValidationException::withMessages([
+                    'level_id' => 'السنة والشعبة المختارة لا تنتمي إلى قسم مقدم الطلب. — The selected year/section does not belong to the applicant\'s department.',
+                ]);
+            }
 
             $this->assertLevelSeatAvailable($level);
 
-            $tempPassword = null;
+            $programId = $level->program_id ?? $application->program_id;
             $formData = $application->form_data ?? [];
             $student = $application->user ? CmsStudent::where('user_id', $application->user->id)->first() : null;
 
@@ -247,8 +270,8 @@ class CmsAdmissionService
                 // profile and student number — activate instead of duplicating.
                 $student->update([
                     'status' => 'active',
-                    'level_id' => $application->level_id,
-                    'program_id' => $level->program_id,
+                    'level_id' => $level->id,
+                    'program_id' => $programId ?? $student->program_id,
                     'admission_term_id' => $application->term_id ?? $student->admission_term_id,
                     'admission_type' => $application->applicant_type ?? $student->admission_type ?? 'new',
                     'is_international' => (bool) $application->is_international,
@@ -263,8 +286,8 @@ class CmsAdmissionService
                     'gender' => $formData['gender'] ?? null,
                     'birth_date' => $formData['birth_date'] ?? null,
                     'address' => $formData['address'] ?? null,
-                    'level_id' => $application->level_id,
-                    'program_id' => $level->program_id,
+                    'level_id' => $level->id,
+                    'program_id' => $programId,
                     'admission_term_id' => $application->term_id ?? $this->settings->activeTerm()?->id,
                     'admission_type' => $application->applicant_type ?? 'new',
                     'is_international' => (bool) $application->is_international,
@@ -286,17 +309,23 @@ class CmsAdmissionService
                     ->update(['student_id' => $student->id]);
             }
 
-            if ($generateTempPassword && $application->user) {
-                $tempPassword = Str::password(12, symbols: false);
+            // The account is usable only after acceptance: mint a fresh
+            // password and email it. When the admin opts in, the student is
+            // also forced to replace it on first login.
+            $tempPassword = Str::password(12, symbols: false);
+
+            if ($application->user) {
                 $application->user->update([
                     'password' => $tempPassword,
-                    'must_change_password' => true,
+                    'must_change_password' => $forcePasswordChange,
+                    'is_active' => true,
                 ]);
             }
 
             $application->update([
                 'status' => CmsApplication::STATUS_ACCEPTED,
-                'program_id' => $level->program_id,
+                'level_id' => $level->id,
+                'program_id' => $programId,
                 'reviewed_by' => auth()->id(),
                 'reviewed_at' => now(),
             ]);
@@ -304,7 +333,7 @@ class CmsAdmissionService
             return [$application, $tempPassword];
         });
 
-        $this->notifier->notifyAccepted($application);
+        $this->notifier->notifyAccepted($application, $tempPassword);
 
         return ['application' => $application, 'temp_password' => $tempPassword];
     }
@@ -379,17 +408,6 @@ class CmsAdmissionService
             ->where('user_id', $user->id)
             ->latest()
             ->first();
-    }
-
-    /**
-     * Programs hang off levels, so the applicant's program is always derived
-     * from the chosen level rather than trusted from the public form.
-     */
-    private function programIdForLevel(int $levelId): ?int
-    {
-        $programId = CmsLevel::query()->whereKey($levelId)->value('program_id');
-
-        return $programId !== null ? (int) $programId : null;
     }
 
     private function syncApplicationDocuments(CmsApplication $application): void

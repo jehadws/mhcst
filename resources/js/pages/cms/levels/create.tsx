@@ -8,7 +8,15 @@ import { BreadcrumbItem } from '@/types';
 import { CmsDepartment, CmsProgram } from '@/types/cms';
 import { Head, Link, useForm } from '@inertiajs/react';
 
-export default function LevelCreate({ departments, programs = [] }: { departments: CmsDepartment[]; programs?: CmsProgram[] }) {
+export default function LevelCreate({
+  departments,
+  programs = [],
+  initialProgramId = null,
+}: {
+  departments: CmsDepartment[];
+  programs?: CmsProgram[];
+  initialProgramId?: number | null;
+}) {
   const { c, locale } = useCms();
   const ar = locale === 'ar';
 
@@ -17,9 +25,12 @@ export default function LevelCreate({ departments, programs = [] }: { department
     { label: c.levels.addTitle, href: '/cms/levels/create' },
   ]);
 
+  const initialProgram = programs.find((p) => p.id === initialProgramId);
+  const initialDepartmentId = initialProgram ? String(initialProgram.department_id) : departments[0]?.id ? String(departments[0].id) : '';
+
   const { data, setData, post, processing, errors } = useForm({
-    department_id: departments[0]?.id ? String(departments[0].id) : '',
-    program_id: '',
+    department_id: initialDepartmentId,
+    program_id: initialProgram ? String(initialProgram.id) : '',
     year: '1',
     section: 'A',
     capacity: '25',
@@ -57,7 +68,7 @@ export default function LevelCreate({ departments, programs = [] }: { department
 
           {deptPrograms.length > 0 && (
             <div>
-              <Label htmlFor="program_id">{ar ? 'الشعبة / البرنامج (اختياري)' : 'Program / Track (optional)'}</Label>
+              <Label htmlFor="program_id">{ar ? 'البرنامج الأكاديمي (اختياري)' : 'Program (optional)'}</Label>
               <select
                 id="program_id"
                 className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"

@@ -1,4 +1,5 @@
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
+import CmsPageGuide from '@/components/cms/cms-page-guide';
 import CmsPagination from '@/components/cms/cms-pagination';
 import ConfirmationDialog from '@/components/confirmation-dialog';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,8 @@ import { Building2, Edit, Plus, Search, Trash2 } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
 export default function DepartmentsIndex({ departments, filters }: { departments: PaginatedData<CmsDepartment>; filters: { search?: string } }) {
-  const { c } = useCms();
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [{ label: c.nav.departments, href: '/cms/departments' }]);
 
@@ -36,6 +38,19 @@ export default function DepartmentsIndex({ departments, filters }: { departments
       <Head title={c.departments.title} />
       <div className="flex flex-col gap-6 p-4 sm:p-6">
         <CmsErrorBanner />
+        <CmsPageGuide
+          where={ar ? 'الموقع العام + النظام' : 'Public Site + CMS'}
+          description={
+            ar
+              ? 'الأقسام هي الهيكل الرئيسي للكلية: تظهر للزوار في صفحة الأقسام ونموذج التسجيل، وتندرج تحتها البرامج والمستويات والمواد.'
+              : 'Departments are the top-level college structure: shown publicly on Departments & Admissions, and group your Programs, Levels, and Subjects.'
+          }
+          links={[
+            { label: c.nav.programs, href: '/cms/programs' },
+            { label: c.nav.levels, href: '/cms/levels' },
+            { label: ar ? 'عرض في الموقع' : 'View on site', href: '/departments', external: true },
+          ]}
+        />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-2">
             <h1 className="font-display text-2xl leading-snug font-extrabold sm:text-3xl">{c.departments.title}</h1>

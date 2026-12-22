@@ -171,22 +171,27 @@ test('accepting an application stamps the program on the application and the stu
         'birth_date' => '2003-01-01',
         'city' => 'Tripoli',
         'department_id' => $department->id,
-        'level_id' => $level->id,
+        'program_id' => $program->id,
         'company' => '',
     ])->assertRedirect(route('application.status'));
 
     $application = CmsApplication::firstOrFail();
-    expect($application->program_id)->toBe($program->id);
+    expect($application->program_id)->toBe($program->id)
+        ->and($application->level_id)->toBeNull();
 
     $admin = createAdminUser();
-    $this->actingAs($admin)->post(route('cms.applications.accept', $application))->assertRedirect();
+    $this->actingAs($admin)
+        ->post(route('cms.applications.accept', $application), ['level_id' => $level->id])
+        ->assertRedirect();
 
     $application->refresh();
     $student = CmsStudent::where('user_id', $application->user_id)->firstOrFail();
 
     expect($application->status)->toBe('accepted')
+        ->and($application->level_id)->toBe($level->id)
         ->and($application->reviewed_by)->toBe($admin->id)
-        ->and($student->program_id)->toBe($program->id);
+        ->and($student->program_id)->toBe($program->id)
+        ->and($student->level_id)->toBe($level->id);
 });
 
 test('levels with the same year and section can exist in different programs of one department', function () {
@@ -211,4 +216,143 @@ test('levels with the same year and section can exist in different programs of o
     $this->actingAs($admin)->post(route('cms.levels.store'), $payload($foreignProgram->id))->assertSessionHasErrors('program_id');
 
     expect(CmsLevel::where('department_id', $department->id)->count())->toBe(2);
+});
+
+test('program page sections can be created inline and duplicates are rejected per program', function () {
+    $admin = createAdminUser();
+    $department = CmsDepartment::create(['name' => 'Inline Sections']);
+    $program = planTestProgram($department, 'inline-sections', 'Inline Sections');
+    $other = planTestProgram($department, 'other-sections', 'Other Sections');
+
+    $this->actingAs($admin)
+        ->from(route('cms.programs.show', $program))
+        ->post(route('cms.programs.sections.store', $program), [
+            'year' => 1,
+            'section' => 'A',
+            'capacity' => 30,
+        ])
+        ->assertRedirect(route('cms.programs.show', $program))
+        ->assertSessionHasNoErrors();
+
+    expect(CmsLevel::where([
+        'department_id' => $department->id,
+        'program_id' => $program->id,
+        'year' => 1,
+        'section' => 'A',
+        'capacity' => 30,
+    ])->exists())->toBeTrue();
+
+    $this->actingAs($admin)
+        ->from(route('cms.programs.show', $program))
+        ->post(route('cms.programs.sections.store', $program), [
+            'year' => 1,
+            'section' => 'A',
+            'capacity' => 25,
+        ])
+        ->assertRedirect(route('cms.programs.show', $program))
+        ->assertSessionHasErrors('section');
+
+    expect(CmsLevel::where('program_id', $program->id)->count())->toBe(1);
+
+    $this->actingAs($admin)
+        ->from(route('cms.programs.show', $other))
+        ->post(route('cms.programs.sections.store', $other), [
+            'year' => 1,
+            'section' => 'A',
+            'capacity' => 25,
+        ])
+        ->assertRedirect(route('cms.programs.show', $other))
+        ->assertSessionHasNoErrors();
+
+    expect(CmsLevel::where('program_id', $other->id)->count())->toBe(1);
+});
+
+test('program page can create a subject and add it to the study plan', function () {
+    $admin = createAdminUser();
+    $department = CmsDepartment::create(['name' => 'Inline Subjects']);
+    $program = planTestProgram($department, 'inline-subjects', 'Inline Subjects');
+
+    $this->actingAs($admin)
+        ->from(route('cms.programs.show', $program))
+        ->post(route('cms.programs.subjects.store', $program), [
+            'code' => 'NEW101',
+            'name' => 'مقرر جديد',
+            'name_en' => 'New Subject',
+            'credits' => 4,
+            'semester' => 'second',
+            'has_lab' => true,
+            'type' => 'elective',
+            'category' => 'specialized',
+            'study_year' => 2,
+        ])
+        ->assertRedirect(route('cms.programs.show', $program))
+        ->assertSessionHasNoErrors();
+
+    $subject = CmsSubject::where('code', 'NEW101')->firstOrFail();
+
+    expect($subject->department_id)->toBe($department->id)
+        ->and($subject->name_en)->toBe('New Subject')
+        ->and($subject->credits)->toBe(4)
+        ->and($subject->has_lab)->toBeTrue()
+        ->and($subject->is_active)->toBeTrue();
+
+    $this->assertDatabaseHas('cms_program_subject', [
+        'program_id' => $program->id,
+        'subject_id' => $subject->id,
+        'type' => 'elective',
+        'category' => 'specialized',
+        'study_year' => 2,
+    ]);
+
+    $this->actingAs($admin)
+        ->from(route('cms.programs.show', $program))
+        ->post(route('cms.programs.subjects.store', $program), [
+            'code' => 'NEW101',
+            'name' => 'مقرر مكرر',
+            'credits' => 3,
+            'semester' => 'first',
+            'type' => 'required',
+        ])
+        ->assertSessionHasErrors('code');
+
+    expect(CmsSubject::where('code', 'NEW101')->count())->toBe(1);
+});
+
+test('program show filters paginated students by program and search', function () {
+    $admin = createAdminUser();
+    $department = CmsDepartment::create(['name' => 'Program Students']);
+    $program = planTestProgram($department, 'program-students', 'Program Students');
+    $other = planTestProgram($department, 'other-students', 'Other Students');
+
+    [, $alice] = planTestStudent($department, $program, '1');
+    $alice->update(['name' => 'Alice Plan']);
+    [, $bob] = planTestStudent($department, $program, '2');
+    $bob->update(['name' => 'Bob Plan']);
+    [, $otherAlice] = planTestStudent($department, $other, '3');
+    $otherAlice->update(['name' => 'Alice Other']);
+
+    $this->actingAs($admin)
+        ->get(route('cms.programs.show', [
+            'program' => $program,
+            'tab' => 'students',
+            'student_search' => 'Alice',
+        ]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('cms/programs/show')
+            ->where('tab', 'students')
+            ->where('student_filters.search', 'Alice')
+            ->has('students.data', 1)
+            ->where('students.data.0.name', 'Alice Plan')
+        );
+
+    $this->actingAs($admin)
+        ->get(route('cms.programs.show', ['program' => $program, 'tab' => 'students']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('cms/programs/show')
+            ->where('tab', 'students')
+            ->has('students.data', 2)
+            ->where('students.total', 2)
+        );
 });

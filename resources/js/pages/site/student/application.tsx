@@ -273,9 +273,13 @@ export default function ApplicationStatus({ application, student }: { applicatio
                               )}
                             >
                               {isAr
-                                ? ({ pending: 'بانتظار التسليم', received: 'مستلم', verified: 'معتمد', rejected: 'مرفوض', expired: 'منتهي الصلاحية' }[
-                                    doc.status
-                                  ] ?? doc.status)
+                                ? ({
+                                    pending: 'بانتظار التسليم',
+                                    received: 'مستلم',
+                                    verified: 'معتمد',
+                                    rejected: 'مرفوض',
+                                    expired: 'منتهي الصلاحية',
+                                  }[doc.status] ?? doc.status)
                                 : doc.status}
                             </span>
                           </li>

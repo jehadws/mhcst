@@ -41,22 +41,35 @@ interface ApplicationRow {
     previous_institution?: string | null;
   };
   department?: string | null;
+  department_id?: number | null;
   program?: string | null;
+  program_id?: number | null;
   level?: { year: number; section: string } | null;
+  level_id?: number | null;
   documents?: ApplicationDocumentRow[];
   student_no?: string | null;
   wa_link: string | null;
   wa_message: string;
 }
 
+interface LevelOption {
+  id: number;
+  program_id?: number | null;
+  year: number;
+  section: string;
+  label: string;
+}
+
 export default function ApplicationsIndex({
   applications,
   counts,
   filters,
+  levels = [],
 }: {
   applications: PaginatedData<ApplicationRow>;
   counts: Record<string, number>;
   filters: { search?: string; status?: string };
+  levels?: LevelOption[];
 }) {
   const { c, locale } = useCms();
   const ar = locale === 'ar';
@@ -72,7 +85,15 @@ export default function ApplicationsIndex({
   const [selected, setSelected] = useState<number[]>([]);
   const [bulkBusy, setBulkBusy] = useState(false);
 
-  const acceptForm = useForm<{ generate_password: boolean }>({ generate_password: false });
+  const acceptForm = useForm<{ level_id: string; generate_password: boolean }>({
+    level_id: '',
+    generate_password: true,
+  });
+
+  const acceptLevelOptions = useMemo(() => {
+    if (!acceptItem) return [];
+    return levels.filter((level) => acceptItem.program_id == null || level.program_id === acceptItem.program_id);
+  }, [acceptItem, levels]);
 
   const actionable = (status: string) => status === 'submitted' || status === 'under_review';
 
@@ -113,6 +134,15 @@ export default function ApplicationsIndex({
       default:
         return <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs font-semibold">{statusLabel(status)}</span>;
     }
+  };
+
+  const openAccept = (application: ApplicationRow) => {
+    acceptForm.clearErrors();
+    acceptForm.setData({
+      level_id: application.level_id != null ? String(application.level_id) : '',
+      generate_password: true,
+    });
+    setAcceptItem(application);
   };
 
   const confirmAccept = () => {
@@ -338,7 +368,7 @@ export default function ApplicationsIndex({
                               variant="outline"
                               size="sm"
                               className="border-success/40 text-success hover:bg-success/10 gap-1.5"
-                              onClick={() => setAcceptItem(application)}
+                              onClick={() => openAccept(application)}
                             >
                               <CheckCircle2 className="size-3.5" />
                               {t.accept}
@@ -469,6 +499,26 @@ export default function ApplicationsIndex({
               <DialogTitle className="font-display">{t.acceptTitle}</DialogTitle>
               <DialogDescription>{t.acceptDescription}</DialogDescription>
             </DialogHeader>
+            <div className="space-y-2">
+              <label htmlFor="accept_level_id" className="text-sm font-medium">
+                {t.assignLevel}
+              </label>
+              <select
+                id="accept_level_id"
+                className="bg-background w-full rounded-lg border px-3 py-2 text-sm"
+                value={acceptForm.data.level_id}
+                onChange={(e) => acceptForm.setData('level_id', e.target.value)}
+              >
+                <option value="">{t.assignLevelPlaceholder}</option>
+                {acceptLevelOptions.map((level) => (
+                  <option key={level.id} value={String(level.id)}>
+                    {level.label}
+                  </option>
+                ))}
+              </select>
+              {acceptLevelOptions.length === 0 && <p className="text-muted-foreground text-xs">{t.assignLevelEmpty}</p>}
+              {acceptForm.errors.level_id && <p className="text-destructive text-xs">{acceptForm.errors.level_id}</p>}
+            </div>
             <label className="text-foreground flex items-start gap-3 text-sm">
               <input
                 type="checkbox"

@@ -25,6 +25,7 @@ class CmsNotificationDispatcher
      * @param  array<string, string>  $replacements  Placeholder map applied to template and fallback
      * @param  string  $fallbackSubject  Arabic subject used when no template row exists
      * @param  string  $fallbackBody  Arabic body used when no template row exists
+     * @param  string  $suffix  Required trailing text appended to every body (e.g. credentials or rejection reason)
      */
     public function email(
         string $triggerEvent,
@@ -33,6 +34,7 @@ class CmsNotificationDispatcher
         array $replacements,
         string $fallbackSubject,
         string $fallbackBody,
+        string $suffix = '',
     ): void {
         if (trim($recipient) === '') {
             return;
@@ -53,7 +55,7 @@ class CmsNotificationDispatcher
             array_keys($replacements),
             array_values($replacements),
             (string) ($template?->body ?: $fallbackBody),
-        );
+        ).$suffix;
 
         $log = null;
 

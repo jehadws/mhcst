@@ -6,6 +6,7 @@ use App\Mail\StudentWelcomeMail;
 use App\Models\CmsApplication;
 use App\Models\CmsDepartment;
 use App\Models\CmsLevel;
+use App\Models\CmsProgram;
 use App\Models\CmsStudent;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -19,7 +20,19 @@ use Spatie\Permission\Models\Role;
 function createRegistrationDeptAndLevel(): array
 {
     $department = CmsDepartment::create(['name' => 'Reg Dept', 'description' => 'Registration test department']);
-    $level = CmsLevel::create(['department_id' => $department->id, 'year' => 1, 'section' => 'A', 'capacity' => 30]);
+    $program = CmsProgram::create([
+        'department_id' => $department->id,
+        'slug' => 'reg-program-'.$department->id,
+        'name' => 'Registration Program',
+        'degree_title' => 'B.Sc. Registration',
+    ]);
+    $level = CmsLevel::create([
+        'department_id' => $department->id,
+        'program_id' => $program->id,
+        'year' => 1,
+        'section' => 'A',
+        'capacity' => 30,
+    ]);
 
     return [$department, $level];
 }
@@ -37,14 +50,14 @@ function validRegistrationPayload(int $departmentId, int $levelId, array $overri
         'city' => 'Tripoli',
         'address' => null,
         'department_id' => $departmentId,
-        'level_id' => $levelId,
+        'program_id' => CmsLevel::whereKey($levelId)->value('program_id'),
         'company' => '', // honeypot
     ], $overrides);
 }
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
-test('registration page returns 200 with departments, levels, and admission state', function () {
+test('registration page returns 200 with departments, programs, and admission state', function () {
     Role::firstOrCreate(['name' => UserRole::Student->value, 'guard_name' => 'web']);
     [$department, $level] = createRegistrationDeptAndLevel();
 
@@ -54,7 +67,7 @@ test('registration page returns 200 with departments, levels, and admission stat
         ->assertInertia(fn ($page) => $page
             ->component('site/student/register', false) // page created in 5.4
             ->has('departments', 1)
-            ->has('departments.0.levels', 1)
+            ->has('departments.0.programs', 1)
             ->has('admission')
             ->where('admission.open', true)
         );
@@ -81,7 +94,8 @@ test('happy path creates user, role, and submitted application — no student pr
     $application = CmsApplication::where('user_id', $user->id)->first();
     expect($application)->not->toBeNull()
         ->and($application->status)->toBe('submitted')
-        ->and($application->level_id)->toBe($level->id)
+        ->and($application->level_id)->toBeNull()
+        ->and($application->program_id)->toBe($level->program_id)
         ->and($application->department_id)->toBe($department->id)
         ->and($application->submitted_at)->not->toBeNull()
         ->and($application->form_data['name'])->toBe('Ahmad Ali')
@@ -118,20 +132,25 @@ test('duplicate email returns a 422', function () {
     $response->assertInvalid('email');
 });
 
-test('level that does not belong to the selected department returns a 422', function () {
+test('program that does not belong to the selected department returns a 422', function () {
     Role::firstOrCreate(['name' => UserRole::Student->value, 'guard_name' => 'web']);
     [$department, $level] = createRegistrationDeptAndLevel();
 
     $otherDepartment = CmsDepartment::create(['name' => 'Other Dept', 'description' => 'Another department']);
-    $otherLevel = CmsLevel::create(['department_id' => $otherDepartment->id, 'year' => 1, 'section' => 'B', 'capacity' => 30]);
+    $otherProgram = CmsProgram::create([
+        'department_id' => $otherDepartment->id,
+        'slug' => 'other-program-'.$otherDepartment->id,
+        'name' => 'Other Program',
+        'degree_title' => 'B.Sc. Other',
+    ]);
 
-    // Pass the other department but the original level (wrong pairing)
+    // Pass the other department's program while choosing this department.
     $response = $this->post(
         route('student.register.store'),
-        validRegistrationPayload($otherDepartment->id, $level->id)
+        validRegistrationPayload($department->id, $level->id, ['program_id' => $otherProgram->id])
     );
 
-    $response->assertInvalid('level_id');
+    $response->assertInvalid('program_id');
 });
 
 test('honeypot filled returns a 422', function () {

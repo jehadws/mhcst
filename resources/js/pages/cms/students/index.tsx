@@ -8,7 +8,7 @@ import { useCms } from '@/hooks/use-cms';
 import AppLayout from '@/layouts/app-layout';
 import { cmsBreadcrumbs, studentStatusLabel } from '@/lib/cms-helpers';
 import { BreadcrumbItem, PaginatedData } from '@/types';
-import { CmsLevel, CmsStudent } from '@/types/cms';
+import { CmsLevel, CmsProgram, CmsStudent } from '@/types/cms';
 import { Head, Link, router } from '@inertiajs/react';
 import { Edit, Eye, Plus, Search, Trash2, Users } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
@@ -16,11 +16,23 @@ import { FormEventHandler, useState } from 'react';
 interface Filters {
   search?: string;
   level_id?: string;
+  program_id?: string;
   status?: string;
 }
 
-export default function StudentsIndex({ students, levels, filters }: { students: PaginatedData<CmsStudent>; levels: CmsLevel[]; filters: Filters }) {
-  const { c, canManage } = useCms();
+export default function StudentsIndex({
+  students,
+  levels,
+  programs = [],
+  filters,
+}: {
+  students: PaginatedData<CmsStudent>;
+  levels: CmsLevel[];
+  programs?: CmsProgram[];
+  filters: Filters;
+}) {
+  const { c, locale, canManage } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [{ label: c.nav.students, href: '/cms/students' }]);
 
@@ -120,6 +132,19 @@ export default function StudentsIndex({ students, levels, filters }: { students:
 
           <select
             className="bg-background rounded-lg border p-2.5 text-sm"
+            value={filters.program_id ?? ''}
+            onChange={(e) => setFilter({ program_id: e.target.value || undefined })}
+          >
+            <option value="">{c.students.allPrograms}</option>
+            {programs.map((program) => (
+              <option key={program.id} value={program.id}>
+                {ar ? program.name : program.name_en || program.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="bg-background rounded-lg border p-2.5 text-sm"
             value={filters.level_id ?? ''}
             onChange={(e) => setFilter({ level_id: e.target.value || undefined })}
           >
@@ -151,7 +176,7 @@ export default function StudentsIndex({ students, levels, filters }: { students:
               {students.data.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="text-muted-foreground px-6 py-10 text-center">
-                    {filters.search || filters.status || filters.level_id ? c.students.emptyFiltered : c.students.empty}
+                    {filters.search || filters.status || filters.level_id || filters.program_id ? c.students.emptyFiltered : c.students.empty}
                   </td>
                 </tr>
               ) : (

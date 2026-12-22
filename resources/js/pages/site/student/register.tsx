@@ -2,7 +2,7 @@ import { SeoHead } from '@/components/seo-head';
 import { SiteButton } from '@/components/site/primitives/button';
 import { InnerHero } from '@/components/site/primitives/inner-hero';
 import { InnerSection, StepList } from '@/components/site/primitives/inner-section';
-import { FormSection, SiteField, SitePassword, SiteSelect } from '@/components/site/primitives/site-field';
+import { FormSection, SiteField, SiteSelect } from '@/components/site/primitives/site-field';
 import { CtaBand } from '@/components/site/sections/cta-band';
 import { SiteLayout } from '@/components/site/site-layout';
 import { useSite } from '@/context/site-context';
@@ -10,21 +10,19 @@ import { router, useForm } from '@inertiajs/react';
 import { CloudUpload, LoaderCircle, Lock } from 'lucide-react';
 import { FormEventHandler, useEffect, useRef, useState } from 'react';
 
-interface DepartmentLevel {
+interface DepartmentProgram {
   id: number;
-  program_id?: number | null;
-  program_name?: string | null;
-  program_name_en?: string | null;
-  label: string;
-  year: number;
-  section: string;
+  name: string;
+  name_en?: string | null;
+  degree_title?: string | null;
+  degree_title_en?: string | null;
 }
 
 interface RegisterDepartment {
   id: number;
   name: string;
   name_en?: string | null;
-  levels: DepartmentLevel[];
+  programs: DepartmentProgram[];
 }
 
 interface DocumentChecklistItem {
@@ -32,8 +30,10 @@ interface DocumentChecklistItem {
   code: string;
   name: string;
   applies_to: 'all' | 'local' | 'international' | 'transfer';
+  is_required: boolean;
   must_be_original: boolean;
   copies_required: number;
+  requires_expiry?: boolean;
   notes?: string | null;
 }
 
@@ -54,9 +54,7 @@ type StudentRegisterForm = {
   previous_institution: string;
   qualification_year: string;
   department_id: string;
-  level_id: string;
-  password: string;
-  password_confirmation: string;
+  program_id: string;
   company: string;
 };
 
@@ -77,7 +75,7 @@ interface DraftData {
   previous_institution?: string;
   qualification_year?: string;
   department_id?: string;
-  level_id?: string;
+  program_id?: string;
 }
 
 export default function StudentRegister({
@@ -113,21 +111,15 @@ export default function StudentRegister({
     previous_institution: draft?.previous_institution ?? '',
     qualification_year: draft?.qualification_year ?? '',
     department_id: draft?.department_id ?? '',
-    level_id: draft?.level_id ?? '',
-    password: '',
-    password_confirmation: '',
+    program_id: draft?.program_id ?? '',
     company: '',
   });
 
   const selectedDepartment = departments.find((d) => String(d.id) === data.department_id);
-  const levelOptions = (selectedDepartment?.levels ?? []).map((level) => {
-    const prog = isAr ? level.program_name : level.program_name_en || level.program_name;
-    const base = isAr ? `السنة ${level.year} — شعبة ${level.section}` : `Year ${level.year} – ${level.section}`;
-    return {
-      value: String(level.id),
-      label: prog ? `${prog} (${base})` : base,
-    };
-  });
+  const programOptions = (selectedDepartment?.programs ?? []).map((program) => ({
+    value: String(program.id),
+    label: isAr ? program.name : program.name_en || program.name,
+  }));
 
   const visibleDocs = documentChecklist.filter(
     (doc) =>
@@ -136,19 +128,17 @@ export default function StudentRegister({
       (data.applicant_type === 'transfer' && doc.applies_to === 'transfer'),
   );
 
-  // Drop draft department/level choices that admission settings no longer allow.
+  // Drop draft department/program choices that admission settings no longer allow.
   useEffect(() => {
     if (data.department_id && !selectedDepartment) {
-      setData({ ...data, department_id: '', level_id: '' });
+      setData({ ...data, department_id: '', program_id: '' });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const submit: FormEventHandler = (e) => {
     e.preventDefault();
-    post(route('student.register.store'), {
-      onFinish: () => setData('password', ''),
-    });
+    post(route('student.register.store'));
   };
 
   // ─── Draft autosave ──────────────────────────────────────────────────────
@@ -184,7 +174,7 @@ export default function StudentRegister({
       previous_institution: data.previous_institution,
       qualification_year: data.qualification_year,
       department_id: data.department_id,
-      level_id: data.level_id,
+      program_id: data.program_id,
     };
 
     const isEmpty = Object.values(payload).every((v) => !v);
@@ -202,7 +192,7 @@ export default function StudentRegister({
 
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.name, data.email, data.phone, data.gender, data.birth_date, data.city, data.address, data.department_id, data.level_id]);
+  }, [data.name, data.email, data.phone, data.gender, data.birth_date, data.city, data.address, data.department_id, data.program_id]);
 
   return (
     <>
@@ -221,8 +211,8 @@ export default function StudentRegister({
           title={isAr ? 'تسجيل طالب جديد' : 'Student registration'}
           intro={
             isAr
-              ? 'أنشئ حسابك الأكاديمي، اختر قسمك ومستواك، وابدأ رحلتك معنا.'
-              : 'Create your academic account, choose your department and level, and start your journey with us.'
+              ? 'أنشئ حسابك الأكاديمي، اختر قسمك وبرنامجك، وابدأ رحلتك معنا.'
+              : 'Create your academic account, choose your department and program, and start your journey with us.'
           }
         />
 
@@ -400,7 +390,7 @@ export default function StudentRegister({
                         id="department_id"
                         label={isAr ? 'القسم' : 'Department'}
                         value={data.department_id}
-                        onChange={(e) => setData({ ...data, department_id: e.target.value, level_id: '' })}
+                        onChange={(e) => setData({ ...data, department_id: e.target.value, program_id: '' })}
                         error={errors.department_id}
                         required
                         disabled={processing}
@@ -413,56 +403,29 @@ export default function StudentRegister({
                         ))}
                       </SiteSelect>
                       <SiteSelect
-                        id="level_id"
-                        label={isAr ? 'المستوى / الشعبة' : 'Level / section'}
-                        value={data.level_id}
-                        onChange={(e) => setData('level_id', e.target.value)}
-                        error={errors.level_id}
+                        id="program_id"
+                        label={isAr ? 'البرنامج / التخصص' : 'Program / specialization'}
+                        value={data.program_id}
+                        onChange={(e) => setData('program_id', e.target.value)}
+                        error={errors.program_id}
                         required
                         disabled={processing || !data.department_id}
                       >
                         <option value="">
                           {data.department_id
                             ? isAr
-                              ? 'اختر المستوى...'
-                              : 'Choose a level...'
+                              ? 'اختر البرنامج...'
+                              : 'Choose a program...'
                             : isAr
-                              ? 'اختر القسماً أولاً'
+                              ? 'اختر قسماً أولاً'
                               : 'Pick a department first'}
                         </option>
-                        {levelOptions.map((option) => (
+                        {programOptions.map((option) => (
                           <option key={option.value} value={option.value}>
                             {option.label}
                           </option>
                         ))}
                       </SiteSelect>
-                    </div>
-                  </FormSection>
-
-                  <FormSection title={isAr ? 'كلمة المرور' : 'Account password'} className="border-b-0">
-                    <div className="site-md:grid-cols-2 grid gap-[26px]">
-                      <SitePassword
-                        id="password"
-                        label={t.auth.password}
-                        required
-                        dir="ltr"
-                        autoComplete="new-password"
-                        value={data.password}
-                        disabled={processing}
-                        onChange={(e) => setData('password', e.target.value)}
-                        error={errors.password}
-                      />
-                      <SitePassword
-                        id="password_confirmation"
-                        label={t.auth.confirmPassword}
-                        required
-                        dir="ltr"
-                        autoComplete="new-password"
-                        value={data.password_confirmation}
-                        disabled={processing}
-                        onChange={(e) => setData('password_confirmation', e.target.value)}
-                        error={errors.password_confirmation}
-                      />
                     </div>
                   </FormSection>
 
@@ -487,30 +450,43 @@ export default function StudentRegister({
                           : 'Required documents for your student file (General Registrar Office):'}
                       </p>
                       <ul className="text-ink-muted m-0 mt-3 list-disc space-y-1 ps-5 text-[12px] leading-[1.9]">
-                        {visibleDocs.map((doc) => (
-                          <li key={doc.id}>
-                            <span className="text-ink font-medium">{doc.name}</span>
-                            {doc.notes ? ` — ${doc.notes}` : ''}
-                          </li>
-                        ))}
+                        {visibleDocs.map((doc) => {
+                          const meta = [
+                            doc.notes,
+                            doc.must_be_original ? (isAr ? 'أصل معتمد' : 'Original required') : null,
+                            doc.requires_expiry ? (isAr ? 'ساري المفعول' : 'Must be valid') : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ');
+
+                          return (
+                            <li key={doc.id}>
+                              <span className="text-ink font-medium">
+                                {doc.name}
+                                {doc.is_required ? <span className="text-coral"> *</span> : null}
+                              </span>
+                              {meta ? ` — ${meta}` : ''}
+                            </li>
+                          );
+                        })}
                       </ul>
-                      <p className="border-line text-ink-muted m-0 mt-3 border-t pt-3 text-[11px]">
+                      <p className="border-line text-ink-muted m-0 mt-3 border-t pt-3 text-[11px] leading-[1.9]">
                         {isAr
-                          ? 'رسوم القبول وفتح الملف: 200 د.ل (تُدفع لمرة واحدة) · الرسوم الدراسية: 4,000 د.ل سنوياً (2,000 د.ل / فصل).'
-                          : 'Registration & file opening fee: 200 LYD (one-time) · Tuition: 4,000 LYD/year (2,000 LYD/semester).'}
+                          ? 'أحضر هذه المستندات معك عند زيارتك للكلية لتفعيل حسابك. رسوم القبول وفتح الملف: 200 د.ل (تُدفع لمرة واحدة) · الرسوم الدراسية: 4,000 د.ل سنوياً (2,000 د.ل / فصل).'
+                          : 'Bring these documents with you when you visit us to activate your account. Registration & file opening fee: 200 LYD (one-time) · Tuition: 4,000 LYD/year (2,000 LYD/semester).'}
                       </p>
                     </div>
                   )}
 
                   <SiteButton type="submit" variant="accent" disabled={processing} className="mt-8 w-full">
                     {processing ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
-                    {isAr ? 'إنشاء الحساب وإتمام التسجيل' : 'Create account & register'}
+                    {isAr ? 'إرسال الطلب للاعتماد' : 'Submit application for review'}
                   </SiteButton>
 
                   <p className="text-ink-muted mt-5 mb-0 text-center text-[11px] leading-[1.9]">
                     {isAr
-                      ? 'سيتم إنشاء حسابك وتسجيل دخولك مباشرة، وسيظهر طلبك بانتظار الاعتماد. سيمكنك اختيار موادك الدراسية بعد اعتماد الإدارة.'
-                      : 'Your account is created and you are signed in right away, with your application pending review. Subject selection opens once the administration approves it.'}
+                      ? 'يبقى طلبك قيد المراجعة. بعد استلام مستنداتك في الكلية واعتماد الطلب، يُفعّل حسابك ويصلك بريد إلكتروني يتضمن كلمة مرور مؤقتة للدخول واختيار موادك الدراسية.'
+                      : 'Your application stays pending review. Once your documents are received at the college and your application is approved, your account is activated and we email you a temporary password to sign in and pick your subjects.'}
                   </p>
                 </form>
               )}

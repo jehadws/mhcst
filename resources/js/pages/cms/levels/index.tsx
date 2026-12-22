@@ -1,4 +1,5 @@
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
+import CmsPageGuide from '@/components/cms/cms-page-guide';
 import CmsPagination from '@/components/cms/cms-pagination';
 import ConfirmationDialog from '@/components/confirmation-dialog';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,8 @@ export default function LevelsIndex({
   departments: CmsDepartment[];
   filters: Filters;
 }) {
-  const { c } = useCms();
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [{ label: c.nav.levels, href: '/cms/levels' }]);
 
@@ -53,6 +55,18 @@ export default function LevelsIndex({
       <Head title={c.nav.levels} />
       <div className="flex flex-col gap-6 p-4 sm:p-6">
         <CmsErrorBanner />
+        <CmsPageGuide
+          where={ar ? 'التقديم + الجداول' : 'Admissions + Schedules'}
+          description={
+            ar
+              ? 'المستوى يحدّد السنة الدراسية والشعبة (مثل: السنة 1 — شعبة A بسعة 25 طالباً). يُستخدم لتوزيع الطلاب، الجداول، والتحكم بالمقاعد في الإعدادات.'
+              : 'Each level represents a study year and section group (e.g. Year 1 – Section A, 25 seats). Used for student placement, timetables, and admission capacity.'
+          }
+          links={[
+            { label: c.nav.schedules, href: '/cms/schedules' },
+            { label: c.nav.academicSettings, href: '/cms/settings' },
+          ]}
+        />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-2">
             <h1 className="font-display text-2xl leading-snug font-extrabold sm:text-3xl">{c.levels.title}</h1>

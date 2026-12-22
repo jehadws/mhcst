@@ -52,11 +52,16 @@ class CmsLevelController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        $initialProgramId = $request->filled('program_id')
+            ? CmsProgram::whereKey($request->integer('program_id'))->value('id')
+            : null;
+
         return Inertia::render('cms/levels/create', [
             'departments' => CmsDepartment::get(['id', 'name']),
             'programs' => CmsProgram::orderBy('sort_order')->get(['id', 'department_id', 'name', 'name_en']),
+            'initialProgramId' => $initialProgramId,
         ]);
     }
 

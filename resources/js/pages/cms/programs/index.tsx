@@ -1,7 +1,10 @@
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
+import CmsPageGuide from '@/components/cms/cms-page-guide';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,27 +12,32 @@ import { useCms } from '@/hooks/use-cms';
 import AppLayout from '@/layouts/app-layout';
 import { cmsBreadcrumbs } from '@/lib/cms-helpers';
 import { BreadcrumbItem } from '@/types';
-import { CmsDepartment, CmsProgram, CmsSubject } from '@/types/cms';
-import { Head, router, useForm } from '@inertiajs/react';
-import { BookPlus, Layers, Plus, Trash2 } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import { CmsDepartment, CmsProgram } from '@/types/cms';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { ArrowRight, BookOpen, Layers, Plus, Search, Users } from 'lucide-react';
+import { FormEvent, useMemo, useState } from 'react';
+
+interface Filters {
+  department_id?: string;
+}
 
 export default function ProgramsIndex({
   programs,
   departments,
-  subjects,
+  filters,
 }: {
   programs: CmsProgram[];
   departments: CmsDepartment[];
-  subjects: CmsSubject[];
+  filters: Filters;
 }) {
   const { c, locale } = useCms();
   const ar = locale === 'ar';
+  const p = c.programs;
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [{ label: c.nav.programs, href: '/cms/programs' }]);
 
-  const [showCreate, setShowCreate] = useState(false);
-  const [selectedProgramId, setSelectedProgramId] = useState<number>(programs[0]?.id ?? 0);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [search, setSearch] = useState('');
 
   const createForm = useForm({
     department_id: departments[0]?.id ? String(departments[0].id) : '',
@@ -37,54 +45,62 @@ export default function ProgramsIndex({
     name_en: '',
     degree_title: '',
     degree_title_en: '',
+    description: '',
     duration_years: '4',
     semesters_count: '8',
     total_units: '',
     field_training_units: '5',
     graduation_project_units: '6',
     project_min_units: '100',
+    min_credits_per_term: '',
+    max_credits_per_term: '',
+    instruction_languages: 'ar,en',
+    careers: '',
     accreditation_status: 'accredited',
-    accepts_applications: true,
-    is_active: true,
-    description: '',
+    accredited_at: '',
+    accreditation_ref: '',
+    accepts_applications: true as boolean,
+    is_active: true as boolean,
+    sort_order: '0',
   });
 
-  const planForm = useForm({
-    subject_id: subjects[0]?.id ? String(subjects[0].id) : '',
-    type: 'required',
-    category: 'specialized',
-    study_year: '1',
-  });
+  const filteredPrograms = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return programs;
 
-  const selectedProgram = programs.find((p) => p.id === selectedProgramId) ?? programs[0] ?? null;
+    return programs.filter((program) =>
+      [program.name, program.name_en, program.degree_title, program.degree_title_en, program.department?.name]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(term)),
+    );
+  }, [programs, search]);
+
+  const applyDepartmentFilter = (departmentId: string) => {
+    router.get('/cms/programs', { department_id: departmentId || undefined }, { preserveState: true, preserveScroll: true });
+  };
 
   const submitProgram = (e: FormEvent) => {
     e.preventDefault();
+    createForm.transform((data) => ({
+      ...data,
+      careers: data.careers
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean),
+    }));
     createForm.post('/cms/programs', {
       preserveScroll: true,
       onSuccess: () => {
-        createForm.reset('name', 'name_en', 'degree_title', 'degree_title_en', 'total_units', 'description');
-        setShowCreate(false);
+        createForm.reset();
+        setCreateOpen(false);
       },
     });
   };
 
-  const submitPlanSubject = (e: FormEvent) => {
-    e.preventDefault();
-    if (!selectedProgram) return;
-    planForm.post(`/cms/programs/${selectedProgram.id}/subjects`, {
-      preserveScroll: true,
-    });
-  };
-
-  const categoryLabels: Record<string, { ar: string; en: string }> = {
-    humanities: { ar: 'مواد إنسانية', en: 'Humanities' },
-    general_science: { ar: 'علوم عامة', en: 'General Science' },
-    general_tech: { ar: 'علوم تقنية عامة', en: 'General Tech' },
-    foundation: { ar: 'داعمة وتأسيسية', en: 'Foundation' },
-    specialized: { ar: 'تخصصية', en: 'Specialized' },
-    field_training: { ar: 'التدريب الميداني', en: 'Field Training' },
-    graduation_project: { ar: 'مشروع التخرج', en: 'Graduation Project' },
+  const accreditationLabel = (status: CmsProgram['accreditation_status']) => {
+    if (status === 'accredited') return p.accreditationAccredited;
+    if (status === 'pending') return p.accreditationPending;
+    return p.accreditationNone;
   };
 
   return (
@@ -92,272 +108,237 @@ export default function ProgramsIndex({
       <Head title={c.nav.programs} />
       <div className="flex flex-col gap-6 p-4 sm:p-6">
         <CmsErrorBanner />
+        <CmsPageGuide
+          where={ar ? 'الموقع العام + خطة الطالب' : 'Public Site + Study Plans'}
+          description={
+            ar
+              ? 'كل برنامج يمثّل التخصص والشهادة وخطة مواده الدراسية وشعبه وطلابه؛ افتح البرنامج لإدارة كل ذلك في مكان واحد.'
+              : 'Each program holds its degree details, study plan, sections, and students; open a program to manage everything in one place.'
+          }
+          links={[
+            { label: c.nav.subjects, href: '/cms/subjects' },
+            { label: c.nav.levels, href: '/cms/levels' },
+            { label: ar ? 'عرض في الموقع' : 'View on site', href: '/departments', external: true },
+          ]}
+        />
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{c.nav.programs}</h1>
-            <p className="text-muted-foreground text-sm">
-              {ar ? 'إدارة الشعب العلمية والدرجات والخطط الدراسية لكل برنامج' : 'Manage academic tracks, degrees, and program study plans'}
-            </p>
+            <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{p.title}</h1>
+            <p className="text-muted-foreground text-sm">{p.subtitle}</p>
           </div>
-          <Button onClick={() => setShowCreate((v) => !v)} className="gap-2">
+          <Button onClick={() => setCreateOpen(true)} className="gap-2">
             <Plus className="h-4 w-4" />
-            {ar ? 'إضافة شعبة / برنامج' : 'Add program'}
+            {p.add}
           </Button>
         </div>
 
-        {showCreate && (
-          <Card>
-            <CardHeader>
-              <CardTitle>{ar ? 'شعبة / برنامج جديد' : 'New Program / Track'}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={submitProgram} className="grid gap-4 md:grid-cols-3">
-                <div>
-                  <Label>{ar ? 'القسم العلمي' : 'Department'}</Label>
-                  <select
-                    className="bg-background mt-1 w-full rounded-lg border p-2 text-sm"
-                    value={createForm.data.department_id}
-                    onChange={(e) => createForm.setData('department_id', e.target.value)}
-                  >
-                    {departments.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <Label>{ar ? 'اسم الشعبة (عربي)' : 'Program Name (AR)'}</Label>
-                  <Input value={createForm.data.name} onChange={(e) => createForm.setData('name', e.target.value)} required />
-                </div>
-                <div>
-                  <Label>{ar ? 'اسم الشعبة (إنجليزي)' : 'Program Name (EN)'}</Label>
-                  <Input value={createForm.data.name_en} onChange={(e) => createForm.setData('name_en', e.target.value)} />
-                </div>
-                <div>
-                  <Label>{ar ? 'الدرجة الممنوحة (عربي)' : 'Degree Title (AR)'}</Label>
-                  <Input value={createForm.data.degree_title} onChange={(e) => createForm.setData('degree_title', e.target.value)} required />
-                </div>
-                <div>
-                  <Label>{ar ? 'الدرجة الممنوحة (إنجليزي)' : 'Degree Title (EN)'}</Label>
-                  <Input value={createForm.data.degree_title_en} onChange={(e) => createForm.setData('degree_title_en', e.target.value)} />
-                </div>
-                <div>
-                  <Label>{ar ? 'إجمالي الوحدات' : 'Total Units'}</Label>
-                  <Input type="number" value={createForm.data.total_units} onChange={(e) => createForm.setData('total_units', e.target.value)} />
-                </div>
-                <div>
-                  <Label>{ar ? 'وحدات التدريب الميداني' : 'Field Training Units'}</Label>
-                  <Input
-                    type="number"
-                    value={createForm.data.field_training_units}
-                    onChange={(e) => createForm.setData('field_training_units', e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label>{ar ? 'وحدات مشروع التخرج' : 'Graduation Project Units'}</Label>
-                  <Input
-                    type="number"
-                    value={createForm.data.graduation_project_units}
-                    onChange={(e) => createForm.setData('graduation_project_units', e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label>{ar ? 'الحد الأدنى للمشروع (وحدات)' : 'Min Units Before Project'}</Label>
-                  <Input
-                    type="number"
-                    value={createForm.data.project_min_units}
-                    onChange={(e) => createForm.setData('project_min_units', e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-3">
-                  <Label>{ar ? 'الوصف' : 'Description'}</Label>
-                  <Textarea rows={2} value={createForm.data.description} onChange={(e) => createForm.setData('description', e.target.value)} />
-                </div>
-                <div className="flex gap-2 md:col-span-3">
-                  <Button type="submit" disabled={createForm.processing}>
-                    {c.common.save}
-                  </Button>
-                  <Button type="button" variant="outline" onClick={() => setShowCreate(false)}>
-                    {c.common.cancel}
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-        )}
-
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {programs.map((program) => (
-            <Card
-              key={program.id}
-              onClick={() => setSelectedProgramId(program.id)}
-              className={`cursor-pointer transition-all ${selectedProgram?.id === program.id ? 'border-primary ring-primary/20 ring-2' : ''}`}
-            >
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between gap-2">
-                  <Badge variant="outline">{program.department?.name}</Badge>
-                  <Layers className="text-muted-foreground h-4 w-4 shrink-0" />
-                </div>
-                <CardTitle className="mt-2 text-base">{ar ? program.name : program.name_en || program.name}</CardTitle>
-                <CardDescription className="text-xs">{ar ? program.degree_title : program.degree_title_en || program.degree_title}</CardDescription>
-              </CardHeader>
-              <CardContent className="text-muted-foreground space-y-1 text-xs">
-                <div>
-                  {ar ? 'المدة' : 'Duration'}: <strong className="text-foreground">{program.duration_years}</strong> {ar ? 'سنوات' : 'yrs'} (
-                  {program.semesters_count} {ar ? 'فصول' : 'sem'})
-                </div>
-                <div>
-                  {ar ? 'الوحدات' : 'Units'}: <strong className="text-foreground">{program.total_units ?? '—'}</strong> ·{' '}
-                  {ar ? 'مقررات الخطة' : 'Plan courses'}: <strong className="text-foreground">{program.subjects_count ?? 0}</strong>
-                </div>
-                <div>
-                  {ar ? 'الطلاب' : 'Students'}: <strong className="text-foreground">{program.students_count ?? 0}</strong> ·{' '}
-                  {ar ? 'المستويات' : 'Levels'}: <strong className="text-foreground">{program.levels_count ?? 0}</strong>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full sm:w-72">
+            <Search className="text-muted-foreground absolute start-3 top-1/2 size-4 -translate-y-1/2" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={p.search} className="ps-9" />
+          </div>
+          <select
+            className="bg-background rounded-lg border px-3 py-2 text-sm"
+            value={filters.department_id ?? ''}
+            onChange={(e) => applyDepartmentFilter(e.target.value)}
+          >
+            <option value="">{p.allDepartments}</option>
+            {departments.map((dept) => (
+              <option key={dept.id} value={dept.id}>
+                {dept.name}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {selectedProgram && (
+        {filteredPrograms.length === 0 ? (
           <Card>
-            <CardHeader>
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <CardTitle className="text-lg">
-                    {ar ? `الخطة الدراسية — ${selectedProgram.name}` : `Study Plan — ${selectedProgram.name_en || selectedProgram.name}`}
-                  </CardTitle>
-                  <CardDescription>
-                    {selectedProgram.field_training_units
-                      ? ar
-                        ? `التدريب الميداني: ${selectedProgram.field_training_units} وحدات · مشروع التخرج: ${selectedProgram.graduation_project_units} وحدات (بعد اجتياز ${selectedProgram.project_min_units} وحدة)`
-                        : `Field training: ${selectedProgram.field_training_units} units · Graduation project: ${selectedProgram.graduation_project_units} units (after ${selectedProgram.project_min_units} units)`
-                      : ar
-                        ? 'إدارة مقررات الخطة الدراسية لهذا البرنامج'
-                        : 'Manage curriculum subjects for this program'}
-                  </CardDescription>
-                </div>
-                <Button variant="destructive" size="sm" onClick={() => router.delete(`/cms/programs/${selectedProgram.id}`)}>
-                  <Trash2 className="me-1 h-3.5 w-3.5" />
-                  {c.common.delete}
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <form onSubmit={submitPlanSubject} className="bg-muted/40 grid gap-3 rounded-xl border p-4 md:grid-cols-5">
-                <div className="md:col-span-2">
-                  <Label>{ar ? 'المقرر الدراسي' : 'Subject'}</Label>
-                  <select
-                    className="bg-background mt-1 w-full rounded-lg border p-2 text-sm"
-                    value={planForm.data.subject_id}
-                    onChange={(e) => planForm.setData('subject_id', e.target.value)}
-                  >
-                    {subjects.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.code} — {s.name} ({s.credits} {ar ? 'و' : 'cr'})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <Label>{ar ? 'النوع' : 'Type'}</Label>
-                  <select
-                    className="bg-background mt-1 w-full rounded-lg border p-2 text-sm"
-                    value={planForm.data.type}
-                    onChange={(e) => planForm.setData('type', e.target.value)}
-                  >
-                    <option value="required">{ar ? 'إلزامي' : 'Required'}</option>
-                    <option value="elective">{ar ? 'اختياري' : 'Elective'}</option>
-                  </select>
-                </div>
-                <div>
-                  <Label>{ar ? 'التصنيف' : 'Category'}</Label>
-                  <select
-                    className="bg-background mt-1 w-full rounded-lg border p-2 text-sm"
-                    value={planForm.data.category}
-                    onChange={(e) => planForm.setData('category', e.target.value)}
-                  >
-                    {Object.entries(categoryLabels).map(([key, label]) => (
-                      <option key={key} value={key}>
-                        {ar ? label.ar : label.en}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="flex items-end gap-2">
-                  <div className="flex-1">
-                    <Label>{ar ? 'السنة' : 'Year'}</Label>
-                    <Input
-                      type="number"
-                      min="1"
-                      max="6"
-                      value={planForm.data.study_year}
-                      onChange={(e) => planForm.setData('study_year', e.target.value)}
-                    />
-                  </div>
-                  <Button type="submit" disabled={planForm.processing} className="gap-1">
-                    <BookPlus className="h-4 w-4" />
-                    {c.common.add}
-                  </Button>
-                </div>
-              </form>
-
-              <div className="overflow-x-auto rounded-lg border">
-                <table className="w-full text-start text-sm">
-                  <thead className="bg-muted text-muted-foreground border-b text-xs">
-                    <tr>
-                      <th className="p-3 text-start">{ar ? 'الرمز' : 'Code'}</th>
-                      <th className="p-3 text-start">{ar ? 'المقرر' : 'Subject'}</th>
-                      <th className="p-3 text-center">{ar ? 'الوحدات' : 'Units'}</th>
-                      <th className="p-3 text-center">{ar ? 'النوع' : 'Type'}</th>
-                      <th className="p-3 text-center">{ar ? 'التصنيف' : 'Category'}</th>
-                      <th className="p-3 text-center">{ar ? 'السنة' : 'Year'}</th>
-                      <th className="p-3 text-end">{c.common.actions}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {(selectedProgram.subjects ?? []).length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="text-muted-foreground p-6 text-center">
-                          {ar ? 'لم تتم إضافة مقررات للخطة الدراسية بعد.' : 'No subjects in this study plan yet.'}
-                        </td>
-                      </tr>
-                    ) : (
-                      (selectedProgram.subjects ?? []).map((subj) => (
-                        <tr key={subj.id}>
-                          <td className="p-3 font-mono text-xs">{subj.code}</td>
-                          <td className="p-3 font-medium">{subj.name}</td>
-                          <td className="p-3 text-center">{subj.credits}</td>
-                          <td className="p-3 text-center">
-                            <Badge variant={subj.pivot.type === 'required' ? 'default' : 'secondary'}>
-                              {subj.pivot.type === 'required' ? (ar ? 'إلزامي' : 'Required') : ar ? 'اختياري' : 'Elective'}
-                            </Badge>
-                          </td>
-                          <td className="p-3 text-center text-xs">
-                            {subj.pivot.category ? (ar ? categoryLabels[subj.pivot.category]?.ar : categoryLabels[subj.pivot.category]?.en) : '—'}
-                          </td>
-                          <td className="p-3 text-center">{subj.pivot.study_year ?? '—'}</td>
-                          <td className="p-3 text-end">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-destructive"
-                              onClick={() => router.delete(`/cms/programs/${selectedProgram.id}/subjects/${subj.id}`, { preserveScroll: true })}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
+            <CardContent className="text-muted-foreground py-12 text-center text-sm">{programs.length === 0 ? p.empty : p.emptyFiltered}</CardContent>
           </Card>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {filteredPrograms.map((program) => (
+              <Link key={program.id} href={`/cms/programs/${program.id}`} className="group block">
+                <Card className="hover:border-primary/60 h-full transition-all hover:shadow-md">
+                  <CardHeader className="pb-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <Badge variant="outline">{program.department?.name ?? p.department}</Badge>
+                      <div className="flex items-center gap-1.5">
+                        <Badge variant={program.is_active ? 'default' : 'secondary'}>{program.is_active ? p.active : p.inactive}</Badge>
+                        <Badge variant="outline">{accreditationLabel(program.accreditation_status)}</Badge>
+                      </div>
+                    </div>
+                    <CardTitle className="mt-2 text-base group-hover:underline">{ar ? program.name : program.name_en || program.name}</CardTitle>
+                    <CardDescription className="text-xs">
+                      {ar ? program.degree_title : program.degree_title_en || program.degree_title}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="text-muted-foreground space-y-2 text-xs">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="bg-muted/50 flex flex-col items-center rounded-lg border px-2 py-2">
+                        <Users className="mb-1 size-4" />
+                        <span className="text-foreground font-bold">{program.students_count ?? 0}</span>
+                        <span>{p.statsStudents}</span>
+                      </div>
+                      <div className="bg-muted/50 flex flex-col items-center rounded-lg border px-2 py-2">
+                        <Layers className="mb-1 size-4" />
+                        <span className="text-foreground font-bold">{program.levels_count ?? 0}</span>
+                        <span>{p.statsSections}</span>
+                      </div>
+                      <div className="bg-muted/50 flex flex-col items-center rounded-lg border px-2 py-2">
+                        <BookOpen className="mb-1 size-4" />
+                        <span className="text-foreground font-bold">{program.subjects_count ?? 0}</span>
+                        <span>{p.statsSubjects}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between pt-1">
+                      <span>
+                        {p.durationYears}: <strong className="text-foreground">{program.duration_years}</strong> · {p.statsUnits}:{' '}
+                        <strong className="text-foreground">{program.total_units ?? '—'}</strong>
+                      </span>
+                      <span className="text-primary inline-flex items-center gap-1 font-semibold">
+                        {p.open}
+                        <ArrowRight className="size-3.5 rtl:rotate-180" />
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
         )}
+
+        <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>{p.addTitle}</DialogTitle>
+              <DialogDescription>{p.addDescription}</DialogDescription>
+            </DialogHeader>
+
+            <form onSubmit={submitProgram} className="grid gap-4 pt-2 md:grid-cols-3">
+              <div>
+                <Label>{p.department}</Label>
+                <select
+                  className="bg-background mt-1 w-full rounded-lg border p-2 text-sm"
+                  value={createForm.data.department_id}
+                  onChange={(e) => createForm.setData('department_id', e.target.value)}
+                  required
+                >
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+                {createForm.errors.department_id && <p className="text-destructive mt-1 text-xs">{createForm.errors.department_id}</p>}
+              </div>
+              <div>
+                <Label>{p.nameAr}</Label>
+                <Input value={createForm.data.name} onChange={(e) => createForm.setData('name', e.target.value)} required />
+                {createForm.errors.name && <p className="text-destructive mt-1 text-xs">{createForm.errors.name}</p>}
+              </div>
+              <div>
+                <Label>{p.nameEn}</Label>
+                <Input value={createForm.data.name_en} onChange={(e) => createForm.setData('name_en', e.target.value)} />
+              </div>
+              <div>
+                <Label>{p.degreeTitleAr}</Label>
+                <Input value={createForm.data.degree_title} onChange={(e) => createForm.setData('degree_title', e.target.value)} required />
+                {createForm.errors.degree_title && <p className="text-destructive mt-1 text-xs">{createForm.errors.degree_title}</p>}
+              </div>
+              <div>
+                <Label>{p.degreeTitleEn}</Label>
+                <Input value={createForm.data.degree_title_en} onChange={(e) => createForm.setData('degree_title_en', e.target.value)} />
+              </div>
+              <div>
+                <Label>{p.accreditationStatus}</Label>
+                <select
+                  className="bg-background mt-1 w-full rounded-lg border p-2 text-sm"
+                  value={createForm.data.accreditation_status}
+                  onChange={(e) => createForm.setData('accreditation_status', e.target.value)}
+                >
+                  <option value="none">{p.accreditationNone}</option>
+                  <option value="pending">{p.accreditationPending}</option>
+                  <option value="accredited">{p.accreditationAccredited}</option>
+                </select>
+              </div>
+              <div>
+                <Label>{p.durationYears}</Label>
+                <Input
+                  type="number"
+                  min="1"
+                  max="8"
+                  value={createForm.data.duration_years}
+                  onChange={(e) => createForm.setData('duration_years', e.target.value)}
+                />
+              </div>
+              <div>
+                <Label>{p.semestersCount}</Label>
+                <Input
+                  type="number"
+                  min="1"
+                  max="16"
+                  value={createForm.data.semesters_count}
+                  onChange={(e) => createForm.setData('semesters_count', e.target.value)}
+                />
+              </div>
+              <div>
+                <Label>{p.totalUnits}</Label>
+                <Input type="number" value={createForm.data.total_units} onChange={(e) => createForm.setData('total_units', e.target.value)} />
+              </div>
+              <div>
+                <Label>{p.fieldTrainingUnits}</Label>
+                <Input
+                  type="number"
+                  value={createForm.data.field_training_units}
+                  onChange={(e) => createForm.setData('field_training_units', e.target.value)}
+                />
+              </div>
+              <div>
+                <Label>{p.graduationProjectUnits}</Label>
+                <Input
+                  type="number"
+                  value={createForm.data.graduation_project_units}
+                  onChange={(e) => createForm.setData('graduation_project_units', e.target.value)}
+                />
+              </div>
+              <div>
+                <Label>{p.projectMinUnits}</Label>
+                <Input
+                  type="number"
+                  value={createForm.data.project_min_units}
+                  onChange={(e) => createForm.setData('project_min_units', e.target.value)}
+                />
+              </div>
+              <div className="md:col-span-3">
+                <Label>{p.description}</Label>
+                <Textarea rows={2} value={createForm.data.description} onChange={(e) => createForm.setData('description', e.target.value)} />
+              </div>
+              <div className="flex flex-wrap items-center gap-6 md:col-span-3">
+                <label className="flex items-center gap-2 text-sm">
+                  <Checkbox
+                    checked={createForm.data.accepts_applications}
+                    onCheckedChange={(checked) => createForm.setData('accepts_applications', checked === true)}
+                  />
+                  {p.acceptsApplications}
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <Checkbox checked={createForm.data.is_active} onCheckedChange={(checked) => createForm.setData('is_active', checked === true)} />
+                  {p.active}
+                </label>
+              </div>
+              <DialogFooter className="md:col-span-3">
+                <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>
+                  {c.common.cancel}
+                </Button>
+                <Button type="submit" disabled={createForm.processing}>
+                  {createForm.processing ? c.common.saving : c.common.save}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
     </AppLayout>
   );

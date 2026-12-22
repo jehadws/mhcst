@@ -4,6 +4,7 @@ use App\Enums\UserRole;
 use App\Models\CmsApplication;
 use App\Models\CmsDepartment;
 use App\Models\CmsLevel;
+use App\Models\CmsProgram;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\CmsAcademicSettingsService;
@@ -16,7 +17,19 @@ use Tests\TestCase;
 function settingsDeptAndLevel(string $suffix = ''): array
 {
     $department = CmsDepartment::create(['name' => 'Settings Dept'.$suffix, 'description' => 'Settings testing']);
-    $level = CmsLevel::create(['department_id' => $department->id, 'year' => 1, 'section' => 'A', 'capacity' => 30]);
+    $program = CmsProgram::create([
+        'department_id' => $department->id,
+        'slug' => 'settings-program-'.$department->id,
+        'name' => 'Settings Program'.$suffix,
+        'degree_title' => 'B.Sc. Settings',
+    ]);
+    $level = CmsLevel::create([
+        'department_id' => $department->id,
+        'program_id' => $program->id,
+        'year' => 1,
+        'section' => 'A',
+        'capacity' => 30,
+    ]);
 
     return [$department, $level];
 }
@@ -33,7 +46,7 @@ function settingsPayload(int $departmentId, int $levelId, string $email = 'setti
         'birth_date' => '2002-05-05',
         'city' => 'Tripoli',
         'department_id' => $departmentId,
-        'level_id' => $levelId,
+        'program_id' => CmsLevel::whereKey($levelId)->value('program_id'),
         'company' => '',
     ];
 }
@@ -112,9 +125,9 @@ test('outside the allowed levels list the submission is rejected with a specific
             ->where('departments.0.id', $departmentA->id)
         );
 
-    // Submitting for another level is rejected server-side.
+    // Submitting for another department is rejected server-side.
     $this->post(route('student.register.store'), settingsPayload($departmentB->id, $levelB->id))
-        ->assertInvalid('level_id');
+        ->assertInvalid('department_id');
 
     expect(User::where('email', 'settings.applicant@test.com')->exists())->toBeFalse();
 
@@ -123,6 +136,44 @@ test('outside the allowed levels list the submission is rejected with a specific
 
     expect(CmsApplication::where('user_id', User::where('email', 'allowed.settings@test.com')->value('id'))->first()->status)
         ->toBe('submitted');
+});
+
+test('a program whose levels are outside the allowed level list is rejected at registration', function () {
+    Mail::fake();
+    [$department, $allowedLevel] = settingsDeptAndLevel(' Allowed');
+
+    $blockedProgram = CmsProgram::create([
+        'department_id' => $department->id,
+        'slug' => 'settings-blocked-program',
+        'name' => 'Blocked Program',
+        'degree_title' => 'B.Sc. Blocked',
+    ]);
+    CmsLevel::create([
+        'department_id' => $department->id,
+        'program_id' => $blockedProgram->id,
+        'year' => 1,
+        'section' => 'B',
+        'capacity' => 30,
+    ]);
+
+    SiteSetting::updateOrCreate(
+        ['key' => 'cms.admission_level_ids'],
+        ['value' => json_encode([$allowedLevel->id]), 'type' => 'json']
+    );
+
+    $this->post(route('student.register.store'), [
+        'name' => 'Blocked Applicant',
+        'email' => 'blocked.program@test.com',
+        'phone' => '0912345678',
+        'gender' => 'male',
+        'birth_date' => '2002-05-05',
+        'city' => 'Tripoli',
+        'department_id' => $department->id,
+        'program_id' => $blockedProgram->id,
+        'company' => '',
+    ])->assertInvalid('program_id');
+
+    expect(User::where('email', 'blocked.program@test.com')->exists())->toBeFalse();
 });
 
 test('admission settings page persists the new admission fields', function () {

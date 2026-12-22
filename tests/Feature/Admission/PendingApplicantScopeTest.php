@@ -4,6 +4,7 @@ use App\Enums\UserRole;
 use App\Models\CmsApplication;
 use App\Models\CmsDepartment;
 use App\Models\CmsLevel;
+use App\Models\CmsProgram;
 use App\Models\CmsStudent;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -17,7 +18,19 @@ use Tests\TestCase;
 function scopeDeptAndLevel(): array
 {
     $department = CmsDepartment::create(['name' => 'Scope Dept', 'description' => 'Scope testing']);
-    $level = CmsLevel::create(['department_id' => $department->id, 'year' => 1, 'section' => 'A', 'capacity' => 30]);
+    $program = CmsProgram::create([
+        'department_id' => $department->id,
+        'slug' => 'scope-program-'.$department->id,
+        'name' => 'Scope Program',
+        'degree_title' => 'B.Sc. Scope',
+    ]);
+    $level = CmsLevel::create([
+        'department_id' => $department->id,
+        'program_id' => $program->id,
+        'year' => 1,
+        'section' => 'A',
+        'capacity' => 30,
+    ]);
 
     return [$department, $level];
 }
@@ -27,14 +40,12 @@ function scopePayload(int $departmentId, int $levelId): array
     return [
         'name' => 'Nour Scope',
         'email' => 'nour.scope@test.com',
-        'password' => 'Password1!',
-        'password_confirmation' => 'Password1!',
         'phone' => '0912345678',
         'gender' => 'female',
         'birth_date' => '2002-05-05',
         'city' => 'Tripoli',
         'department_id' => $departmentId,
-        'level_id' => $levelId,
+        'program_id' => CmsLevel::whereKey($levelId)->value('program_id'),
         'company' => '',
     ];
 }
@@ -79,7 +90,9 @@ test('accepted student reaches the student features', function () {
     $applicant = scopeRegisterApplicant($this, scopePayload($department->id, $level->id));
     $application = CmsApplication::where('user_id', $applicant->id)->firstOrFail();
 
-    $this->actingAs(createAdminUser())->post(route('cms.applications.accept', $application))->assertRedirect();
+    $this->actingAs(createAdminUser())
+        ->post(route('cms.applications.accept', $application), ['level_id' => $level->id])
+        ->assertRedirect();
 
     $this->actingAs($applicant->fresh())->get(route('dashboard.my-courses'))->assertOk();
     $this->get(route('dashboard.subject-registration.index'))->assertOk();

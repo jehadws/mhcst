@@ -1,4 +1,5 @@
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
+import CmsPageGuide from '@/components/cms/cms-page-guide';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -136,6 +137,15 @@ export default function StudentServicesIndex({
       <Head title={c.nav.studentServices} />
       <div className="flex flex-col gap-6 p-4 sm:p-6">
         <CmsErrorBanner />
+        <CmsPageGuide
+          where={ar ? 'طلبات الطلاب + سجل داخلي' : 'Student Requests + Internal'}
+          description={
+            ar
+              ? 'التظلمات يرسلها الطلاب من صفحة «درجاتي» فتصل هنا للبتّ فيها، وتغيير الحالة يحدّث حالة الطالب فعلياً؛ بقية التبويبات سجلات إدارية داخلية.'
+              : 'Grade Appeals come from students’ My Grades page; Status Changes update the student record; the remaining tabs are internal affairs logs.'
+          }
+          links={[{ label: c.nav.students, href: '/cms/students' }]}
+        />
 
         <div>
           <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{c.nav.studentServices}</h1>
@@ -156,6 +166,15 @@ export default function StudentServicesIndex({
           </TabsList>
 
           <TabsContent value="appeals" className="space-y-4">
+            <CmsPageGuide
+              variant="compact"
+              where={ar ? 'مرسل من بوابة الطالب (درجاتي)' : 'From Student Portal (My Grades)'}
+              description={
+                ar
+                  ? 'عندما يرفع الطالب تظلماً على درجة من حسابه يظهر هنا لمراجعته وقبوله أو رفضه.'
+                  : 'Appeals submitted by students from My Grades arrive here for review and decision.'
+              }
+            />
             {gradeAppeals.length === 0 ? (
               <Card>
                 <CardContent className="text-muted-foreground p-8 text-center text-sm">{c.common.noRecords}</CardContent>
@@ -203,6 +222,15 @@ export default function StudentServicesIndex({
           </TabsContent>
 
           <TabsContent value="conduct" className="space-y-4">
+            <CmsPageGuide
+              variant="compact"
+              where={ar ? 'سجل داخلي في الإدارة' : 'Internal CMS Only'}
+              description={
+                ar
+                  ? 'لتسجيل المخالفات السلوكية والأكاديمية والقرارات الصادرة بحقها.'
+                  : 'Internal disciplinary and academic integrity case log.'
+              }
+            />
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">{ar ? 'فتح حالة سلوكية / أمانة علمية' : 'Open Conduct Case'}</CardTitle>
@@ -293,6 +321,15 @@ export default function StudentServicesIndex({
           </TabsContent>
 
           <TabsContent value="support" className="space-y-4">
+            <CmsPageGuide
+              variant="compact"
+              where={ar ? 'سجل داخلي في الإدارة' : 'Internal CMS Only'}
+              description={
+                ar
+                  ? 'لتوثيق حالات الرعاية الطلابية أو برامج التفوق والدعم الأكاديمي.'
+                  : 'Internal log for student support, advising follow-ups, and excellence programs.'
+              }
+            />
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">{ar ? 'إضافة سجل رعاية طلابية' : 'Add Student Support Record'}</CardTitle>
@@ -360,6 +397,15 @@ export default function StudentServicesIndex({
           </TabsContent>
 
           <TabsContent value="status" className="space-y-4">
+            <CmsPageGuide
+              variant="compact"
+              where={ar ? 'يحدّث ملف الطالب مباشرة' : 'Updates Student Status'}
+              description={
+                ar
+                  ? 'توثيق إيقاف القيد أو السحب أو التخرج مع تعديل حالة الطالب تلقائياً في النظام.'
+                  : 'Records suspension, withdrawal, or graduation and automatically updates the student’s status.'
+              }
+            />
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">{ar ? 'تغيير حالة القيد (إيقاف قيد / انسحاب / تخرج / عودة)' : 'Record Status Change'}</CardTitle>
@@ -427,6 +473,15 @@ export default function StudentServicesIndex({
           </TabsContent>
 
           <TabsContent value="transfers" className="space-y-4">
+            <CmsPageGuide
+              variant="compact"
+              where={ar ? 'سجل داخلي في الإدارة' : 'Internal CMS Only'}
+              description={
+                ar
+                  ? 'تسجيل معادلة المقررات للطلاب المنتقلين من مؤسسات أخرى.'
+                  : 'Internal record of transferred credits and course equivalencies for transfer students.'
+              }
+            />
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">{ar ? 'تسجيل معادلة مقرر لطالب منتقل' : 'Record Transfer Credit Equivalency'}</CardTitle>

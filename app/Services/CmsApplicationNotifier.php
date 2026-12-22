@@ -26,15 +26,27 @@ class CmsApplicationNotifier
         );
     }
 
-    public function notifyAccepted(CmsApplication $application): void
+    public function notifyAccepted(CmsApplication $application, string $tempPassword): void
     {
         $studentNo = $application->user?->student?->student_no;
+        $loginUrl = route('login');
+        $recipientEmail = (string) ($application->user?->email ?? $application->form_data['email'] ?? '');
 
-        $this->email($application, 'application.accepted', 'تم قبول طلبك – مبروك',
+        $this->email($application, 'application.accepted', 'تم قبول طلبك – بيانات الدخول إلى حسابك',
             "مرحباً {$this->applicantName($application)}،\n\n"
             ."يسرّنا إبلاغك بأنه تم اعتماد طلبك والموافقة على تسجيلك في الكلية. 🎉\n\n"
-            .($studentNo ? "رقمك القيد: {$studentNo}\n" : '')
-            .'يمكنك الآن الدخول إلى حسابك واختيار موادك الدراسية من صفحة «تسجيل المواد».'
+            .($studentNo ? "رقمك القيد: {$studentNo}\n\n" : '')
+            .'يمكنك الآن الدخول إلى حسابك واختيار موادك الدراسية من صفحة «تسجيل المواد».',
+            [
+                '{password}' => $tempPassword,
+                '{login_url}' => $loginUrl,
+                '{applicant_email}' => $recipientEmail,
+            ],
+            "\n\nبيانات الدخول إلى حسابك:\n"
+            ."البريد الإلكتروني: {$recipientEmail}\n"
+            ."كلمة المرور المؤقتة: {$tempPassword}\n"
+            ."رابط الدخول: {$loginUrl}\n\n"
+            .'يُرجى تغيير كلمة المرور عند أول تسجيل دخول.'
         );
     }
 
@@ -45,8 +57,9 @@ class CmsApplicationNotifier
         $this->email($application, 'application.rejected', 'بخصوص طلبك – نتيجة المراجعة',
             "مرحباً {$this->applicantName($application)}،\n\n"
             ."نأسف لإبلاغك بأنه لم يتم اعتماد طلبك هذه المرة.\n\n"
-            .($reason !== '' ? "السبب: {$reason}\n\n" : "\n")
-            .'يمكنك التواصل مع إدارة الكلية لمزيد من التفاصيل أو إعادة التقديم لاحقاً.'
+            .'يمكنك التواصل مع إدارة الكلية لمزيد من التفاصيل أو إعادة التقديم لاحقاً.',
+            ['{rejection_reason}' => $reason],
+            $reason !== '' ? "\n\nسبب الرفض: {$reason}" : ''
         );
     }
 
@@ -107,7 +120,7 @@ class CmsApplicationNotifier
      * exists, and log the dispatch. Failures are logged, never thrown:
      * a mail outage must not roll back the status change.
      */
-    private function email(CmsApplication $application, string $triggerEvent, string $fallbackSubject, string $fallbackBody): void
+    private function email(CmsApplication $application, string $triggerEvent, string $fallbackSubject, string $fallbackBody, array $replacements = [], string $suffix = ''): void
     {
         $recipient = $application->user?->email
             ?? $application->form_data['email']
@@ -117,11 +130,10 @@ class CmsApplicationNotifier
             $triggerEvent,
             (string) $recipient,
             $this->applicantName($application),
-            [
-                '{applicant_name}' => $this->applicantName($application),
-            ],
+            array_merge(['{applicant_name}' => $this->applicantName($application)], $replacements),
             $fallbackSubject,
             $fallbackBody,
+            $suffix,
         );
     }
 }

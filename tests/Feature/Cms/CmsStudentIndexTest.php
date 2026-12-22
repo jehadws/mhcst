@@ -2,6 +2,7 @@
 
 use App\Models\CmsDepartment;
 use App\Models\CmsLevel;
+use App\Models\CmsProgram;
 use App\Models\CmsStudent;
 
 function createStudentIndexLevel(): CmsLevel
@@ -69,4 +70,34 @@ test('students index filters by search, status and level', function () {
     $this->actingAs($admin)->get('/cms/students?level_id='.$level->id)
         ->assertOk()
         ->assertInertia(fn ($page) => $page->has('students.data', 3));
+});
+
+test('students index filters by program', function () {
+    $admin = createAdminUser();
+    $level = createStudentIndexLevel();
+    $programA = CmsProgram::create([
+        'department_id' => $level->department_id,
+        'slug' => 'index-program-a',
+        'name' => 'Program A',
+        'degree_title' => 'Program A',
+    ]);
+    $programB = CmsProgram::create([
+        'department_id' => $level->department_id,
+        'slug' => 'index-program-b',
+        'name' => 'Program B',
+        'degree_title' => 'Program B',
+    ]);
+
+    createStudentRecord($level, 1)->update(['program_id' => $programA->id]);
+    createStudentRecord($level, 2)->update(['program_id' => $programA->id]);
+    createStudentRecord($level, 3)->update(['program_id' => $programB->id]);
+
+    $this->actingAs($admin)->get('/cms/students?program_id='.$programA->id)
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('cms/students/index')
+            ->has('students.data', 2)
+            ->where('filters.program_id', (string) $programA->id)
+            ->has('programs', 2)
+        );
 });

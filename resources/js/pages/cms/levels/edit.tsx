@@ -56,7 +56,7 @@ export default function LevelEdit({ level, departments, programs = [] }: { level
 
           {deptPrograms.length > 0 && (
             <div>
-              <Label htmlFor="program_id">{ar ? 'الشعبة / البرنامج (اختياري)' : 'Program / Track (optional)'}</Label>
+              <Label htmlFor="program_id">{ar ? 'البرنامج الأكاديمي (اختياري)' : 'Program (optional)'}</Label>
               <select
                 id="program_id"
                 className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"

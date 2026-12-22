@@ -4,13 +4,22 @@ import { Link, usePage } from '@inertiajs/react';
 
 export function NavMain({ items = [], label }: { items: NavItem[]; label?: string }) {
   const page = usePage();
+  const currentPath = page.url.split('?')[0];
+
+  const isItemActive = (url: string) => {
+    if (url === '/dashboard') {
+      return currentPath === '/dashboard';
+    }
+    return currentPath === url || currentPath.startsWith(`${url}/`);
+  };
+
   return (
     <SidebarGroup className="px-2 py-0">
       {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.title}>
-            <SidebarMenuButton asChild isActive={page.url.startsWith(item.url)}>
+            <SidebarMenuButton asChild isActive={isItemActive(item.url)}>
               <Link href={item.url} prefetch>
                 {item.icon && <item.icon />}
                 <span>{item.title}</span>

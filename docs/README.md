@@ -6,6 +6,7 @@ Bilingual reference guides for **Almaayir Alhaditha College for Science and Tech
 | -------------------------------------------------- | -------- | --------------------------------------------------------- |
 | [app-guide.en.md](./app-guide.en.md)               | English  | Full application guide — modules, roles, routes, features |
 | [app-guide.ar.md](./app-guide.ar.md)               | العربية  | دليل التطبيق الكامل — الوحدات، الأدوار، المسارات، الميزات |
+| [business-rules.md](./business-rules.md)           | EN / AR  | Institutional business rules extracted from `new/` docs   |
 | [roadmap.md](./roadmap.md)                         | EN       | Phased implementation status and architecture notes       |
 | [../amc-portal/README.md](../amc-portal/README.md) | EN       | Archived Next.js prototype (not production)               |
 

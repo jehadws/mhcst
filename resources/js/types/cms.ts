@@ -25,6 +25,7 @@ export interface CmsProgram {
   sort_order: number;
   department?: CmsDepartment;
   subjects?: Array<CmsSubject & { pivot: { type: 'required' | 'elective'; category?: string | null; study_year?: number | null } }>;
+  levels?: Array<CmsLevel & { students_count?: number }>;
   levels_count?: number;
   students_count?: number;
   subjects_count?: number;

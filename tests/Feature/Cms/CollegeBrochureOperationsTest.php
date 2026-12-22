@@ -76,6 +76,28 @@ test('admin can manage programs and attach subjects to a program study plan', fu
 
     expect($program->subjects()->count())->toBe(1);
 
+    $this->actingAs($admin)->get(route('cms.programs.show', $program))->assertOk();
+
+    $this->actingAs($admin)
+        ->from(route('cms.programs.show', $program))
+        ->put(route('cms.programs.update', $program), [
+            'department_id' => $dept->id,
+            'name' => 'شعبة تقنية المعلومات',
+            'name_en' => 'Information Technology',
+            'degree_title' => 'بكالوريوس في تقنية المعلومات',
+            'duration_years' => 4,
+            'semesters_count' => 8,
+            'total_units' => 140,
+            'careers' => ['Software Engineer', 'Network Admin'],
+            'accreditation_status' => 'accredited',
+            'accepts_applications' => true,
+            'is_active' => true,
+        ])
+        ->assertRedirect(route('cms.programs.show', $program));
+
+    expect($program->fresh()->total_units)->toBe(140)
+        ->and($program->fresh()->careers)->toBe(['Software Engineer', 'Network Admin']);
+
     $this->actingAs($admin)->delete(route('cms.programs.subjects.detach', [$program, $subject]))->assertRedirect();
 
     expect($program->subjects()->count())->toBe(0);
@@ -98,8 +120,6 @@ test('international and transfer applicant gets tailored document checklist and 
     $this->post(route('student.register.store'), [
         'name' => 'International Transfer',
         'email' => 'intl.transfer@test.com',
-        'password' => 'Password1!',
-        'password_confirmation' => 'Password1!',
         'phone' => '0911112233',
         'gender' => 'male',
         'birth_date' => '2003-04-10',
@@ -108,14 +128,15 @@ test('international and transfer applicant gets tailored document checklist and 
         'passport_no' => 'P998877',
         'previous_qualification' => 'technical_diploma',
         'department_id' => $dept->id,
-        'level_id' => $level->id,
+        'program_id' => $program->id,
         'company' => '',
     ])->assertRedirect(route('application.status'));
 
     $application = CmsApplication::firstOrFail();
     expect($application->applicant_type)->toBe('transfer')
         ->and($application->is_international)->toBeTrue()
-        ->and($application->program_id)->toBe($program->id);
+        ->and($application->program_id)->toBe($program->id)
+        ->and($application->level_id)->toBeNull();
 
     // 5 'all' + 3 'international' + 2 'transfer' = 10 documents (excludes 'local' national_id)
     expect($application->documents()->count())->toBe(10);
@@ -132,7 +153,9 @@ test('international and transfer applicant gets tailored document checklist and 
     expect($doc->fresh()->status)->toBe('verified')
         ->and($doc->fresh()->verified_by)->toBe($admin->id);
 
-    $this->actingAs($admin)->post(route('cms.applications.accept', $application))->assertRedirect();
+    $this->actingAs($admin)
+        ->post(route('cms.applications.accept', $application), ['level_id' => $level->id])
+        ->assertRedirect();
 
     $student = CmsStudent::where('user_id', $application->user_id)->firstOrFail();
     expect($student->is_international)->toBeTrue()
