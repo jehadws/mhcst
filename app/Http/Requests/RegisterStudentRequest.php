@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\CmsProgram;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules;
 
 class RegisterStudentRequest extends FormRequest
 {
@@ -20,6 +21,7 @@ class RegisterStudentRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'phone' => ['required', 'string', 'max:50'],
             'gender' => ['required', 'string', 'in:male,female'],
             'birth_date' => ['required', 'date', 'before:today'],

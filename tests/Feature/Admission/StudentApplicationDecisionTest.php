@@ -40,6 +40,8 @@ function decisionPayload(int $departmentId, int $levelId, array $overrides = [])
     return array_merge([
         'name' => 'Dina Documents',
         'email' => 'docs.applicant@test.com',
+        'password' => 'Password1!',
+        'password_confirmation' => 'Password1!',
         'phone' => '0912345678',
         'gender' => 'female',
         'birth_date' => '2002-05-05',
