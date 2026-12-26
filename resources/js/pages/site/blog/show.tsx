@@ -1,6 +1,7 @@
+import Editor from '@/components/editor';
 import { SeoHead } from '@/components/seo-head';
 import { InnerHero } from '@/components/site/primitives/inner-hero';
-import { InnerSection, Prose } from '@/components/site/primitives/inner-section';
+import { InnerSection } from '@/components/site/primitives/inner-section';
 import { TextLink } from '@/components/site/primitives/text-link';
 import { ArticleCard } from '@/components/site/sections/article-card';
 import { CtaBand } from '@/components/site/sections/cta-band';
@@ -79,9 +80,9 @@ export default function BlogShow({ post, related = [] }: Props) {
             </div>
 
             {content ? (
-              <Prose className="article-body">
-                <div dangerouslySetInnerHTML={{ __html: content }} />
-              </Prose>
+              <div className="article-body">
+                <Editor content={content} editable={false} onChange={() => {}} />
+              </div>
             ) : (
               <p className="text-ink-muted max-w-[680px] text-[15px] leading-[2] italic">
                 {isAr ? 'محتوى المقال غير متوفر حالياً.' : 'Article content is not available yet.'}
