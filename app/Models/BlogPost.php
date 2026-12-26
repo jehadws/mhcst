@@ -19,7 +19,7 @@ class BlogPost extends Model
     protected string $videoField = 'cover_video';
 
     protected $fillable = [
-        'author_id', 'title', 'slug', 'content', 'cover_image', 'cover_video',
+        'author_id', 'title', 'slug', 'excerpt', 'content', 'cover_image', 'cover_video',
         'status', 'published_at',
     ];
 

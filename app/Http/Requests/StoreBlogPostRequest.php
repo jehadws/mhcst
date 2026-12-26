@@ -18,6 +18,7 @@ class StoreBlogPostRequest extends FormRequest
         $this->merge([
             'content' => HtmlSanitizer::clean($this->input('content')),
             'title' => HtmlSanitizer::plainText($this->input('title')),
+            'excerpt' => HtmlSanitizer::plainText($this->input('excerpt')),
         ]);
     }
 
@@ -25,6 +26,7 @@ class StoreBlogPostRequest extends FormRequest
     {
         return [
             'title' => 'required|string|max:255',
+            'excerpt' => 'nullable|string|max:500',
             'content' => 'required|string',
             'cover_image' => ['nullable', function ($attribute, $value, $fail) {
                 if ($value instanceof UploadedFile) {

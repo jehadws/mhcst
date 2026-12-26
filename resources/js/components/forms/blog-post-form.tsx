@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import VideoUploader from '@/components/video-uploader';
 import { useSite } from '@/context/site-context';
 import { BlogPost } from '@/types';
@@ -32,6 +33,7 @@ export default function BlogPostForm({ post }: Props) {
     errors,
   } = useForm({
     title: post?.title || '',
+    excerpt: post?.excerpt || '',
     content: post?.content || '',
     status: post?.status || 'draft',
     cover_image: post?.cover_image || null,
@@ -79,6 +81,12 @@ export default function BlogPostForm({ post }: Props) {
                 <SelectItem value="published">{d.status.published}</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+
+          <div>
+            <Label htmlFor="excerpt">{d.form.labels.excerpt}</Label>
+            <Textarea id="excerpt" value={data.excerpt} onChange={(e) => setData('excerpt', e.target.value)} rows={2} />
+            {errors.excerpt && <p className="mt-1 text-sm text-red-500">{errors.excerpt}</p>}
           </div>
 
           <div>

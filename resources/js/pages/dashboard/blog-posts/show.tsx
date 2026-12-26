@@ -54,6 +54,13 @@ export default function BlogPostDetailsPage({ post }: Props) {
               </div>
             )}
 
+            {post.excerpt && (
+              <div className="bg-muted/30 rounded-lg border p-4">
+                <h4 className="text-muted-foreground mb-1 text-xs font-semibold">{d.form.labels.excerpt}:</h4>
+                <p className="text-sm font-medium">{post.excerpt}</p>
+              </div>
+            )}
+
             {post.content && (
               <div className="rounded-lg border">
                 <Editor content={post.content} editable={false} onChange={() => {}} />
