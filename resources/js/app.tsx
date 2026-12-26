@@ -23,6 +23,10 @@ createInertiaApp({
     const initialPage = props.initialPage;
     const locale = initialPage?.props?.locale ?? 'en';
 
+    if (typeof window !== 'undefined' && !window.history.state) {
+      window.history.replaceState({ page: initialPage }, '');
+    }
+
     root.render(
       <SiteProvider initialLocale={locale}>
         <App {...props} />

@@ -1,13 +1,14 @@
 import { SeoHead } from '@/components/seo-head';
 import { buttonVariants } from '@/components/site/primitives/button';
-import { CircleArrow } from '@/components/site/primitives/circle-arrow';
 import { InnerHero } from '@/components/site/primitives/inner-hero';
-import { CheckList, InnerSection, NumberedRows } from '@/components/site/primitives/inner-section';
+import { CheckList, InnerSection } from '@/components/site/primitives/inner-section';
 import { CtaBand } from '@/components/site/sections/cta-band';
 import { SiteLayout } from '@/components/site/site-layout';
 import { useSite } from '@/context/site-context';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
+import { ArrowUpRight, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 interface CmsLevel {
   id: number;
@@ -57,10 +58,15 @@ interface CmsDepartment {
   id: number;
   name: string;
   name_en?: string | null;
+  slug?: string | null;
+  image?: string | null;
   description?: string;
   vision?: string | null;
   mission?: string | null;
   objectives?: string[] | null;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
   head?: CmsTeacher;
   programs?: CmsProgramItem[];
   facilities?: CmsFacilityItem[];
@@ -97,6 +103,25 @@ export default function PublicDepartmentsPage({ departments = [], documentCheckl
   const { t, locale } = useSite();
   const isAr = locale === 'ar';
   const ds = t.departmentsSection;
+  const [query, setQuery] = useState('');
+
+  const filteredDepartments = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return departments;
+
+    return departments.filter((dept) =>
+      [
+        dept.name,
+        dept.name_en,
+        dept.description,
+        dept.vision,
+        dept.mission,
+        ...(dept.programs ?? []).flatMap((program) => [program.name, program.name_en]),
+      ]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(term)),
+    );
+  }, [departments, query]);
 
   const feeRows = isAr
     ? [
@@ -184,92 +209,118 @@ export default function PublicDepartmentsPage({ departments = [], documentCheckl
               <p className="text-ink-muted mt-2 text-[14px]">{ds.emptyBody}</p>
             </div>
           ) : (
-            <NumberedRows
-              className="mt-2"
-              items={departments.map((dept, index) => ({
-                index: index + 1,
-                title: isAr ? dept.name : dept.name_en || dept.name,
-                body: dept.vision || dept.description || dept.mission || undefined,
-                meta: (
-                  <div className="space-y-4">
-                    {dept.mission && (
-                      <p className="text-ink-muted m-0 text-[12px] leading-[1.9]">
-                        <strong className="text-ink">{isAr ? 'الرسالة: ' : 'Mission: '}</strong>
-                        {dept.mission}
-                      </p>
-                    )}
+            <div className="mt-2 space-y-5">
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="relative w-full max-w-md">
+                  <Search className="text-ink-muted pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2" />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={isAr ? 'ابحث عن قسم أو برنامج...' : 'Search departments or programs...'}
+                    className="border-line text-ink placeholder:text-ink-muted/70 focus:border-teal w-full border bg-white py-3 ps-11 pe-4 text-[13px] outline-none"
+                  />
+                </div>
+                <span className="text-ink-muted text-[12px]">
+                  {isAr
+                    ? `عرض ${filteredDepartments.length} من ${departments.length} أقسام`
+                    : `Showing ${filteredDepartments.length} of ${departments.length} departments`}
+                </span>
+              </div>
 
-                    {(dept.programs ?? []).length > 0 && (
-                      <div className="site-md:grid-cols-2 grid gap-3 lg:grid-cols-3">
-                        {(dept.programs ?? []).map((prog) => (
-                          <div key={prog.id} className="border-line border bg-white p-4">
-                            <div className="text-ink text-[13px] font-bold">{isAr ? prog.name : prog.name_en || prog.name}</div>
-                            <div className="text-teal-dark mt-1 text-[11px] font-medium">
-                              {isAr ? prog.degree_title : prog.degree_title_en || prog.degree_title}
-                            </div>
-                            <div className="text-ink-muted mt-2 flex flex-wrap gap-2 text-[10px]">
-                              <span>
-                                {prog.duration_years} {isAr ? 'سنوات' : 'yrs'} ({prog.semesters_count} {isAr ? 'فصول' : 'sem'})
+              {filteredDepartments.length === 0 ? (
+                <div className="border-line border bg-white px-6 py-14 text-center">
+                  <h3 className="m-0 text-[18px] font-semibold">{isAr ? 'لا توجد نتائج مطابقة' : 'No matching departments'}</h3>
+                  <p className="text-ink-muted mt-2 text-[13px]">
+                    {isAr ? 'جرّب كلمة بحث أخرى أو امسح البحث لعرض كل الأقسام.' : 'Try another search term or clear the search to see all departments.'}
+                  </p>
+                </div>
+              ) : (
+                <div className="site-md:grid-cols-2 grid gap-[24px]">
+                  {filteredDepartments.map((dept, index) => {
+                    const name = isAr ? dept.name : dept.name_en || dept.name;
+                    const programs = dept.programs ?? [];
+                    const image = dept.image ? (dept.image.startsWith('http') ? dept.image : `/storage/${dept.image}`) : null;
+                    const href = `/departments/${dept.slug || dept.id}`;
+
+                    return (
+                      <Link
+                        key={dept.id}
+                        href={href}
+                        aria-label={`${name} — ${isAr ? 'عرض تفاصيل القسم' : 'View department details'}`}
+                        className="group border-line hover:border-ink/30 hover:shadow-program-hover flex h-full flex-col border bg-white transition-[transform,box-shadow,border-color] duration-350 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:hover:-translate-y-[8px]"
+                      >
+                        <div className="relative h-[190px] overflow-hidden">
+                          {image ? (
+                            <img
+                              src={image}
+                              alt={name}
+                              loading={index === 0 ? 'eager' : 'lazy'}
+                              decoding="async"
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="bg-cream text-teal-dark grid h-full w-full place-items-center">
+                              <span className="font-site-latin text-[38px] font-extrabold opacity-40" dir="ltr">
+                                {String(index + 1).padStart(2, '0')}
                               </span>
-                              {prog.total_units ? (
-                                <span>
-                                  · {prog.total_units} {isAr ? 'وحدة معتمدة' : 'units'}
-                                </span>
-                              ) : null}
-                              {prog.field_training_units ? (
-                                <span>· {isAr ? `تدريب ${prog.field_training_units}و` : `Training ${prog.field_training_units}u`}</span>
-                              ) : null}
-                              {prog.graduation_project_units ? (
-                                <span>· {isAr ? `مشروع ${prog.graduation_project_units}و` : `Project ${prog.graduation_project_units}u`}</span>
-                              ) : null}
                             </div>
-                            {(prog.careers ?? []).length > 0 && (
-                              <ul className="text-ink-muted mt-2 list-disc ps-4 text-[10px] leading-[1.8]">
-                                {(prog.careers ?? []).map((career) => (
-                                  <li key={career}>{career}</li>
-                                ))}
-                              </ul>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                          )}
+                          <span
+                            className="bg-ink/85 font-site-latin absolute start-4 top-4 px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] text-white"
+                            dir="ltr"
+                          >
+                            {String(index + 1).padStart(2, '0')} / {String(filteredDepartments.length).padStart(2, '0')}
+                          </span>
+                        </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      {dept.head?.name && (
-                        <span className="border-line text-ink border bg-white px-[10px] py-1 text-[11px] font-semibold">
-                          {isAr ? 'رئيس القسم: ' : 'Head: '}
-                          {dept.head.academic_rank ? `${dept.head.academic_rank} ` : ''}
-                          {dept.head.name}
-                        </span>
-                      )}
-                      {(dept.facilities ?? []).map((fac) => (
-                        <span key={fac.id} className="border-line text-ink-muted border px-[9px] py-1 text-[10px]">
-                          {fac.name}
-                          {fac.capacity ? ` (${fac.capacity})` : ''}
-                        </span>
-                      ))}
-                      {(dept.partners ?? []).map((partner) => (
-                        <span key={partner.id} className="border-teal/30 bg-teal/5 text-teal-dark border px-[9px] py-1 text-[10px] font-medium">
-                          {isAr ? 'شريك: ' : 'Partner: '}
-                          {isAr ? partner.name : partner.name_en || partner.name}
-                        </span>
-                      ))}
-                      <span className="text-teal-dark text-[11px] font-semibold">
-                        {isAr
-                          ? `${dept.students_count || 0} طالب · ${dept.subjects_count || 0} مادة`
-                          : `${dept.students_count || 0} students · ${dept.subjects_count || 0} subjects`}
-                      </span>
-                    </div>
-                  </div>
-                ),
-                action: (
-                  <Link href="/student/register" aria-label={`${dept.name} — ${isAr ? 'التقديم' : 'Apply'}`} className="group">
-                    <CircleArrow />
-                  </Link>
-                ),
-              }))}
-            />
+                        <div className="flex flex-1 flex-col p-6">
+                          <h3 className="text-ink m-0 text-[22px] leading-[1.4] font-semibold tracking-[-0.04em]">{name}</h3>
+                          {dept.name_en && isAr ? (
+                            <span className="text-ink-muted mt-1 block text-[12px]" dir="ltr">
+                              {dept.name_en}
+                            </span>
+                          ) : null}
+                          <p className="text-ink-muted mt-3 line-clamp-3 text-[13px] leading-[2]">
+                            {dept.vision || dept.description || dept.mission || ''}
+                          </p>
+
+                          <div className="text-ink-muted mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
+                            <span>
+                              <strong className="text-ink">{programs.length}</strong> {isAr ? 'برامج' : 'programs'}
+                            </span>
+                            <span>
+                              <strong className="text-ink">{dept.students_count || 0}</strong> {isAr ? 'طالب' : 'students'}
+                            </span>
+                            <span>
+                              <strong className="text-ink">{dept.subjects_count || 0}</strong> {isAr ? 'مادة' : 'subjects'}
+                            </span>
+                          </div>
+
+                          <div className="border-line mt-auto flex items-center justify-between gap-4 border-t pt-4">
+                            <span className="text-ink-muted min-w-0 truncate text-[11px]">
+                              {dept.head?.name ? (
+                                <>
+                                  {isAr ? 'رئيس القسم: ' : 'Head: '}
+                                  <strong className="text-ink font-semibold">{dept.head.name}</strong>
+                                </>
+                              ) : (
+                                isAr
+                                  ? 'قسم أكاديمي'
+                                  : 'Academic department'
+                              )}
+                            </span>
+                            <span className="bg-coral group-hover:bg-coral-hover grid size-[32px] shrink-0 place-items-center rounded-full text-white transition-colors">
+                              <ArrowUpRight className="size-[15px]" aria-hidden="true" />
+                            </span>
+                          </div>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           )}
         </InnerSection>
 

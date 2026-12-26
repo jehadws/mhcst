@@ -1,11 +1,10 @@
 import { BrandMark } from '@/components/site/primitives/brand-mark';
-import { buttonVariants } from '@/components/site/primitives/button';
 import { useSite } from '@/context/site-context';
 import { useBrandText, useSiteSettings } from '@/hooks/use-site-settings';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowUpLeft, ArrowUpRight, LayoutDashboard, LogIn } from 'lucide-react';
+import { LayoutDashboard, LogIn } from 'lucide-react';
 import { useState } from 'react';
 
 type SiteHeaderProps = {
@@ -13,7 +12,7 @@ type SiteHeaderProps = {
 };
 
 export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
-  const { t, locale, toggleLocale, isRTL } = useSite();
+  const { t, locale, toggleLocale } = useSite();
   const { brandName, brandSub } = useBrandText();
   const { show_teachers_page: showTeachersPage, hide_instructor_names: hideInstructorNames } = useSiteSettings();
   const { url, props } = usePage<SharedData>();
@@ -31,7 +30,6 @@ export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
   ];
 
   const isActive = (href: string) => url === href || url.startsWith(`${href}/`);
-  const Arrow = isRTL ? ArrowUpLeft : ArrowUpRight;
 
   return (
     <>
@@ -73,22 +71,11 @@ export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
             <button
               type="button"
               onClick={toggleLocale}
-              className="font-site-latin flex items-center gap-[8px] text-[11px] font-semibold text-white transition-colors hover:text-white"
+              className="font-site-latin rounded-site-button px-[10px] py-[7px] text-[11px] font-semibold text-white transition-colors duration-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
               aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
             >
-              <span>{locale === 'ar' ? 'EN' : 'AR'}</span>
-              <i
-                className={cn(
-                  'after:bg-coral relative block h-[14px] w-[24px] rounded-[20px] border border-white/40 after:absolute after:top-1/2 after:size-[8px] after:-translate-y-1/2 after:rounded-full',
-                  locale === 'ar' ? 'after:end-[3px]' : 'after:start-[3px]',
-                )}
-              />
+              {locale === 'ar' ? 'EN' : 'AR'}
             </button>
-
-            <Link href="/contact" className={cn(buttonVariants({ variant: 'dark', size: 'small' }), 'site-md:inline-flex hidden')}>
-              {t.nav.contact}
-              <Arrow className="size-[14px]" aria-hidden="true" />
-            </Link>
 
             {canAccessDashboard ? (
               <Link
@@ -152,14 +139,6 @@ export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
               </Link>
             ))}
             <div className="mt-[14px] flex items-center gap-3">
-              <Link
-                href="/contact"
-                onClick={() => setOpen(false)}
-                className={cn(buttonVariants({ variant: 'accent', size: 'small' }), 'flex-1 justify-center')}
-              >
-                {t.nav.contact}
-                <Arrow className="size-[14px]" aria-hidden="true" />
-              </Link>
               <Link
                 href={canAccessDashboard ? '/dashboard' : '/login'}
                 onClick={() => setOpen(false)}

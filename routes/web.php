@@ -62,6 +62,7 @@ Route::get('/deploy/run', DeployRunController::class)
 Route::get('/', [SiteController::class, 'home'])->name('home');
 Route::get('/about', [SiteController::class, 'about'])->name('about');
 Route::get('/departments', [SiteController::class, 'departments'])->name('departments');
+Route::get('/departments/{department}', [SiteController::class, 'departmentShow'])->name('departments.show');
 Route::get('/teachers', [SiteController::class, 'teachers'])->name('teachers');
 Route::get('/faq', [SiteController::class, 'faq'])->name('faq');
 Route::get('/contact', [SiteController::class, 'contact'])->name('contact');
