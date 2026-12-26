@@ -7,6 +7,7 @@ use Database\Factories\BlogPostFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class BlogPost extends Model
 {
@@ -18,9 +19,25 @@ class BlogPost extends Model
     protected string $videoField = 'cover_video';
 
     protected $fillable = [
-        'author_id', 'title', 'slug', 'excerpt', 'content', 'cover_image', 'cover_video',
-        'status', 'published_at', 'seo_title', 'seo_description',
+        'author_id', 'title', 'slug', 'content', 'cover_image', 'cover_video',
+        'status', 'published_at',
     ];
+
+    public static function generateUniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'post';
+        $slug = $base;
+        $suffix = 2;
+
+        while (static::withTrashed()
+            ->where('slug', $slug)
+            ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))
+            ->exists()) {
+            $slug = $base.'-'.$suffix++;
+        }
+
+        return $slug;
+    }
 
     protected function casts(): array
     {

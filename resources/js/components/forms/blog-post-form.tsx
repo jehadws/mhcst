@@ -1,10 +1,10 @@
+import Editor from '@/components/editor';
 import ImageUploader from '@/components/image-uploader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 import VideoUploader from '@/components/video-uploader';
 import { useSite } from '@/context/site-context';
 import { BlogPost } from '@/types';
@@ -32,13 +32,8 @@ export default function BlogPostForm({ post }: Props) {
     errors,
   } = useForm({
     title: post?.title || '',
-    slug: post?.slug || '',
-    excerpt: post?.excerpt || '',
     content: post?.content || '',
     status: post?.status || 'draft',
-    published_at: post?.published_at ? post.published_at.slice(0, 16) : '',
-    seo_title: post?.seo_title || '',
-    seo_description: post?.seo_description || '',
     cover_image: post?.cover_image || null,
     cover_video: post?.cover_video || null,
   });
@@ -73,34 +68,24 @@ export default function BlogPostForm({ post }: Props) {
             {errors.title && <p className="mt-1 text-sm text-red-500">{errors.title}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="slug">{d.form.labels.slug} *</Label>
-              <Input id="slug" value={data.slug} onChange={(e) => setData('slug', e.target.value)} dir="ltr" />
-              {errors.slug && <p className="mt-1 text-sm text-red-500">{errors.slug}</p>}
-            </div>
-            <div>
-              <Label htmlFor="status">{d.form.labels.status}</Label>
-              <Select value={data.status} onValueChange={(v) => setData('status', v as 'draft' | 'published')}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="draft">{d.status.draft}</SelectItem>
-                  <SelectItem value="published">{d.status.published}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
           <div>
-            <Label htmlFor="excerpt">{d.form.labels.excerpt}</Label>
-            <Textarea id="excerpt" value={data.excerpt} onChange={(e) => setData('excerpt', e.target.value)} rows={2} />
+            <Label htmlFor="status">{d.form.labels.status}</Label>
+            <Select value={data.status} onValueChange={(v) => setData('status', v as 'draft' | 'published')}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="draft">{d.status.draft}</SelectItem>
+                <SelectItem value="published">{d.status.published}</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div>
             <Label htmlFor="content">{d.form.labels.content} *</Label>
-            <Textarea id="content" value={data.content} onChange={(e) => setData('content', e.target.value)} rows={12} />
+            <div className="border-input bg-background rounded-lg border">
+              <Editor content={data.content} onChange={(html) => setData('content', html)} />
+            </div>
             {errors.content && <p className="mt-1 text-sm text-red-500">{errors.content}</p>}
           </div>
 
@@ -158,22 +143,6 @@ export default function BlogPostForm({ post }: Props) {
                 </div>
               </div>
             )}
-          </div>
-
-          <div>
-            <Label htmlFor="published_at">{d.form.labels.publishedAt}</Label>
-            <Input id="published_at" type="datetime-local" value={data.published_at} onChange={(e) => setData('published_at', e.target.value)} />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="seo_title">{d.form.labels.seoTitle}</Label>
-              <Input id="seo_title" value={data.seo_title} onChange={(e) => setData('seo_title', e.target.value)} />
-            </div>
-            <div>
-              <Label htmlFor="seo_description">{d.form.labels.seoDescription}</Label>
-              <Input id="seo_description" value={data.seo_description} onChange={(e) => setData('seo_description', e.target.value)} />
-            </div>
           </div>
 
           <div className="flex justify-end gap-2 pt-4">

@@ -1,3 +1,4 @@
+import Editor from '@/components/editor';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -37,9 +38,6 @@ export default function BlogPostDetailsPage({ post }: Props) {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>{post.title}</CardTitle>
-              <p className="text-muted-foreground mt-1 text-xs">
-                <span dir="ltr">/{post.slug}</span>
-              </p>
             </div>
             <Badge variant={post.status === 'published' ? 'default' : 'secondary'}>
               {d.status[post.status as keyof typeof d.status] || post.status}
@@ -56,17 +54,9 @@ export default function BlogPostDetailsPage({ post }: Props) {
               </div>
             )}
 
-            {post.excerpt && (
-              <div className="bg-muted/30 rounded-lg border p-4">
-                <h4 className="text-muted-foreground mb-1 text-xs font-semibold">{d.form.labels.excerpt}:</h4>
-                <p className="text-sm font-medium">{post.excerpt}</p>
-              </div>
-            )}
-
             {post.content && (
-              <div className="rounded-lg border p-4">
-                <h4 className="mb-2 font-semibold">{d.form.labels.content}:</h4>
-                <div className="prose max-w-none text-sm leading-relaxed whitespace-pre-line">{post.content}</div>
+              <div className="rounded-lg border">
+                <Editor content={post.content} editable={false} onChange={() => {}} />
               </div>
             )}
           </CardContent>

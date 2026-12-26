@@ -17,21 +17,14 @@ class StoreBlogPostRequest extends FormRequest
     {
         $this->merge([
             'content' => HtmlSanitizer::clean($this->input('content')),
-            'seo_title' => HtmlSanitizer::plainText($this->input('seo_title')),
-            'seo_description' => HtmlSanitizer::plainText($this->input('seo_description')),
             'title' => HtmlSanitizer::plainText($this->input('title')),
-            'excerpt' => HtmlSanitizer::plainText($this->input('excerpt')),
         ]);
     }
 
     public function rules(): array
     {
-        $postId = $this->route('blogPost')?->id;
-
         return [
             'title' => 'required|string|max:255',
-            'slug' => 'required|string|unique:blog_posts,slug'.($postId ? ','.$postId : ''),
-            'excerpt' => 'nullable|string|max:500',
             'content' => 'required|string',
             'cover_image' => ['nullable', function ($attribute, $value, $fail) {
                 if ($value instanceof UploadedFile) {
@@ -58,9 +51,6 @@ class StoreBlogPostRequest extends FormRequest
                 }
             }],
             'status' => 'required|in:draft,published',
-            'published_at' => 'nullable|date',
-            'seo_title' => 'nullable|string|max:255',
-            'seo_description' => 'nullable|string|max:500',
         ];
     }
 }
