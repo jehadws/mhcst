@@ -164,6 +164,8 @@ test('a program whose levels are outside the allowed level list is rejected at r
     $this->post(route('student.register.store'), [
         'name' => 'Blocked Applicant',
         'email' => 'blocked.program@test.com',
+        'password' => 'Password1!',
+        'password_confirmation' => 'Password1!',
         'phone' => '0912345678',
         'gender' => 'male',
         'birth_date' => '2002-05-05',

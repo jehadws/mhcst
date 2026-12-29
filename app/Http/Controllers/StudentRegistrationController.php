@@ -13,13 +13,14 @@ use App\Models\User;
 use App\Services\CmsAcademicSettingsService;
 use App\Services\CmsAdmissionService;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -64,10 +65,10 @@ class StudentRegistrationController extends Controller
      * Autosave a partial form payload as the guest session's draft. Lenient
      * by design — only resumable fields are read, no account is touched.
      */
-    public function saveDraft(Request $request): RedirectResponse
+    public function saveDraft(Request $request): RedirectResponse|JsonResponse
     {
         if (! $this->admissionSettings()->admissionOpen()) {
-            return back();
+            return $request->expectsJson() ? response()->json(['saved' => false]) : back();
         }
 
         $data = $request->validateWithBag('saveDraft', [
@@ -92,12 +93,12 @@ class StudentRegistrationController extends Controller
 
         // Nothing typed yet — don't create a pointless draft row.
         if (collect($data)->filter(fn ($value) => $value !== null && $value !== '')->isEmpty()) {
-            return back();
+            return $request->expectsJson() ? response()->json(['saved' => false]) : back();
         }
 
         $this->admission->saveDraft($this->draftToken($request), $data);
 
-        return back();
+        return $request->expectsJson() ? response()->json(['saved' => true]) : back();
     }
 
     /**
@@ -140,17 +141,14 @@ class StudentRegistrationController extends Controller
         }
 
         /** @var array<string, mixed> $data */
-        $data = $request->safe()->except(['company']);
+        $data = $request->safe()->except(['company', 'password_confirmation']);
 
         DB::transaction(function () use ($data, $request): void {
             /** @var User $user */
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
-                // No password is chosen at registration: the account becomes
-                // usable only when an admin accepts the application, which
-                // mints a temporary password and emails it to the student.
-                'password' => Str::password(24),
+                'password' => Hash::make((string) $request->input('password')),
                 'is_active' => true,
             ]);
 
@@ -195,7 +193,9 @@ class StudentRegistrationController extends Controller
 
     /**
      * The visitor's draft token: taken from the cookie when valid, otherwise
-     * minted and queued so the very first response sets it.
+     * minted and queued so the very first response sets it. A token whose row
+     * has already left the draft stage (submitted application) is rotated, so
+     * a new draft can never collide with the old row's unique draft_token.
      */
     private function draftToken(Request $request): string
     {
@@ -205,17 +205,14 @@ class StudentRegistrationController extends Controller
 
         $token = $request->cookie(self::DRAFT_COOKIE);
 
-        if (is_string($token) && preg_match('/^[a-f0-9]{40}$/', $token)) {
-            // Tokens are unique across all applications; once a draft becomes
-            // a submitted application the old cookie must not be reused.
-            $usedByApplication = CmsApplication::query()
-                ->where('draft_token', $token)
-                ->where('status', '!=', CmsApplication::STATUS_DRAFT)
-                ->exists();
+        $isValid = is_string($token) && preg_match('/^[a-f0-9]{40}$/', $token) === 1;
+        $isTaken = $isValid && CmsApplication::query()
+            ->where('draft_token', $token)
+            ->where('status', '!=', CmsApplication::STATUS_DRAFT)
+            ->exists();
 
-            if (! $usedByApplication) {
-                return $this->resolvedDraftToken = $token;
-            }
+        if ($isValid && ! $isTaken) {
+            return $this->resolvedDraftToken = $token;
         }
 
         $token = bin2hex(random_bytes(20));

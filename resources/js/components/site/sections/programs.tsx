@@ -17,6 +17,7 @@ export interface Department {
   id: number;
   name: string;
   name_en?: string | null;
+  slug?: string | null;
   description?: string;
   vision?: string | null;
   image?: string | null;
@@ -55,14 +56,21 @@ export function Programs({ departments = [] }: ProgramsProps) {
               const featured = index === 0;
               const image = dept.image ? (dept.image.startsWith('http') ? dept.image : `/storage/${dept.image}`) : null;
 
+              const href = `/departments/${dept.slug || dept.id}`;
+
               return (
-                <Reveal key={dept.id} delay={index === 1 ? 'delay' : index === 2 ? 'delay-2' : 'none'}>
-                  <article
-                    className={cn(
-                      'group motion-safe:hover:shadow-program-hover flex h-full min-h-[390px] flex-col border p-[27px] pb-[22px] transition-[transform,box-shadow] duration-350 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:hover:-translate-y-[8px]',
-                      featured ? 'border-ink bg-ink text-white' : 'border-line text-ink hover:border-ink/30 bg-white',
-                    )}
+                <Reveal key={dept.id} delay={index === 1 ? 'delay' : index === 2 ? 'delay-2' : 'none'} className="h-full">
+                  <Link
+                    href={href}
+                    aria-label={`${locale === 'ar' ? 'عرض تفاصيل قسم' : 'View department'} ${dept.name}`}
+                    className="group block h-full"
                   >
+                    <article
+                      className={cn(
+                        'motion-safe:hover:shadow-program-hover flex h-full min-h-[390px] flex-col border p-[27px] pb-[22px] transition-[transform,box-shadow,border-color] duration-350 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:hover:-translate-y-[8px]',
+                        featured ? 'border-ink bg-ink text-white' : 'border-line text-ink hover:border-ink/30 bg-white',
+                      )}
+                    >
                     <div className="flex items-center justify-between">
                       <span
                         dir="ltr"
@@ -122,16 +130,16 @@ export function Programs({ departments = [] }: ProgramsProps) {
                               ? 'قسم أكاديمي'
                               : 'Academic department'}
                         </span>
-                        <Link
-                          href="/departments"
-                          aria-label={`${ds.viewPrograms} — ${dept.name}`}
-                          className="bg-coral hover:bg-coral-hover flex size-[28px] items-center justify-center rounded-full text-[13px] text-white transition-colors"
+                        <span
+                          aria-hidden="true"
+                          className="bg-coral group-hover:bg-coral-hover flex size-[28px] items-center justify-center rounded-full text-[13px] text-white transition-colors"
                         >
                           ↗
-                        </Link>
+                        </span>
                       </div>
                     </div>
-                  </article>
+                    </article>
+                  </Link>
                 </Reveal>
               );
             })}

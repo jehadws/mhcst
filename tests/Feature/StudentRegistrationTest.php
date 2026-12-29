@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Spatie\Permission\Models\Role;
 
@@ -86,7 +87,8 @@ test('happy path creates user, role, and submitted application — no student pr
 
     $user = User::where('email', 'ahmad.ali@test.com')->first();
     expect($user)->not->toBeNull()
-        ->and($user->hasRole(UserRole::Student->value))->toBeTrue();
+        ->and($user->hasRole(UserRole::Student->value))->toBeTrue()
+        ->and(Hash::check('Password1!', $user->password))->toBeTrue();
 
     // Applicant ≠ student: cms_students is only created at acceptance.
     expect(CmsStudent::count())->toBe(0);
@@ -117,6 +119,27 @@ test('registration logs the user in after successful signup', function () {
     $this->post(route('student.register.store'), validRegistrationPayload($department->id, $level->id));
 
     $this->assertAuthenticated();
+});
+
+test('password is required and must be confirmed', function () {
+    Role::firstOrCreate(['name' => UserRole::Student->value, 'guard_name' => 'web']);
+    [$department, $level] = createRegistrationDeptAndLevel();
+
+    $this->post(
+        route('student.register.store'),
+        validRegistrationPayload($department->id, $level->id, [
+            'password' => '',
+            'password_confirmation' => '',
+        ])
+    )->assertInvalid('password');
+
+    $this->post(
+        route('student.register.store'),
+        validRegistrationPayload($department->id, $level->id, [
+            'password' => 'Password1!',
+            'password_confirmation' => 'Different1!',
+        ])
+    )->assertInvalid('password');
 });
 
 test('duplicate email returns a 422', function () {

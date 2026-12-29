@@ -1,5 +1,4 @@
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
-import CmsPageGuide from '@/components/cms/cms-page-guide';
 import CmsPagination from '@/components/cms/cms-pagination';
 import ConfirmationDialog from '@/components/confirmation-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -280,17 +279,6 @@ export default function ProgramShow({
             </Card>
           ))}
         </div>
-
-        <CmsPageGuide
-          variant="compact"
-          where={ar ? 'الموقع العام + خطة الطالب' : 'Public Site + Study Plans'}
-          description={
-            ar
-              ? 'عدّل البيانات من تبويب النظرة العامة، وأدر المقررات من الخطة الدراسية، وتابع الشُعب والطلاب من تبويباتهم.'
-              : 'Edit degree details in Overview, manage curriculum in Study Plan, and track sections and students in their tabs.'
-          }
-          links={[{ label: ar ? 'عرض في الموقع' : 'View on site', href: '/departments', external: true }]}
-        />
 
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
           <TabsList className="h-auto flex-wrap">

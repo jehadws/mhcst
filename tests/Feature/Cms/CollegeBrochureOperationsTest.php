@@ -120,6 +120,8 @@ test('international and transfer applicant gets tailored document checklist and 
     $this->post(route('student.register.store'), [
         'name' => 'International Transfer',
         'email' => 'intl.transfer@test.com',
+        'password' => 'Password1!',
+        'password_confirmation' => 'Password1!',
         'phone' => '0911112233',
         'gender' => 'male',
         'birth_date' => '2003-04-10',

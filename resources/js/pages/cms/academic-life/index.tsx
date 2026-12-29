@@ -1,5 +1,4 @@
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
-import CmsPageGuide from '@/components/cms/cms-page-guide';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -146,15 +145,6 @@ export default function AcademicLifeIndex({
       <Head title={c.nav.academicLife} />
       <div className="flex flex-col gap-6 p-4 sm:p-6">
         <CmsErrorBanner />
-        <CmsPageGuide
-          where={ar ? 'بوابة الطالب + من نحن + أرشيف داخلي' : 'Student Portal + About + Archive'}
-          description={
-            ar
-              ? 'الساعات المكتبية والأنشطة العامة تظهر للطلاب (في صفحة «فصلي» وصفحة «من نحن»)؛ أما مشاريع التخرج والمكتبة والنشرات فهي أرشيف إداري داخلي.'
-              : 'Office Hours & public Activities appear to students (My Term & About Us); Graduation Projects, Library, and Brochures are internal CMS archives.'
-          }
-          links={[{ label: ar ? 'صفحة من نحن' : 'About page', href: '/about', external: true }]}
-        />
 
         <div>
           <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{c.nav.academicLife}</h1>
@@ -179,15 +169,6 @@ export default function AcademicLifeIndex({
           </TabsList>
 
           <TabsContent value="office-hours" className="space-y-4">
-            <CmsPageGuide
-              variant="compact"
-              where={ar ? 'بوابة الطالب (فصلي)' : 'Student Portal (My Term)'}
-              description={
-                ar
-                  ? 'تظهر هذه المواعيد تلقائياً للطالب في صفحة «فصلي» تحت بطاقة المرشد الأكاديمي.'
-                  : 'Displayed automatically to advisees on their My Term page under Academic Advisor.'
-              }
-            />
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">{ar ? 'إضافة ساعات مكتبية للإرشاد الأكاديمي' : 'Add Office Hours'}</CardTitle>
@@ -280,15 +261,6 @@ export default function AcademicLifeIndex({
           {!isTeacherOnly && (
             <>
               <TabsContent value="activities" className="space-y-4">
-                <CmsPageGuide
-                  variant="compact"
-                  where={ar ? 'صفحة «من نحن» + فصلي' : 'About Page + My Term'}
-                  description={
-                    ar
-                      ? 'الأنشطة المعلّمة كـ «عام» تظهر في صفحة «من نحن» على الموقع وفي لوحة الطالب «فصلي».'
-                      : 'Activities marked public appear on the public About page and in students’ My Term view.'
-                  }
-                />
                 <Card>
                   <CardHeader>
                     <CardTitle className="text-base">{ar ? 'إضافة نشاط علمي / مسابقة برمجية' : 'Add Activity / Competition'}</CardTitle>
@@ -355,15 +327,6 @@ export default function AcademicLifeIndex({
               </TabsContent>
 
               <TabsContent value="projects" className="space-y-4">
-                <CmsPageGuide
-                  variant="compact"
-                  where={ar ? 'أرشيف داخلي في الإدارة' : 'Internal CMS Only'}
-                  description={
-                    ar
-                      ? 'سجل إداري لمتابعة مشاريع التخرج والمشرفين وأعضاء الفرق (مع التحقق من الحد الأدنى للوحدات).'
-                      : 'Internal administrative record for graduation projects, supervisors, and team members.'
-                  }
-                />
                 <div className="grid gap-4 lg:grid-cols-2">
                   <Card>
                     <CardHeader>
@@ -474,15 +437,6 @@ export default function AcademicLifeIndex({
               </TabsContent>
 
               <TabsContent value="resources" className="space-y-4">
-                <CmsPageGuide
-                  variant="compact"
-                  where={ar ? 'أرشيف داخلي في الإدارة' : 'Internal CMS Only'}
-                  description={
-                    ar
-                      ? 'فهرس داخلي للكتب والمراجع الرقمية المرتبطة بالأقسام والمواد (غير معروض حالياً على الموقع العام).'
-                      : 'Internal catalog of library books and digital references by department/subject.'
-                  }
-                />
                 <Card>
                   <CardHeader>
                     <CardTitle className="text-base">{ar ? 'إضافة مرجع / قاعدة بيانات للمكتبة' : 'Add Library Resource'}</CardTitle>
@@ -555,15 +509,6 @@ export default function AcademicLifeIndex({
               </TabsContent>
 
               <TabsContent value="brochures" className="space-y-4">
-                <CmsPageGuide
-                  variant="compact"
-                  where={ar ? 'أرشيف داخلي في الإدارة' : 'Internal CMS Only'}
-                  description={
-                    ar
-                      ? 'توثيق إصدارات الأدلة والنشرات الأكاديمية المعتمدة لكل قسم وعام جامعي.'
-                      : 'Internal log of approved departmental brochures and academic editions.'
-                  }
-                />
                 <Card>
                   <CardHeader>
                     <CardTitle className="text-base">{ar ? 'إصدار واعتماد النشرة التعريفية' : 'Publish Department Brochure'}</CardTitle>

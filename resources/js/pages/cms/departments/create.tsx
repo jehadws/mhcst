@@ -1,14 +1,10 @@
-import ImageUploader from '@/components/image-uploader';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import DepartmentForm from '@/components/cms/department-form';
 import { useCms } from '@/hooks/use-cms';
 import AppLayout from '@/layouts/app-layout';
 import { cmsBreadcrumbs } from '@/lib/cms-helpers';
 import { BreadcrumbItem } from '@/types';
 import { CmsTeacher } from '@/types/cms';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 
 export default function DepartmentCreate({ teachers }: { teachers: CmsTeacher[] }) {
   const { c } = useCms();
@@ -18,66 +14,15 @@ export default function DepartmentCreate({ teachers }: { teachers: CmsTeacher[] 
     { label: c.departments.addTitle, href: '/cms/departments/create' },
   ]);
 
-  const { data, setData, post, processing, errors } = useForm({
-    name: '',
-    head_id: '',
-    description: '',
-    image: null as string | null,
-  });
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    post('/cms/departments');
-  };
-
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title={c.departments.addTitle} />
-      <div className="mx-auto max-w-2xl p-4 sm:p-6">
-        <h1 className="font-display mb-6 text-2xl leading-snug font-extrabold sm:text-3xl">{c.departments.addHeading}</h1>
-        <form onSubmit={submit} className="bg-card space-y-5 rounded-xl border p-4 sm:p-6">
-          <div>
-            <Label htmlFor="name">{c.departments.name}</Label>
-            <Input id="name" value={data.name} onChange={(e) => setData('name', e.target.value)} placeholder={c.departments.namePlaceholder} />
-            {errors.name && <p className="text-destructive mt-1 text-xs">{errors.name}</p>}
-          </div>
-
-          <div>
-            <Label htmlFor="head_id">{c.departments.headLabel}</Label>
-            <select
-              id="head_id"
-              className="bg-background w-full rounded-lg border p-2.5 text-sm"
-              value={data.head_id}
-              onChange={(e) => setData('head_id', e.target.value)}
-            >
-              <option value="">{c.departments.selectHead}</option>
-              {teachers.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <Label htmlFor="description">{c.departments.description}</Label>
-            <Textarea id="description" value={data.description} onChange={(e) => setData('description', e.target.value)} rows={4} />
-          </div>
-
-          <div>
-            <ImageUploader value={data.image} onChange={(path) => setData('image', path)} folder="departments" label={c.departments.image} />
-            {errors.image && <p className="text-destructive mt-1 text-xs">{errors.image}</p>}
-          </div>
-
-          <div className="flex items-center gap-3 pt-4">
-            <Button type="submit" disabled={processing}>
-              {c.departments.saveDepartment}
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href="/cms/departments">{c.common.cancel}</Link>
-            </Button>
-          </div>
-        </form>
+      <div className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
+        <div>
+          <h1 className="font-display text-2xl leading-snug font-extrabold sm:text-3xl">{c.departments.addHeading}</h1>
+          <p className="text-muted-foreground mt-1 text-sm">{c.departments.subtitle}</p>
+        </div>
+        <DepartmentForm teachers={teachers} />
       </div>
     </AppLayout>
   );

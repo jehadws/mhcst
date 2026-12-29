@@ -24,7 +24,6 @@ use App\Http\Controllers\Cms\CmsStudentServicesController;
 use App\Http\Controllers\Cms\CmsSubjectController;
 use App\Http\Controllers\Cms\CmsTeacherController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DashboardGuideController;
 use App\Http\Controllers\DeployRunController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\LeadController;
@@ -63,6 +62,7 @@ Route::get('/deploy/run', DeployRunController::class)
 Route::get('/', [SiteController::class, 'home'])->name('home');
 Route::get('/about', [SiteController::class, 'about'])->name('about');
 Route::get('/departments', [SiteController::class, 'departments'])->name('departments');
+Route::get('/departments/{department}', [SiteController::class, 'departmentShow'])->name('departments.show');
 Route::get('/teachers', [SiteController::class, 'teachers'])->name('teachers');
 Route::get('/faq', [SiteController::class, 'faq'])->name('faq');
 Route::get('/contact', [SiteController::class, 'contact'])->name('contact');
@@ -112,9 +112,6 @@ Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'uns
 
 Route::middleware(['auth', 'dashboard.role'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('dashboard/guide', [DashboardGuideController::class, 'index'])
-        ->middleware('dashboard.access:cms_admin')
-        ->name('dashboard.guide');
     // Accepted students only: pending applicants are bounced to their
     // "طلبي" application status page by the student.admitted gate.
     Route::middleware(['student.admitted'])->group(function () {

@@ -10,6 +10,7 @@ use App\Models\CmsEnrollment;
 use App\Models\CmsGrade;
 use App\Models\CmsGradeRevision;
 use App\Models\CmsLevel;
+use App\Models\CmsProgram;
 use App\Models\CmsSchedule;
 use App\Models\CmsStudent;
 use App\Models\CmsSubject;
@@ -32,15 +33,29 @@ class CmsDepartmentController extends Controller
     public function index(Request $request): Response
     {
         $query = CmsDepartment::with(['head'])
-            ->withCount(['levels', 'subjects', 'programs']);
+            ->withCount(['levels', 'subjects', 'programs', 'teachers']);
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%'.$request->search.'%');
+            $search = $request->search;
+            $query->where(function ($builder) use ($search) {
+                $builder->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('name_en', 'like', '%'.$search.'%');
+            });
+        }
+
+        if ($request->filled('status') && in_array($request->status, ['active', 'inactive'], true)) {
+            $query->where('is_active', $request->status === 'active');
         }
 
         return Inertia::render('cms/departments/index', [
-            'departments' => $query->latest()->paginate(15)->withQueryString(),
-            'filters' => $request->only('search'),
+            'departments' => $query->orderBy('sort_order')->orderBy('name')->paginate(15)->withQueryString(),
+            'filters' => $request->only('search', 'status'),
+            'stats' => [
+                'total' => CmsDepartment::count(),
+                'active' => CmsDepartment::where('is_active', true)->count(),
+                'programs' => CmsProgram::count(),
+                'subjects' => CmsSubject::count(),
+            ],
         ]);
     }
 

@@ -179,6 +179,36 @@ test('submitting the form converts the draft into a single application', functio
         ->and($application->form_data['name'])->toBe('Sara Admission');
 });
 
+test('autosave after a submitted application rotates the draft token instead of colliding', function () {
+    $draftToken = str_repeat('c', 40);
+
+    CmsApplication::create([
+        'draft_token' => $draftToken,
+        'status' => CmsApplication::STATUS_SUBMITTED,
+        'form_data' => ['name' => 'Old Applicant'],
+        'submitted_at' => now(),
+    ]);
+
+    $this->withCookies(['mhcst_draft_token' => $draftToken])
+        ->post(route('student.register.draft'), ['name' => 'New Draft'])
+        ->assertRedirect()
+        ->assertCookie('mhcst_draft_token');
+
+    $draft = CmsApplication::where('status', CmsApplication::STATUS_DRAFT)->firstOrFail();
+
+    expect($draft->draft_token)->not->toBe($draftToken)
+        ->and($draft->form_data['name'])->toBe('New Draft');
+});
+
+test('autosave responds with json for background requests', function () {
+    $this->postJson(route('student.register.draft'), ['name' => 'Json Draft'])
+        ->assertOk()
+        ->assertJson(['saved' => true]);
+
+    expect(CmsApplication::where('status', CmsApplication::STATUS_DRAFT)->first()->form_data['name'])
+        ->toBe('Json Draft');
+});
+
 // ─── Review / accept / reject lifecycle ──────────────────────────────────────
 
 test('admin can move a submitted application to under review with notification', function () {

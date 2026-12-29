@@ -2,11 +2,12 @@ import { SeoHead } from '@/components/seo-head';
 import { SiteButton } from '@/components/site/primitives/button';
 import { InnerHero } from '@/components/site/primitives/inner-hero';
 import { InnerSection, StepList } from '@/components/site/primitives/inner-section';
-import { FormSection, SiteField, SiteSelect } from '@/components/site/primitives/site-field';
+import { FormSection, SiteField, SitePassword, SiteSelect } from '@/components/site/primitives/site-field';
 import { CtaBand } from '@/components/site/sections/cta-band';
 import { SiteLayout } from '@/components/site/site-layout';
 import { useSite } from '@/context/site-context';
-import { router, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
+import axios from 'axios';
 import { CloudUpload, LoaderCircle, Lock } from 'lucide-react';
 import { FormEventHandler, useEffect, useRef, useState } from 'react';
 
@@ -55,6 +56,8 @@ type StudentRegisterForm = {
   qualification_year: string;
   department_id: string;
   program_id: string;
+  password: string;
+  password_confirmation: string;
   company: string;
 };
 
@@ -112,6 +115,8 @@ export default function StudentRegister({
     qualification_year: draft?.qualification_year ?? '',
     department_id: draft?.department_id ?? '',
     program_id: draft?.program_id ?? '',
+    password: '',
+    password_confirmation: '',
     company: '',
   });
 
@@ -138,7 +143,9 @@ export default function StudentRegister({
 
   const submit: FormEventHandler = (e) => {
     e.preventDefault();
-    post(route('student.register.store'));
+    post(route('student.register.store'), {
+      onFinish: () => setData('password', ''),
+    });
   };
 
   // ─── Draft autosave ──────────────────────────────────────────────────────
@@ -182,12 +189,19 @@ export default function StudentRegister({
       return;
     }
 
+    // Background request only — never an Inertia visit, so typing can't
+    // trigger a page change / look like a form submission.
     const timer = setTimeout(() => {
-      router.post(route('student.register.draft'), payload, {
-        preserveScroll: true,
-        preserveState: true,
-        onSuccess: () => setDraftSaved(true),
-      });
+      axios
+        .post(route('student.register.draft'), payload, { headers: { Accept: 'application/json' } })
+        .then((response) => {
+          if (response.data?.saved) {
+            setDraftSaved(true);
+          }
+        })
+        .catch(() => {
+          // Draft saving is best-effort; submission still works normally.
+        });
     }, 1500);
 
     return () => clearTimeout(timer);
@@ -426,6 +440,33 @@ export default function StudentRegister({
                           </option>
                         ))}
                       </SiteSelect>
+                    </div>
+                  </FormSection>
+
+                  <FormSection title={isAr ? 'كلمة المرور' : 'Account password'} className="border-b-0">
+                    <div className="site-md:grid-cols-2 grid gap-[26px]">
+                      <SitePassword
+                        id="password"
+                        label={t.auth.password}
+                        required
+                        dir="ltr"
+                        autoComplete="new-password"
+                        value={data.password}
+                        disabled={processing}
+                        onChange={(e) => setData('password', e.target.value)}
+                        error={errors.password}
+                      />
+                      <SitePassword
+                        id="password_confirmation"
+                        label={t.auth.confirmPassword}
+                        required
+                        dir="ltr"
+                        autoComplete="new-password"
+                        value={data.password_confirmation}
+                        disabled={processing}
+                        onChange={(e) => setData('password_confirmation', e.target.value)}
+                        error={errors.password_confirmation}
+                      />
                     </div>
                   </FormSection>
 

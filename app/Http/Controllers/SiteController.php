@@ -89,6 +89,7 @@ class SiteController extends Controller
 
         $departments = CmsDepartment::with($with)
             ->withCount(['students', 'subjects'])
+            ->where('is_active', true)
             ->orderBy('sort_order')
             ->get();
 
@@ -104,6 +105,49 @@ class SiteController extends Controller
             'departments' => $departments,
             'documentChecklist' => $documentChecklist,
             'assessmentComponents' => $assessmentComponents,
+        ]);
+    }
+
+    public function departmentShow(string $department): Response
+    {
+        $hideInstructorNames = (bool) SiteSetting::get('hide_instructor_names', false);
+
+        $with = [
+            'levels',
+            $hideInstructorNames ? 'head:id' : 'head:id,name,academic_rank',
+            'programs' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order'),
+        ];
+
+        if (Schema::hasTable('cms_facilities')) {
+            $with['facilities'] = fn ($q) => $q->where('is_active', true);
+        }
+        if (Schema::hasTable('cms_partners')) {
+            $with['partners'] = fn ($q) => $q->where('is_active', true);
+        }
+
+        $record = CmsDepartment::with($with)
+            ->withCount(['students', 'subjects'])
+            ->where('is_active', true)
+            ->where(function ($query) use ($department) {
+                $query->where('slug', $department);
+                if (ctype_digit($department)) {
+                    $query->orWhere('id', (int) $department);
+                }
+            })
+            ->firstOrFail();
+
+        $otherDepartments = CmsDepartment::query()
+            ->where('is_active', true)
+            ->where('id', '!=', $record->id)
+            ->withCount(['subjects'])
+            ->with(['programs' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')->select('id', 'department_id', 'name', 'name_en')])
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name', 'name_en', 'slug', 'description', 'vision', 'image']);
+
+        return Inertia::render('site/departments/show', [
+            'department' => $record,
+            'otherDepartments' => $otherDepartments,
         ]);
     }
 

@@ -36,6 +36,11 @@ class BlogPostController extends Controller
     {
         $data = $request->validated();
         $data['author_id'] = Auth::id();
+        $data['slug'] = BlogPost::generateUniqueSlug($data['title']);
+
+        if ($data['status'] === 'published') {
+            $data['published_at'] = now();
+        }
 
         if ($request->hasFile('cover_image')) {
             $data['cover_image'] = $request->file('cover_image')->store('blog', 'public');
@@ -67,6 +72,14 @@ class BlogPostController extends Controller
     public function update(StoreBlogPostRequest $request, BlogPost $blogPost)
     {
         $data = $request->validated();
+
+        if ($blogPost->title !== $data['title'] || blank($blogPost->slug)) {
+            $data['slug'] = BlogPost::generateUniqueSlug($data['title'], $blogPost->id);
+        }
+
+        if ($data['status'] === 'published' && blank($blogPost->published_at)) {
+            $data['published_at'] = now();
+        }
 
         if ($request->hasFile('cover_image')) {
             $data['cover_image'] = $request->file('cover_image')->store('blog', 'public');

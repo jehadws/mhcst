@@ -192,13 +192,7 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent ref={contentRef} onScroll={handleContentScroll}>
-        <NavMain
-          label={sidebar.overview}
-          items={[
-            { title: sidebar.items.dashboard, url: '/dashboard', icon: LayoutGrid },
-            ...(canAccessCmsAdmin(roles) ? [{ title: sidebar.items.systemGuide, url: '/dashboard/guide', icon: BookOpen }] : []),
-          ]}
-        />
+        <NavMain label={sidebar.overview} items={[{ title: sidebar.items.dashboard, url: '/dashboard', icon: LayoutGrid }]} />
 
         {canAccessCms(roles) &&
           (cmsCapabilities.isTeacher ? (

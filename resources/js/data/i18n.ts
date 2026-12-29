@@ -411,7 +411,6 @@ export const dictionary = {
         settings: 'Settings',
         items: {
           dashboard: 'Dashboard',
-          systemGuide: 'System Guide',
           courses: 'Courses',
           categories: 'Categories',
           instructors: 'Instructors',
@@ -1013,7 +1012,6 @@ export const dictionary = {
         settings: 'الإعدادات',
         items: {
           dashboard: 'لوحة التحكم',
-          systemGuide: 'دليل النظام',
           courses: 'الدورات',
           categories: 'التصنيفات',
           instructors: 'المدربون',

@@ -1,5 +1,4 @@
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
-import CmsPageGuide from '@/components/cms/cms-page-guide';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -120,15 +119,6 @@ export default function PartnersIndex({
       <Head title={c.nav.partners} />
       <div className="flex flex-col gap-6 p-4 sm:p-6">
         <CmsErrorBanner />
-        <CmsPageGuide
-          where={ar ? 'الموقع العام + سجل داخلي' : 'Public Site + Internal'}
-          description={
-            ar
-              ? 'الشركاء المرتبطون بقسم يظهرون في صفحة الأقسام للزوار؛ أما متابعة التدريب الميداني وتوظيف الخريجين فهي سجلات إدارية داخلية.'
-              : 'Partners linked to a department appear publicly on the Departments page; Field Training and Graduate Outcomes are internal CMS tracking.'
-          }
-          links={[{ label: ar ? 'عرض في الموقع' : 'View on site', href: '/departments', external: true }]}
-        />
 
         <div>
           <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{c.nav.partners}</h1>
@@ -147,15 +137,6 @@ export default function PartnersIndex({
           </TabsList>
 
           <TabsContent value="partners" className="space-y-6">
-            <CmsPageGuide
-              variant="compact"
-              where={ar ? 'الموقع العام' : 'Public Site'}
-              description={
-                ar
-                  ? 'أضف جهة التدريب ثم اربطها بالقسم الأكاديمي لتظهر كشريك تحت القسم في صفحة الأقسام.'
-                  : 'Add an organization and link it to a department so it appears as a partner on the public Departments page.'
-              }
-            />
             <div className="grid gap-6 lg:grid-cols-2">
               <Card>
                 <CardHeader>
@@ -287,15 +268,6 @@ export default function PartnersIndex({
           </TabsContent>
 
           <TabsContent value="training" className="space-y-4">
-            <CmsPageGuide
-              variant="compact"
-              where={ar ? 'سجل داخلي في الإدارة' : 'Internal CMS Only'}
-              description={
-                ar
-                  ? 'لتوثيق ساعات التدريب الميداني وتقييم جهة التدريب لكل طالب مسجل في مادة تدريب ميداني.'
-                  : 'Internal record for tracking student internship hours, site supervisors, and evaluations.'
-              }
-            />
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">{ar ? 'تسجيل تدريب ميداني لطالب' : 'Record Field Training'}</CardTitle>
@@ -420,15 +392,6 @@ export default function PartnersIndex({
           </TabsContent>
 
           <TabsContent value="outcomes" className="space-y-4">
-            <CmsPageGuide
-              variant="compact"
-              where={ar ? 'سجل داخلي في الإدارة' : 'Internal CMS Only'}
-              description={
-                ar
-                  ? 'لتوثيق أماكن عمل الخريجين وربطها بالشركاء لمتابعة نسب التوظيف.'
-                  : 'Internal archive tracking graduate jobs and employers for placement follow-up.'
-              }
-            />
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">{ar ? 'تسجيل توظيف خريج' : 'Record Graduate Employment'}</CardTitle>

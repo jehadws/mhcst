@@ -40,6 +40,8 @@ function scopePayload(int $departmentId, int $levelId): array
     return [
         'name' => 'Nour Scope',
         'email' => 'nour.scope@test.com',
+        'password' => 'Password1!',
+        'password_confirmation' => 'Password1!',
         'phone' => '0912345678',
         'gender' => 'female',
         'birth_date' => '2002-05-05',
