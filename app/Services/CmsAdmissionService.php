@@ -194,7 +194,7 @@ class CmsAdmissionService
         ];
 
         if ($draft) {
-            $draft->update($attributes);
+            $draft->update([...$attributes, 'draft_token' => null]);
             $this->syncApplicationDocuments($draft);
 
             return $draft;

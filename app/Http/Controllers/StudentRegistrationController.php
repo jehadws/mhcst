@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Http\Requests\RegisterStudentRequest;
 use App\Mail\StudentRegistrationPendingMail;
 use App\Mail\StudentWelcomeMail;
+use App\Models\CmsApplication;
 use App\Models\CmsLevel;
 use App\Models\SiteSetting;
 use App\Models\User;
@@ -31,6 +32,8 @@ class StudentRegistrationController extends Controller
      * an unfinished application after a dropped connection or closed tab.
      */
     private const DRAFT_COOKIE = 'mhcst_draft_token';
+
+    private ?string $resolvedDraftToken = null;
 
     public function __construct(private CmsAdmissionService $admission) {}
 
@@ -196,10 +199,23 @@ class StudentRegistrationController extends Controller
      */
     private function draftToken(Request $request): string
     {
+        if ($this->resolvedDraftToken !== null) {
+            return $this->resolvedDraftToken;
+        }
+
         $token = $request->cookie(self::DRAFT_COOKIE);
 
         if (is_string($token) && preg_match('/^[a-f0-9]{40}$/', $token)) {
-            return $token;
+            // Tokens are unique across all applications; once a draft becomes
+            // a submitted application the old cookie must not be reused.
+            $usedByApplication = CmsApplication::query()
+                ->where('draft_token', $token)
+                ->where('status', '!=', CmsApplication::STATUS_DRAFT)
+                ->exists();
+
+            if (! $usedByApplication) {
+                return $this->resolvedDraftToken = $token;
+            }
         }
 
         $token = bin2hex(random_bytes(20));
@@ -216,7 +232,7 @@ class StudentRegistrationController extends Controller
             'Lax'
         ));
 
-        return $token;
+        return $this->resolvedDraftToken = $token;
     }
 
     private function admissionSettings(): CmsAcademicSettingsService

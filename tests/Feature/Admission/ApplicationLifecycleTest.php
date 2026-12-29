@@ -127,6 +127,31 @@ test('posting an empty autosave payload does not create a draft', function () {
     expect(CmsApplication::count())->toBe(0);
 });
 
+test('autosave after a submitted application reuses the cookie without a draft_token collision', function () {
+    [$department, $level] = admissionDeptAndLevel();
+    $draftToken = str_repeat('c', 40);
+
+    CmsApplication::create([
+        'draft_token' => $draftToken,
+        'status' => CmsApplication::STATUS_SUBMITTED,
+        'department_id' => $department->id,
+        'program_id' => $level->program_id,
+        'submitted_at' => now(),
+    ]);
+
+    $this->withCookies(['mhcst_draft_token' => $draftToken])
+        ->post(route('student.register.draft'), [
+            'name' => 'Second Attempt',
+            'email' => 'second.attempt@test.com',
+        ])->assertRedirect();
+
+    $draft = CmsApplication::where('status', 'draft')->first();
+    expect($draft)->not->toBeNull()
+        ->and($draft->draft_token)->not->toBe($draftToken)
+        ->and(strlen($draft->draft_token))->toBe(40)
+        ->and($draft->form_data['email'])->toBe('second.attempt@test.com');
+});
+
 test('submitting the form converts the draft into a single application', function () {
     Mail::fake();
     Role::firstOrCreate(['name' => UserRole::Student->value, 'guard_name' => 'web']);
@@ -150,6 +175,7 @@ test('submitting the form converts the draft into a single application', functio
     $application = CmsApplication::first();
     expect($application->status)->toBe('submitted')
         ->and($application->submitted_at)->not->toBeNull()
+        ->and($application->draft_token)->toBeNull()
         ->and($application->form_data['name'])->toBe('Sara Admission');
 });
 
