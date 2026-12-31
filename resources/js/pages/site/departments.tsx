@@ -190,7 +190,7 @@ export default function PublicDepartmentsPage({ departments = [], documentCheckl
             : `Explore academic departments, B.Sc. tracks, admission criteria, and tuition at ${t.brandFull}`
         }
       />
-      <SiteLayout headerVariant="solid">
+      <SiteLayout>
         <InnerHero index="02" eyebrow={ds.label} title={ds.title} intro={ds.description} />
 
         <InnerSection
@@ -232,7 +232,9 @@ export default function PublicDepartmentsPage({ departments = [], documentCheckl
                 <div className="border-line border bg-white px-6 py-14 text-center">
                   <h3 className="m-0 text-[18px] font-semibold">{isAr ? 'لا توجد نتائج مطابقة' : 'No matching departments'}</h3>
                   <p className="text-ink-muted mt-2 text-[13px]">
-                    {isAr ? 'جرّب كلمة بحث أخرى أو امسح البحث لعرض كل الأقسام.' : 'Try another search term or clear the search to see all departments.'}
+                    {isAr
+                      ? 'جرّب كلمة بحث أخرى أو امسح البحث لعرض كل الأقسام.'
+                      : 'Try another search term or clear the search to see all departments.'}
                   </p>
                 </div>
               ) : (
@@ -304,10 +306,10 @@ export default function PublicDepartmentsPage({ departments = [], documentCheckl
                                   {isAr ? 'رئيس القسم: ' : 'Head: '}
                                   <strong className="text-ink font-semibold">{dept.head.name}</strong>
                                 </>
+                              ) : isAr ? (
+                                'قسم أكاديمي'
                               ) : (
-                                isAr
-                                  ? 'قسم أكاديمي'
-                                  : 'Academic department'
+                                'Academic department'
                               )}
                             </span>
                             <span className="bg-coral group-hover:bg-coral-hover grid size-[32px] shrink-0 place-items-center rounded-full text-white transition-colors">

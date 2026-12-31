@@ -29,9 +29,9 @@ export default function Welcome({ banners, departments, posts, stats }: Props) {
     <>
       <SeoHead />
       <SiteLayout>
-        <HeroSection banners={banners} />
-        <StatsStrip stats={stats} />
+        <HeroSection banners={banners} departments={departments} />
         <IntroStatement />
+        <StatsStrip stats={stats} />
         <Programs departments={departments} />
         <CampusSplit />
         <Admissions />

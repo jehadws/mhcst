@@ -73,7 +73,7 @@ export default function PublicContactPage({ faqs = [] }: Props) {
   return (
     <>
       <SeoHead title={t.nav.contact} description={isAr ? `تواصل مع ${t.brandFull}` : `Contact ${t.brandFull}`} />
-      <SiteLayout headerVariant="solid">
+      <SiteLayout>
         <InnerHero index="05" eyebrow={t.nav.contact} title={t.location.title} intro={t.location.subtitle} />
 
         <InnerSection tone="cream" kicker={t.enroll.title} title={t.enroll.title} lead={t.enroll.subtitle}>

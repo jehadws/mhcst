@@ -38,7 +38,7 @@ export default function PublicTeachersPage({ teachers = [] }: Props) {
             : `Meet the faculty members and their academic specializations at ${t.brandFull}.`
         }
       />
-      <SiteLayout headerVariant="solid">
+      <SiteLayout>
         <InnerHero
           index="03"
           eyebrow={isAr ? 'هيئة التدريس' : 'Faculty'}

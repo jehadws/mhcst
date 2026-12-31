@@ -52,7 +52,7 @@ export default function BlogShow({ post, related = [] }: Props) {
         publishedTime={post.published_at ?? undefined}
         modifiedTime={post.updated_at ?? undefined}
       />
-      <SiteLayout headerVariant="solid">
+      <SiteLayout>
         <InnerHero index="06" eyebrow={post.category || tag} title={newsTitle(post)} intro={excerpt || undefined} />
 
         <article className="bg-paper site-md:py-[110px] py-[75px]">

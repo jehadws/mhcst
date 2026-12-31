@@ -41,7 +41,7 @@ export default function BlogIndex({ posts = [] }: Props) {
   return (
     <>
       <SeoHead title={t.news.pageTitle} description={t.news.pageDescription} />
-      <SiteLayout headerVariant="solid">
+      <SiteLayout>
         <InnerHero index="06" eyebrow={t.news.pageTitle} title={t.news.title} accent={t.news.titleAccent} intro={t.news.pageDescription} />
 
         <section className="bg-cream site-md:py-[110px] py-[75px]" aria-labelledby="blog-heading">

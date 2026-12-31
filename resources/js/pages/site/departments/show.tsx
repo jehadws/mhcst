@@ -117,9 +117,7 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
   const image = department.image ? (department.image.startsWith('http') ? department.image : `/storage/${department.image}`) : null;
   const href = `/departments/${department.slug || department.id}`;
 
-  const headName =
-    department.head?.name ||
-    (hideInstructorNames && department.head?.id ? (isAr ? 'عضو هيئة التدريس' : 'Faculty member') : null);
+  const headName = department.head?.name || (hideInstructorNames && department.head?.id ? (isAr ? 'عضو هيئة التدريس' : 'Faculty member') : null);
 
   const hasContact = Boolean(department.email || department.phone || department.address);
   const hasAside = Boolean(headName || hasContact);
@@ -146,7 +144,7 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
         image={image || undefined}
         url={href}
       />
-      <SiteLayout headerVariant="solid">
+      <SiteLayout>
         <InnerHero
           index="02"
           eyebrow={ds.label}
@@ -200,17 +198,13 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
                 <div className="site-md:grid-cols-2 grid gap-4">
                   {department.vision ? (
                     <div className="border-line border bg-white p-6">
-                      <h3 className="text-teal-dark m-0 text-[10px] font-bold tracking-[0.13em] uppercase">
-                        {isAr ? 'الرؤية' : 'Vision'}
-                      </h3>
+                      <h3 className="text-teal-dark m-0 text-[10px] font-bold tracking-[0.13em] uppercase">{isAr ? 'الرؤية' : 'Vision'}</h3>
                       <p className="text-ink-muted m-0 mt-3 text-[14px] leading-[2]">{department.vision}</p>
                     </div>
                   ) : null}
                   {department.mission ? (
                     <div className="border-line border bg-white p-6">
-                      <h3 className="text-teal-dark m-0 text-[10px] font-bold tracking-[0.13em] uppercase">
-                        {isAr ? 'الرسالة' : 'Mission'}
-                      </h3>
+                      <h3 className="text-teal-dark m-0 text-[10px] font-bold tracking-[0.13em] uppercase">{isAr ? 'الرسالة' : 'Mission'}</h3>
                       <p className="text-ink-muted m-0 mt-3 text-[14px] leading-[2]">{department.mission}</p>
                     </div>
                   ) : null}
@@ -241,9 +235,7 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
 
                 {hasContact ? (
                   <div className={cn('space-y-3', headName && 'border-line border-t pt-5')}>
-                    <h3 className="text-teal-dark m-0 text-[10px] font-bold tracking-[0.13em] uppercase">
-                      {isAr ? 'التواصل' : 'Contact'}
-                    </h3>
+                    <h3 className="text-teal-dark m-0 text-[10px] font-bold tracking-[0.13em] uppercase">{isAr ? 'التواصل' : 'Contact'}</h3>
                     {department.email ? (
                       <a
                         href={`mailto:${department.email}`}
@@ -273,10 +265,7 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
                   </div>
                 ) : null}
 
-                <Link
-                  href="/student/register"
-                  className={cn(buttonVariants({ variant: 'accent', size: 'small' }), 'mt-6 w-full')}
-                >
+                <Link href="/student/register" className={cn(buttonVariants({ variant: 'accent', size: 'small' }), 'mt-6 w-full')}>
                   {isAr ? 'قدّم الآن' : 'Apply now'}
                 </Link>
               </aside>
@@ -308,9 +297,7 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
                         <span className="font-site-latin text-coral text-[11px] font-bold tracking-[0.1em]" dir="ltr">
                           {pad(index + 1)}
                         </span>
-                        <h3 className="text-ink m-0 mt-2 text-[22px] leading-[1.4] font-semibold tracking-[-0.04em]">
-                          {programName}
-                        </h3>
+                        <h3 className="text-ink m-0 mt-2 text-[22px] leading-[1.4] font-semibold tracking-[-0.04em]">{programName}</h3>
                         <p className="text-teal-dark m-0 mt-1.5 text-[12px] font-semibold">{degree}</p>
                       </div>
 
@@ -340,7 +327,9 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
                       <div className="mt-4 flex flex-wrap gap-2">
                         {program.field_training_units ? (
                           <span className="border-line bg-cream text-ink-muted border px-2.5 py-1 text-[11px] font-medium">
-                            {isAr ? `التدريب الميداني: ${program.field_training_units} وحدة` : `Field training: ${program.field_training_units} units`}
+                            {isAr
+                              ? `التدريب الميداني: ${program.field_training_units} وحدة`
+                              : `Field training: ${program.field_training_units} units`}
                           </span>
                         ) : null}
                         {program.graduation_project_units ? (
@@ -376,9 +365,7 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
             </div>
           ) : (
             <div className="border-line border-t py-[50px] text-center">
-              <h3 className="m-0 text-[18px] font-semibold">
-                {isAr ? 'لم تُضف برامج لهذا القسم بعد' : 'No programs added yet'}
-              </h3>
+              <h3 className="m-0 text-[18px] font-semibold">{isAr ? 'لم تُضف برامج لهذا القسم بعد' : 'No programs added yet'}</h3>
               <p className="text-ink-muted mt-2 text-[13px]">
                 {isAr ? 'سيتم نشر البرامج الأكاديمية لهذا القسم قريباً.' : 'Academic programs for this department will be published soon.'}
               </p>
@@ -419,9 +406,7 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
 
               {facilities.length > 0 ? (
                 <div>
-                  <h3 className="m-0 mb-4 text-[18px] font-semibold tracking-[-0.03em]">
-                    {isAr ? 'المرافق والمعامل' : 'Facilities & labs'}
-                  </h3>
+                  <h3 className="m-0 mb-4 text-[18px] font-semibold tracking-[-0.03em]">{isAr ? 'المرافق والمعامل' : 'Facilities & labs'}</h3>
                   <div className="site-md:grid-cols-2 grid gap-4">
                     {facilities.map((facility) => (
                       <div key={facility.id} className="border-line border bg-white p-5">
@@ -436,9 +421,7 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
                         <p className="text-teal-dark m-0 mt-1 text-[11px] font-semibold">
                           {facilityTypeLabels[facility.type]?.[isAr ? 'ar' : 'en'] ?? facility.type}
                         </p>
-                        {facility.description ? (
-                          <p className="text-ink-muted m-0 mt-2 text-[12px] leading-[1.9]">{facility.description}</p>
-                        ) : null}
+                        {facility.description ? <p className="text-ink-muted m-0 mt-2 text-[12px] leading-[1.9]">{facility.description}</p> : null}
                       </div>
                     ))}
                   </div>
@@ -461,9 +444,7 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
                             {partner.name_en}
                           </p>
                         ) : null}
-                        {partner.pivot?.scope ? (
-                          <p className="text-teal-dark m-0 mt-2 text-[12px] leading-[1.8]">{partner.pivot.scope}</p>
-                        ) : null}
+                        {partner.pivot?.scope ? <p className="text-teal-dark m-0 mt-2 text-[12px] leading-[1.8]">{partner.pivot.scope}</p> : null}
                       </div>
                     ))}
                   </div>
@@ -482,11 +463,7 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
             <div className="site-md:grid-cols-2 site-lg:grid-cols-3 grid gap-4">
               {otherDepartments.map((other) => {
                 const otherName = isAr ? other.name : other.name_en || other.name;
-                const otherImage = other.image
-                  ? other.image.startsWith('http')
-                    ? other.image
-                    : `/storage/${other.image}`
-                  : null;
+                const otherImage = other.image ? (other.image.startsWith('http') ? other.image : `/storage/${other.image}`) : null;
                 const otherHref = `/departments/${other.slug || other.id}`;
 
                 return (
@@ -495,9 +472,7 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
                     href={otherHref}
                     className="group border-line hover:border-ink/30 border bg-white p-5 transition-[transform,border-color] duration-300 motion-safe:hover:-translate-y-[4px]"
                   >
-                    {otherImage ? (
-                      <img src={otherImage} alt={otherName} className="border-line mb-4 h-[120px] w-full border object-cover" />
-                    ) : null}
+                    {otherImage ? <img src={otherImage} alt={otherName} className="border-line mb-4 h-[120px] w-full border object-cover" /> : null}
                     <h3 className="text-ink m-0 text-[17px] leading-snug font-semibold tracking-[-0.03em]">{otherName}</h3>
                     <p className="text-ink-muted m-0 mt-2 line-clamp-2 text-[12px] leading-[1.9]">
                       {other.vision || other.description || (isAr ? 'قسم أكاديمي' : 'Academic department')}

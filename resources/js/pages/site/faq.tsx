@@ -19,7 +19,7 @@ export default function PublicFaqPage({ faqs }: Props) {
           locale === 'ar' ? 'الأسئلة الشائعة حول التسجيل والدفع والشهادات' : 'Frequently asked questions about enrollment, payment, and certificates'
         }
       />
-      <SiteLayout headerVariant="solid">
+      <SiteLayout>
         <InnerHero index="04" eyebrow={t.nav.faq} title={t.faq.title} intro={t.faq.subtitle} />
         <FaqList items={faqs} />
       </SiteLayout>

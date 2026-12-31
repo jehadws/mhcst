@@ -32,7 +32,7 @@ class SiteController extends Controller
         $banners = Banner::where('is_active', true)->orderBy('sort_order')->get();
         $departments = CmsDepartment::with([
             'programs' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order'),
-        ])->withCount(['students', 'subjects'])->orderBy('sort_order')->get();
+        ])->withCount(['students', 'subjects'])->where('is_active', true)->orderBy('sort_order')->get();
         $faqs = Faq::where('is_published', true)->orderBy('sort_order')->get();
         $testimonials = Testimonial::where('is_published', true)->get();
         $posts = BlogPost::with('author')

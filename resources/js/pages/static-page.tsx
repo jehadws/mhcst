@@ -10,7 +10,7 @@ export default function StaticPage({ title, content }: { title: string; content:
   return (
     <>
       <SeoHead title={title} />
-      <SiteLayout headerVariant="solid">
+      <SiteLayout>
         <InnerHero eyebrow={t.nav.home} title={title} />
         <article className="bg-paper site-md:py-[110px] py-[75px]">
           <div className="site-container">

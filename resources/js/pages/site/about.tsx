@@ -134,7 +134,7 @@ export default function PublicAboutPage({ testimonials, aboutContent, activities
   return (
     <>
       <SeoHead title={isAr ? 'من نحن' : 'About Us'} description={heroIntro} />
-      <SiteLayout headerVariant="solid">
+      <SiteLayout>
         <InnerHero index="01" eyebrow={t.nav.about} title={heroTitle} intro={heroIntro} />
 
         <InnerSection tone="cream" kicker={t.nav.about}>

@@ -9,47 +9,17 @@ class BannerSeeder extends Seeder
 {
     public function run(): void
     {
-        $banners = [
-            [
-                'image' => '/banner.webp',
-                'title' => 'Develop your professional skills',
-                'title_ar' => 'طوّر مهاراتك المهنية',
-                'subtitle' => 'Join the best training courses in Libya with accredited expert instructors',
-                'subtitle_ar' => 'انضم لأفضل الدورات التدريبية في ليبيا مع نخبة من المدربين المعتمدين',
-                'cta_text' => 'Explore courses',
-                'cta_text_ar' => 'استعرض الدورات',
-                'cta_link' => '/courses',
-                'sort_order' => 1,
-                'is_active' => true,
-            ],
-            [
-                'image' => '/banner.webp',
-                'title' => 'Tailored corporate training',
-                'title_ar' => 'تدريب مخصص للشركات',
-                'subtitle' => 'Integrated training solutions for institutions and companies using modern curricula',
-                'subtitle_ar' => 'نقدم حلول تدريبية متكاملة للمؤسسات والشركات بأحدث المناهج',
-                'cta_text' => 'Contact us',
-                'cta_text_ar' => 'تواصل معنا',
-                'cta_link' => '/contact',
-                'sort_order' => 2,
-                'is_active' => true,
-            ],
-            [
-                'image' => '/banner.webp',
-                'title' => 'Accredited certificates',
-                'title_ar' => 'شهادات معتمدة',
-                'subtitle' => 'Earn an accredited certificate after successfully completing each course',
-                'subtitle_ar' => 'احصل على شهادة معتمدة بعد إتمام كل دورة تدريبية بنجاح',
-                'cta_text' => 'Register now',
-                'cta_text_ar' => 'سجّل الآن',
-                'cta_link' => '/courses',
-                'sort_order' => 3,
-                'is_active' => true,
-            ],
-        ];
-
-        foreach ($banners as $b) {
-            Banner::create($b);
-        }
+        // One identity slide. Add more from the dashboard, each with its own photo.
+        Banner::firstOrCreate(['title_ar' => 'ادرس البكالوريوس التقني في 4 سنوات'], [
+            'image' => '/banner.webp',
+            'title' => 'Earn a technical bachelor’s degree in 4 years',
+            'subtitle' => 'Al-Ma\'ayeer Al-Hadeetha College of Science and Technology, Al-Sidra, Tripoli',
+            'subtitle_ar' => 'كلية المعايير الحديثة للعلوم والتقنية، السدرة – طرابلس',
+            'cta_text' => 'Explore programs',
+            'cta_text_ar' => 'استكشف التخصصات',
+            'cta_link' => '/departments',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
     }
 }

@@ -51,7 +51,7 @@ export function Programs({ departments = [] }: ProgramsProps) {
             <p className="text-ink-muted mt-2 text-[13px]">{ds.emptyBody}</p>
           </div>
         ) : (
-          <div className="site-md:grid-cols-2 site-lg:grid-cols-3 grid gap-[24px]">
+          <div className="site-md:grid-cols-2 site-lg:grid-cols-2 grid gap-[24px]">
             {departments.map((dept, index) => {
               const featured = index === 0;
               const image = dept.image ? (dept.image.startsWith('http') ? dept.image : `/storage/${dept.image}`) : null;

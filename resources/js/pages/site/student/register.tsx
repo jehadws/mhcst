@@ -218,7 +218,7 @@ export default function StudentRegister({
             : `Register as a student at ${t.brandFull} — create your account and choose your academic department.`
         }
       />
-      <SiteLayout headerVariant="solid">
+      <SiteLayout>
         <InnerHero
           index="07"
           eyebrow={t.nav.enroll}

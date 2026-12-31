@@ -7,11 +7,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { LayoutDashboard, LogIn } from 'lucide-react';
 import { useState } from 'react';
 
-type SiteHeaderProps = {
-  variant?: 'overlay' | 'solid';
-};
-
-export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
+export function SiteHeader() {
   const { t, locale, toggleLocale } = useSite();
   const { brandName, brandSub } = useBrandText();
   const { show_teachers_page: showTeachersPage, hide_instructor_names: hideInstructorNames } = useSiteSettings();
@@ -39,14 +35,14 @@ export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
       >
         {locale === 'ar' ? 'تخطى إلى المحتوى' : 'Skip to content'}
       </a>
-      <header className={cn('inset-x-0 top-0 z-10 border-b border-white/[0.14] text-white', variant === 'overlay' ? 'absolute' : 'bg-ink relative')}>
+      <header className="border-ink/10 text-ink relative z-20 border-b bg-white">
         <div className="site-container site-lg:h-[90px] flex h-[76px] items-center justify-between gap-[30px]">
           <Link href="/" className="flex min-w-0 items-center gap-3" aria-label={brandName}>
             <BrandMark />
             <span className="leading-tight">
               <span className="block text-[14px] font-bold">{brandName}</span>
               {brandSub !== brandName ? (
-                <span className="font-site-latin block text-[9px] font-semibold tracking-[1px] text-white/[0.64]">{brandSub}</span>
+                <span className="font-site-latin text-ink-muted block text-[9px] font-semibold tracking-[1px]">{brandSub}</span>
               ) : null}
             </span>
           </Link>
@@ -58,8 +54,8 @@ export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 className={cn(
-                  'text-[13px] font-medium transition-colors duration-250 hover:text-white',
-                  isActive(item.href) ? 'text-white' : 'text-white/[0.76]',
+                  'hover:text-coral text-[13px] font-medium transition-colors duration-250',
+                  isActive(item.href) ? 'text-coral' : 'text-ink',
                 )}
               >
                 {item.label}
@@ -71,7 +67,7 @@ export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
             <button
               type="button"
               onClick={toggleLocale}
-              className="font-site-latin rounded-site-button px-[10px] py-[7px] text-[11px] font-semibold text-white transition-colors duration-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
+              className="font-site-latin rounded-site-button text-ink hover:bg-ink/5 focus-visible:outline-coral px-[10px] py-[7px] text-[11px] font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
               aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
             >
               {locale === 'ar' ? 'EN' : 'AR'}
@@ -80,7 +76,7 @@ export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
             {canAccessDashboard ? (
               <Link
                 href="/dashboard"
-                className="hover:text-coral site-md:flex hidden size-9 items-center justify-center text-white transition-colors"
+                className="hover:text-coral site-md:flex text-ink hidden size-9 items-center justify-center transition-colors"
                 aria-label={t.nav.dashboard}
               >
                 <LayoutDashboard className="size-[18px]" aria-hidden="true" />
@@ -88,7 +84,7 @@ export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
             ) : (
               <Link
                 href="/login"
-                className="hover:text-coral site-md:flex hidden size-9 items-center justify-center text-white transition-colors"
+                className="hover:text-coral site-md:flex text-ink hidden size-9 items-center justify-center transition-colors"
                 aria-label={t.nav.login}
               >
                 <LogIn className="size-[18px]" aria-hidden="true" />
@@ -104,11 +100,11 @@ export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
               aria-label={open ? (locale === 'ar' ? 'إغلاق القائمة' : 'Close menu') : locale === 'ar' ? 'فتح القائمة' : 'Open menu'}
             >
               <span
-                className="block h-[2px] w-6 bg-white transition-transform duration-300"
+                className="bg-ink block h-[2px] w-6 transition-transform duration-300"
                 style={open ? { transform: 'translateY(6px) rotate(45deg)' } : undefined}
               />
               <span
-                className="block h-[2px] w-6 bg-white transition-transform duration-300"
+                className="bg-ink block h-[2px] w-6 transition-transform duration-300"
                 style={open ? { transform: 'translateY(-6px) rotate(-45deg)' } : undefined}
               />
             </button>
@@ -119,7 +115,7 @@ export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
           id="mobile-panel"
           inert={!open}
           className={cn(
-            'bg-ink site-lg:hidden overflow-hidden transition-[max-height,padding] duration-300',
+            'site-lg:hidden overflow-hidden bg-white transition-[max-height,padding] duration-300',
             open ? 'max-h-[480px] py-[12px] pb-[18px]' : 'max-h-0 py-0',
           )}
         >
@@ -131,8 +127,8 @@ export function SiteHeader({ variant = 'overlay' }: SiteHeaderProps) {
                 onClick={() => setOpen(false)}
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 className={cn(
-                  'block border-b border-white/10 px-[2px] py-[13px] text-[13px] transition-colors hover:text-white',
-                  isActive(item.href) ? 'text-white' : 'text-white/[0.8]',
+                  'border-ink/10 hover:text-coral block border-b px-[2px] py-[13px] text-[13px] transition-colors',
+                  isActive(item.href) ? 'text-coral' : 'text-ink',
                 )}
               >
                 {item.label}

@@ -122,7 +122,7 @@ export default function ApplicationStatus({ application, student }: { applicatio
             : `Follow your admission application at ${t.brandFull} and know your next step.`
         }
       />
-      <SiteLayout headerVariant="solid">
+      <SiteLayout>
         <InnerHero
           index="08"
           eyebrow={t.applicationSteps.label}

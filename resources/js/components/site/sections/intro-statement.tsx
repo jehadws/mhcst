@@ -7,7 +7,7 @@ export function IntroStatement() {
   const { t } = useSite();
 
   return (
-    <section aria-labelledby="intro-heading" className="bg-cream site-md:py-[120px] py-[80px]">
+    <section aria-labelledby="intro-heading" className="bg- site-md:py-[120px] py-[80px]">
       <div className="site-container site-lg:grid-cols-[0.8fr_1.2fr] site-lg:gap-[72px] grid gap-[30px]">
         <Reveal>
           <SectionTag index="01" label={t.nav.about} />

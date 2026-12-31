@@ -1,20 +1,16 @@
 import { buttonVariants } from '@/components/site/primitives/button';
-import { Eyebrow } from '@/components/site/primitives/section-tag';
-import { TextLink } from '@/components/site/primitives/text-link';
 import { useSite } from '@/context/site-context';
 import { useBrandText } from '@/hooks/use-site-settings';
 import { cn } from '@/lib/utils';
 import type { Banner } from '@/types';
 import { Link } from '@inertiajs/react';
+import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Department } from './programs';
 
 const AUTOPLAY_MS = 6000;
 const SWIPE_THRESHOLD_PX = 40;
 const DRAG_INTENT_PX = 8;
-
-// The Arabic dictionary writes years with Eastern Arabic-Indic digits (۲۰۱۰).
-const toLatinDigits = (value: string) =>
-  value.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0)).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
 
 const resolveImage = (image: string) => (image.startsWith('http') ? image : image.startsWith('/') ? image : `/storage/${image}`);
 
@@ -29,7 +25,7 @@ interface HeroSlide {
   alt: string;
 }
 
-export function HeroSection({ banners = [] }: { banners?: Banner[] }) {
+export function HeroSection({ banners = [], departments = [] }: { banners?: Banner[]; departments?: Department[] }) {
   const { t, locale, isRTL } = useSite();
   const { brandName } = useBrandText();
 
@@ -56,13 +52,7 @@ export function HeroSection({ banners = [] }: { banners?: Banner[] }) {
       {
         key: 'static',
         image: '/images/campus-hero.webp',
-        title: (
-          <>
-            {t.hero.titleLine1}
-            <br />
-            <em className="text-coral not-italic">{t.hero.titleLine2}</em>
-          </>
-        ),
+        title: `${t.hero.titleLine1} — ${t.hero.titleLine2}`,
         staticCta: true,
         alt: t.hero.imageAlt,
       },
@@ -188,124 +178,102 @@ export function HeroSection({ banners = [] }: { banners?: Banner[] }) {
   };
 
   const active = slides[activeIndex];
-  const yearsRunning = new Date().getFullYear() - Number(toLatinDigits(t.hero.foundedYear));
+  const Corner = isRTL ? ArrowUpLeft : ArrowUpRight;
+  const Previous = isRTL ? ArrowRight : ArrowLeft;
+  const Next = isRTL ? ArrowLeft : ArrowRight;
+  const ctaLink = active.staticCta ? '/departments' : active.ctaLink;
+  const ctaText = active.staticCta ? (locale === 'ar' ? 'استكشف التخصصات' : 'Explore programs') : active.ctaText;
+  const arrowClass = 'hover:bg-white/15 grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-coral';
 
   return (
-    <section
-      className="bg-ink site-md:min-h-[690px] site-md:pb-[60px] site-md:pt-[150px] relative isolate min-h-[max(560px,88svh)] cursor-grab touch-pan-y overflow-hidden pt-[120px] pb-[40px] select-none active:cursor-grabbing"
-      role="region"
-      aria-roledescription="carousel"
-      aria-label={t.hero.imageAlt}
-      onMouseEnter={() => setIsHovering(true)}
-      onMouseLeave={() => setIsHovering(false)}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerCancel}
-      onClickCapture={handleDraggedClick}
-    >
-      <div className="site-hero-glow pointer-events-none absolute inset-0" aria-hidden="true" />
+    <section aria-label={brandName} className="bg-paper site-lg:h-[calc(100svh-200px)] flex h-[calc(100svh-77px)] min-h-[560px] flex-col">
+      <div
+        className="bg-ink relative min-h-0 flex-1 touch-pan-y overflow-hidden text-white"
+        onMouseEnter={() => setIsHovering(true)}
+        onMouseLeave={() => setIsHovering(false)}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        onClickCapture={handleDraggedClick}
+      >
+        {slides.map((slide, index) => (
+          <img
+            key={slide.key}
+            src={slide.image}
+            alt={index === activeIndex ? slide.alt : ''}
+            aria-hidden={index !== activeIndex}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchPriority={index === 0 ? 'high' : undefined}
+            decoding="async"
+            draggable={false}
+            className={cn(
+              'absolute inset-0 size-full object-cover object-center transition-opacity duration-700 motion-reduce:transition-none',
+              index === activeIndex ? 'opacity-100' : 'opacity-0',
+            )}
+          />
+        ))}
+        <div className="from-ink/90 to-ink/25 absolute inset-0 bg-gradient-to-t" aria-hidden="true" />
+        <div className="from-ink/70 absolute inset-0 to-transparent to-70% ltr:bg-gradient-to-r rtl:bg-gradient-to-l" aria-hidden="true" />
 
-      <div className="site-container site-lg:grid-cols-[0.94fr_1.06fr] site-lg:gap-[72px] relative z-10 grid items-center gap-[38px]">
-        <div>
-          <Eyebrow light>{brandName}</Eyebrow>
-
-          <div key={active.key} className="motion-safe:animate-[site-hero-fade_0.7s_cubic-bezier(.22,1,.36,1)]">
-            <h1 className="mt-[22px] text-[clamp(2.6rem,7.5vw,5rem)] leading-[1.18] font-semibold tracking-[-0.02em] [text-wrap:balance] text-white">
-              {active.title}
-            </h1>
-
-            {active.subtitle ? (
-              <p className="site-md:text-[17px] mt-[22px] max-w-[510px] text-[15px] leading-[2] text-white/[0.68]">{active.subtitle}</p>
-            ) : null}
-
-            <div className="mt-[34px] flex flex-wrap items-center gap-[22px]">
-              {active.staticCta ? (
-                <>
-                  <Link href="/departments" className={cn(buttonVariants({ variant: 'accent' }))}>
-                    {t.hero.ctaPrimary}
-                  </Link>
-                  <TextLink href="/about" light>
-                    {t.hero.ctaSecondary}
-                  </TextLink>
-                </>
-              ) : active.ctaLink && active.ctaText ? (
-                <Link href={active.ctaLink} className={cn(buttonVariants({ variant: 'accent' }))}>
-                  {active.ctaText}
-                </Link>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="mt-[46px] flex items-center gap-[14px]">
-            <span className="font-site-latin text-[11px] font-semibold tracking-[0.1em] text-white/45">
-              {String(activeIndex + 1).padStart(2, '0')}
-            </span>
-            <span className="h-px w-[70px] bg-white/20" aria-hidden="true" />
-            <span className="text-[11px] text-white/45">{t.hero.locationTag}</span>
+        <div className="site-container site-lg:pb-[110px] relative flex h-full flex-col justify-end gap-6 pb-[60px]">
+          <div className="flex max-w-[620px] flex-col items-start gap-6">
+            <h1 className="site-lg:text-[42px] text-[28px] leading-[1.55] font-medium text-balance">{active.title}</h1>
+            {active.subtitle && <p className="site-lg:text-[17px] line-clamp-2 text-[14px] leading-[1.8] text-white/85">{active.subtitle}</p>}
+            {ctaLink && ctaText && (
+              <Link href={ctaLink} className={cn(buttonVariants({ variant: 'accent' }))}>
+                {ctaText}
+              </Link>
+            )}
           </div>
 
           {count > 1 && (
-            <div className="mt-[26px] flex items-center gap-[8px]" aria-label={locale === 'ar' ? 'شرائح الواجهة الرئيسية' : 'Hero slides'}>
-              {slides.map((slide, index) => (
-                <button
-                  key={slide.key}
-                  type="button"
-                  onClick={() => goTo(index)}
-                  aria-label={t.hero.slider.goTo.replace('{n}', String(index + 1))}
-                  aria-current={index === activeIndex}
-                  className={cn(
-                    'h-[7px] rounded-full transition-all duration-300',
-                    index === activeIndex ? 'bg-coral w-[26px]' : 'w-[7px] bg-white/30 hover:bg-white/60',
-                  )}
-                />
-              ))}
+            <div className="site-md:absolute site-md:end-0 site-lg:bottom-[60px] site-md:bottom-[60px] flex flex-col gap-3 px-[inherit]">
+              <div className="flex items-center justify-between gap-4">
+                <span dir="ltr" className="text-2xl font-bold">
+                  {String(activeIndex + 1).padStart(2, '0')}
+                  <span className="text-sm font-normal"> / {String(count).padStart(2, '0')}</span>
+                </span>
+                <div className="flex">
+                  <button type="button" onClick={prev} aria-label={t.hero.slider.prev} className={arrowClass}>
+                    <Previous className="size-5" aria-hidden="true" />
+                  </button>
+                  <button type="button" onClick={next} aria-label={t.hero.slider.next} className={arrowClass}>
+                    <Next className="size-5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
             </div>
           )}
         </div>
+      </div>
 
-        <div className="relative">
-          <div className="site-md:h-[440px] site-lg:h-[540px] relative h-[340px]">
-            {slides.map((slide, index) => (
-              <img
-                key={slide.key}
-                src={slide.image}
-                alt={index === activeIndex ? slide.alt : ''}
-                aria-hidden={index !== activeIndex}
-                loading={index === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                draggable={false}
-                fetchPriority={index === 0 ? 'high' : undefined}
-                className={cn(
-                  'site-lg:rounded-ss-[150px] absolute inset-0 size-full rounded-ss-[90px] object-cover object-center transition-opacity duration-700 ease-in-out',
-                  index === activeIndex ? 'opacity-100' : 'opacity-0',
+      {departments.length > 0 && (
+        <div className="site-container site-lg:grid-cols-4 relative z-10 -mt-[36px] grid shrink-0 grid-cols-2 gap-px">
+          {departments.map((department) => (
+            <Link
+              key={department.id}
+              href={`/departments/${department.slug || department.id}`}
+              className="group site-lg:min-h-[140px] shadow-ink/10 flex min-h-[130px] flex-col justify-between gap-4 bg-white p-[18px] shadow-lg transition-colors duration-300 hover:bg-coral"
+            >
+              <Corner className="text-coral size-6 transition-[transform,color] duration-300 group-hover:-translate-y-1 group-hover:text-white" aria-hidden="true" />
+              <span className="flex flex-col gap-1">
+                <span className="text-ink site-lg:text-[18px] text-[14px] leading-[1.6] font-bold transition-colors duration-300 group-hover:text-white">
+                  {locale === 'en' && department.name_en ? department.name_en : department.name}
+                </span>
+                {department.programs && department.programs.length > 1 && (
+                  <span className="text-ink-muted site-md:block hidden text-[12px] leading-[1.8] transition-colors duration-300 group-hover:text-white/85">
+                    {department.programs
+                      .map((program) => (locale === 'en' && program.name_en ? program.name_en : program.name.replace(/^شعبة /, '')))
+                      .join(' · ')}
+                  </span>
                 )}
-              />
-            ))}
-          </div>
-
-          <div className="bg-coral shadow-hero-stamp site-md:size-[142px] absolute -start-4 -bottom-6 flex size-[118px] rotate-8 flex-col items-center justify-center rounded-full p-2 text-center">
-            <span className="font-site-latin text-[30px] leading-none font-extrabold text-white">
-              {yearsRunning > 0 ? yearsRunning : toLatinDigits(t.hero.foundedYear)}
-            </span>
-            <span className="mt-1 text-[10px] leading-[1.5] font-semibold text-white/90">{t.campus.estLabel}</span>
-          </div>
-
-          <div
-            className="font-site-latin site-lg:block absolute -end-10 top-8 hidden rotate-90 text-[10px] tracking-[0.22em] whitespace-nowrap text-white/40"
-            aria-hidden="true"
-          >
-            MHCST / {new Date().getFullYear()}
-          </div>
+              </span>
+            </Link>
+          ))}
         </div>
-      </div>
-
-      <div className="site-container relative z-10 mt-[50px] flex items-center justify-between gap-6 border-t border-white/10 pt-[22px]">
-        <span className="font-site-latin text-[10px] font-semibold tracking-[0.14em] text-white/45">{t.location.address}</span>
-        <span className="font-site-latin flex items-center gap-2 text-[10px] font-semibold tracking-[0.14em] text-white/45">
-          {t.hero.scrollHint} <b className="text-coral">↓</b>
-        </span>
-      </div>
+      )}
     </section>
   );
 }

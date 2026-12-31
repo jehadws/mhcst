@@ -121,7 +121,7 @@ export default function StudentPortal() {
         title={isAr ? 'بوابة الطالب' : 'Student Portal'}
         description={isAr ? 'استعلم عن سجلك الأكاديمي في الكلية' : 'Search your college academic record'}
       />
-      <SiteLayout headerVariant="solid">
+      <SiteLayout>
         <InnerHero
           index="09"
           eyebrow={isAr ? 'بوابة الطالب' : 'Student portal'}
