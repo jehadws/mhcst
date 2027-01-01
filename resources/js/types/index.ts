@@ -35,6 +35,7 @@ export interface SharedData {
   quote: { message: string; author: string };
   auth: Auth;
   cmsCapabilities?: { canManage: boolean; isTeacher: boolean };
+  unreadNotificationsCount?: number;
   locale: string;
   direction: 'ltr' | 'rtl';
   siteSettings: SiteSettings;

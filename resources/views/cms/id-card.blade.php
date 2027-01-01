@@ -46,19 +46,19 @@
             z-index: 9999;
         }
         .btn {
-            background-color: #1a237e;
+            background-color: #1d5bd6;
             color: #ffffff;
             padding: 10px 20px;
-            border-radius: 8px;
+            border-radius: 10px;
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
             border: none;
             cursor: pointer;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 6px 16px -2px rgba(29, 91, 214, 0.35);
         }
         .btn:hover {
-            background-color: #3949ab;
+            background-color: #1648b3;
         }
         .btn.secondary {
             background-color: #64748b;
@@ -66,10 +66,10 @@
         .card {
             width: 85.6mm;
             height: 54mm;
-            background: linear-gradient(135deg, #ffffff 0%, #f1f5ff 100%);
-            border-radius: 8px;
+            background: linear-gradient(135deg, #ffffff 0%, #edf1f7 100%);
+            border-radius: 10px;
             overflow: hidden;
-            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.2);
+            box-shadow: 0 14px 32px -6px rgba(11, 26, 51, 0.25);
             display: flex;
             flex-direction: column;
             position: relative;
@@ -78,17 +78,18 @@
             content: '';
             position: absolute;
             inset: 0;
-            border: 0.6mm solid #1a237e;
-            border-radius: 7px;
+            border: 0.6mm solid #0b1a33;
+            border-radius: 9px;
             pointer-events: none;
         }
         .card-header {
             display: flex;
             align-items: center;
             gap: 3mm;
-            background: #1a237e;
+            background: #0b1a33;
             color: #ffffff;
             padding: 2.2mm 3.5mm;
+            border-bottom: 0.6mm solid #c8962e;
         }
         .card-header .logo img {
             height: 9mm;
@@ -123,8 +124,8 @@
             opacity: 0.85;
         }
         .card-header .badge {
-            background: #00c853;
-            color: #062d17;
+            background: #c8962e;
+            color: #0b1a33;
             font-size: 6.5px;
             font-weight: 800;
             padding: 1mm 2mm;
@@ -147,7 +148,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 0.4mm solid #1a237e;
+            border: 0.4mm solid #0b1a33;
         }
         .photo img {
             width: 100%;
@@ -157,7 +158,7 @@
         .photo .initials {
             font-size: 22px;
             font-weight: 900;
-            color: #1a237e;
+            color: #0b1a33;
         }
         .details {
             flex: 1;
@@ -168,7 +169,7 @@
         .details .student-name {
             font-size: 13px;
             font-weight: 800;
-            color: #1a237e;
+            color: #0b1a33;
         }
         .detail-row {
             display: flex;

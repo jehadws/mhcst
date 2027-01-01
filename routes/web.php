@@ -9,6 +9,7 @@ use App\Http\Controllers\Cms\CmsApplicationController;
 use App\Http\Controllers\Cms\CmsAttendanceController;
 use App\Http\Controllers\Cms\CmsAuditLogController;
 use App\Http\Controllers\Cms\CmsDepartmentController;
+use App\Http\Controllers\Cms\CmsDocumentRequestController;
 use App\Http\Controllers\Cms\CmsEnrollmentController;
 use App\Http\Controllers\Cms\CmsFacilityController;
 use App\Http\Controllers\Cms\CmsGradeController;
@@ -26,16 +27,19 @@ use App\Http\Controllers\Cms\CmsSubjectHubController;
 use App\Http\Controllers\Cms\CmsTeacherController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeployRunController;
+use App\Http\Controllers\DocumentRequestController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MyCoursesController;
 use App\Http\Controllers\MyGradesController;
+use App\Http\Controllers\MyIdCardController;
 use App\Http\Controllers\MyProgressController;
 use App\Http\Controllers\MyScheduleController;
 use App\Http\Controllers\MyTermController;
 use App\Http\Controllers\MyTranscriptController;
 use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\NotificationCenterController;
 use App\Http\Controllers\NotificationLogController;
 use App\Http\Controllers\NotificationTemplateController;
 use App\Http\Controllers\SeoController;
@@ -116,6 +120,16 @@ Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'uns
 
 Route::middleware(['auth', 'dashboard.role'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // In-app notification center (available to all authenticated dashboard users)
+    Route::get('dashboard/notifications', [NotificationCenterController::class, 'index'])
+        ->name('dashboard.notifications.index');
+    Route::post('dashboard/notifications/{notification}/read', [NotificationCenterController::class, 'markRead'])
+        ->whereNumber('notification')
+        ->name('dashboard.notifications.read');
+    Route::post('dashboard/notifications/read-all', [NotificationCenterController::class, 'markAllRead'])
+        ->name('dashboard.notifications.read-all');
+
     // Accepted students only: pending applicants are bounced to their
     // "طلبي" application status page by the student.admitted gate.
     Route::middleware(['student.admitted'])->group(function () {
@@ -126,6 +140,17 @@ Route::middleware(['auth', 'dashboard.role'])->group(function () {
         Route::get('dashboard/my-transcript', MyTranscriptController::class)
             ->middleware('dashboard.access:student')
             ->name('dashboard.my-transcript');
+
+        Route::get('dashboard/my-id-card', MyIdCardController::class)
+            ->middleware('dashboard.access:student')
+            ->name('dashboard.my-id-card');
+
+        Route::get('dashboard/document-requests', [DocumentRequestController::class, 'index'])
+            ->middleware('dashboard.access:student')
+            ->name('dashboard.document-requests.index');
+        Route::post('dashboard/document-requests', [DocumentRequestController::class, 'store'])
+            ->middleware('dashboard.access:student')
+            ->name('dashboard.document-requests.store');
 
         Route::get('dashboard/my-courses', MyCoursesController::class)
             ->middleware('dashboard.access:student')
@@ -371,6 +396,10 @@ Route::middleware(['auth', 'dashboard.role'])->group(function () {
             Route::delete('graduate-outcomes/{graduateOutcome}', [CmsPartnerController::class, 'destroyGraduateOutcome'])->name('graduate-outcomes.destroy');
 
             Route::get('student-services', [CmsStudentServicesController::class, 'index'])->name('student-services.index');
+            Route::get('document-requests', [CmsDocumentRequestController::class, 'index'])->name('document-requests.index');
+            Route::patch('document-requests/{documentRequest}', [CmsDocumentRequestController::class, 'updateStatus'])
+                ->whereNumber('documentRequest')
+                ->name('document-requests.update');
             Route::patch('grade-appeals/{appeal}', [CmsStudentServicesController::class, 'resolveAppeal'])->name('grade-appeals.resolve');
             Route::post('conduct-cases', [CmsStudentServicesController::class, 'storeConductCase'])->name('conduct-cases.store');
             Route::patch('conduct-cases/{conductCase}', [CmsStudentServicesController::class, 'decideConductCase'])->name('conduct-cases.decide');

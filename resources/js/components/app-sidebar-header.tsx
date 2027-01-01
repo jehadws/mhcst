@@ -1,6 +1,7 @@
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { GlobalStudentSearch } from '@/components/global-student-search';
+import { NotificationBell } from '@/components/notification-bell';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useSite } from '@/context/site-context';
@@ -19,6 +20,7 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
       </div>
       <div className="ms-auto flex items-center gap-1">
         <GlobalStudentSearch placeholder={search.placeholder} hint={search.hint} emptyLabel={search.empty} />
+        <NotificationBell />
         <Button
           type="button"
           variant="ghost"

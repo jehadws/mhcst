@@ -28,6 +28,7 @@ import {
   GraduationCap,
   Handshake,
   HelpCircle,
+  IdCard,
   Image,
   Inbox,
   Layers,
@@ -165,6 +166,7 @@ export function AppSidebar() {
 
   const adminAffairsNavItems = [
     { title: c.nav.studentServices, url: '/cms/student-services', icon: LifeBuoy },
+    { title: ar ? 'طلبات المستندات' : 'Document Requests', url: '/cms/document-requests', icon: FileText },
     { title: c.nav.academicLife, url: '/cms/academic-life', icon: Sparkles },
     { title: c.nav.partners, url: '/cms/partners', icon: Handshake },
   ];
@@ -227,6 +229,8 @@ export function AppSidebar() {
               { title: c.myStudies.grades, url: '/dashboard/my-grades', icon: Award },
               { title: c.nav.subjectRegistration, url: '/dashboard/subject-registration', icon: ClipboardList },
               { title: c.myStudies.transcript, url: '/dashboard/my-transcript', icon: FileSpreadsheet },
+              { title: ar ? 'البطاقة الجامعية' : 'Digital ID Card', url: '/dashboard/my-id-card', icon: IdCard },
+              { title: ar ? 'طلبات المستندات' : 'Document Requests', url: '/dashboard/document-requests', icon: FileText },
             ]}
           />
         )}

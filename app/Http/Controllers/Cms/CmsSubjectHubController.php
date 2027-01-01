@@ -8,6 +8,7 @@ use App\Models\CmsSubjectAnnouncement;
 use App\Models\CmsSubjectMaterial;
 use App\Services\CmsAcademicSettingsService;
 use App\Services\CmsAuthorizationService;
+use App\Services\InAppNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -28,6 +29,7 @@ class CmsSubjectHubController extends Controller
     public function __construct(
         private CmsAuthorizationService $cmsAuth,
         private CmsAcademicSettingsService $academicSettings,
+        private InAppNotifier $notifier,
     ) {}
 
     public function index(Request $request): Response
@@ -125,7 +127,19 @@ class CmsSubjectHubController extends Controller
             $payload['external_url'] = $data['external_url'] ?? null;
         }
 
-        CmsSubjectMaterial::create($payload);
+        $material = CmsSubjectMaterial::create($payload);
+
+        if ($material->is_published) {
+            $material->loadMissing('subject:id,code,name');
+            $subjectLabel = $material->subject ? "{$material->subject->code} — {$material->subject->name}" : '';
+            $this->notifier->notifySubjectStudents(
+                $material->subject_id,
+                'material',
+                "مادة علمية جديدة: {$material->title}",
+                $subjectLabel ?: null,
+                '/dashboard/my-courses'
+            );
+        }
 
         return redirect()->back()->with('success', 'تمت إضافة المادة العلمية بنجاح. — Lecture material added.');
     }
@@ -181,7 +195,7 @@ class CmsSubjectHubController extends Controller
 
         $activeTerm = $this->academicSettings->activeTerm();
 
-        CmsSubjectAnnouncement::create([
+        $announcement = CmsSubjectAnnouncement::create([
             'subject_id' => (int) $data['subject_id'],
             'term_id' => $activeTerm?->id,
             'created_by' => $user->id,
@@ -190,6 +204,15 @@ class CmsSubjectHubController extends Controller
             'priority' => $data['priority'],
             'pinned' => $request->boolean('pinned'),
         ]);
+
+        $announcement->loadMissing('subject:id,code,name');
+        $this->notifier->notifySubjectStudents(
+            $announcement->subject_id,
+            'announcement',
+            "إعلان جديد: {$announcement->title}",
+            $announcement->subject ? "{$announcement->subject->code} — {$announcement->subject->name}" : null,
+            '/dashboard/my-term'
+        );
 
         return redirect()->back()->with('success', 'تم نشر الإعلان للطلاب بنجاح. — Announcement posted.');
     }

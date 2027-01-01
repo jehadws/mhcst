@@ -13,6 +13,7 @@ import {
   FileSpreadsheet,
   FileText,
   GraduationCap,
+  IdCard,
   XCircle,
 } from 'lucide-react';
 
@@ -242,6 +243,8 @@ export function StudentQuickLinks({ locale }: { locale: string }) {
         { title: c.myStudies.schedule, url: route('dashboard.my-schedule'), icon: CalendarDays },
         { title: c.myStudies.grades, url: route('dashboard.my-grades'), icon: ClipboardList },
         { title: c.nav.subjectRegistration, url: route('dashboard.subject-registration.index'), icon: ClipboardList },
+        { title: ar ? 'البطاقة الجامعية' : 'Digital ID', url: route('dashboard.my-id-card'), icon: IdCard },
+        { title: ar ? 'طلبات المستندات' : 'Documents', url: route('dashboard.document-requests.index'), icon: FileText },
       ].map((item) => (
         <Button key={item.url} variant="outline" size="sm" asChild className="gap-2">
           <Link href={item.url}>

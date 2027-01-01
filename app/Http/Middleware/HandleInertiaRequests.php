@@ -6,10 +6,12 @@ use App\Enums\UserRole;
 use App\Models\CmsApplication;
 use App\Models\CmsStudent;
 use App\Models\SiteSetting;
+use App\Models\UserNotification;
 use App\Services\CmsAuthorizationService;
 use App\Services\SiteSeoService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -79,6 +81,9 @@ class HandleInertiaRequests extends Middleware
             'cmsCapabilities' => $request->user()
                 ? app(CmsAuthorizationService::class)->capabilities($request->user())
                 : ['canManage' => false, 'isTeacher' => false],
+            'unreadNotificationsCount' => $request->user() && Schema::hasTable('user_notifications')
+                ? UserNotification::query()->where('user_id', $request->user()->id)->whereNull('read_at')->count()
+                : 0,
             'locale' => $locale,
             'direction' => $direction,
             'siteSettings' => SiteSetting::query()
