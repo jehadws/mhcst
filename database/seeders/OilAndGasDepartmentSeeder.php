@@ -272,10 +272,29 @@ class OilAndGasDepartmentSeeder extends Seeder
                     'type' => $type,
                     'category' => $category,
                     'study_year' => $year,
+                    'semester_number' => max(1, min(8, ($year - 1) * 2 + ($semester === 'second' ? 2 : 1))),
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]
             );
+        }
+
+        // ---------- relational prerequisites (from guide codes) ----------
+        if (Schema::hasTable('cms_subject_prerequisites')) {
+            $subjectIdByCode = DB::table('cms_subjects')->pluck('id', 'code');
+            foreach ($subjects as [$code, , , , , , , , , , , $prereq]) {
+                if ($prereq === null) {
+                    continue;
+                }
+                $subjectId = $subjectIdByCode[$code] ?? null;
+                $prereqId = $subjectIdByCode[$prereq] ?? null;
+                if ($subjectId && $prereqId) {
+                    DB::table('cms_subject_prerequisites')->updateOrInsert(
+                        ['subject_id' => $subjectId, 'prerequisite_subject_id' => $prereqId],
+                        ['created_at' => $now, 'updated_at' => $now]
+                    );
+                }
+            }
         }
 
         // ---------- published brochure edition 2026/2027 ----------

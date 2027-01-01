@@ -19,7 +19,7 @@ class SiteSettingSeeder extends Seeder
             ['key' => 'contact_email', 'value' => 'info@mhcst.edu.ly', 'type' => 'text'],
             ['key' => 'contact_phone', 'value' => '+218 91 234 5678', 'type' => 'text'],
             ['key' => 'whatsapp_number', 'value' => '+218912345678', 'type' => 'text'],
-            ['key' => 'address', 'value' => 'السدرة، طرابلس، ليبيا', 'type' => 'text'],
+            ['key' => 'address', 'value' => 'السدرة، بجانب محطة وقود الراحلة، طرابلس، ليبيا', 'type' => 'text'],
             ['key' => 'social_links', 'value' => json_encode([
                 'facebook' => 'https://facebook.com/mhcst',
                 'instagram' => 'https://instagram.com/mhcst',

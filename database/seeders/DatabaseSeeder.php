@@ -2,33 +2,28 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Seed the application's database with real, official MHCST data only.
+     * Every seeder below is idempotent and safe to run multiple times.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         $this->call([
             RoleSeeder::class,
             UserSeeder::class,
             SiteSettingSeeder::class,
             CmsPageSeeder::class,
-            TestimonialSeeder::class,
             BannerSeeder::class,
             FaqSeeder::class,
-            BlogPostSeeder::class,
-            LeadSeeder::class,
-            NewsletterSubscriberSeeder::class,
-            CollegeBrochureSeeder::class,
-            CmsDemoDataSeeder::class,
             NotificationTemplateSeeder::class,
+            CollegeBrochureSeeder::class,
+            OilAndGasDepartmentSeeder::class,
+            AdminFinancialDepartmentSeeder::class,
+            CollegeFacultyAndScheduleSeeder::class,
         ]);
     }
 }
