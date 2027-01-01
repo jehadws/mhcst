@@ -50,8 +50,28 @@ class CmsSubject extends Model
     public function programs(): BelongsToMany
     {
         return $this->belongsToMany(CmsProgram::class, 'cms_program_subject', 'subject_id', 'program_id')
-            ->withPivot(['type', 'category', 'study_year'])
+            ->withPivot(['type', 'category', 'study_year', 'semester_number'])
             ->withTimestamps();
+    }
+
+    public function prerequisites(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            self::class,
+            'cms_subject_prerequisites',
+            'subject_id',
+            'prerequisite_subject_id'
+        )->withTimestamps();
+    }
+
+    public function prerequisiteFor(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            self::class,
+            'cms_subject_prerequisites',
+            'prerequisite_subject_id',
+            'subject_id'
+        )->withTimestamps();
     }
 
     public function enrollments(): HasMany

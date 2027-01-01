@@ -16,6 +16,7 @@ class CmsLevel extends Model
         'department_id',
         'program_id',
         'year',
+        'semester_number',
         'section',
         'capacity',
     ];
@@ -24,9 +25,21 @@ class CmsLevel extends Model
     {
         return [
             'year' => 'integer',
+            'semester_number' => 'integer',
             'capacity' => 'integer',
             'deleted_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (CmsLevel $level) {
+            if ($level->semester_number !== null && $level->semester_number >= 1) {
+                $level->year = (int) ceil($level->semester_number / 2);
+            } elseif ($level->year !== null && $level->year >= 1) {
+                $level->semester_number = max(1, min(8, (((int) $level->year) - 1) * 2 + 1));
+            }
+        });
     }
 
     public function department(): BelongsTo

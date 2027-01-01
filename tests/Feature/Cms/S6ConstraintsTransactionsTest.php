@@ -61,11 +61,12 @@ test('duplicate dept, year, section is rejected via validation and duplicate pro
 
     $response->assertSessionHasErrors('section');
 
-    // DB constraint check directly
+    // DB constraint check directly (per program, semester_number, section)
     expect(fn () => DB::table('cms_levels')->insert([
         'department_id' => $department->id,
         'program_id' => $program->id,
         'year' => 1,
+        'semester_number' => 1,
         'section' => 'A',
         'capacity' => 35,
         'created_at' => now(),

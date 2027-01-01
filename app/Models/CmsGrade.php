@@ -41,8 +41,9 @@ class CmsGrade extends Model
         static::saving(function (CmsGrade $grade) {
             /** @var GradeCalculatorService $calculator */
             $calculator = app(GradeCalculatorService::class);
-            $grade->total = $calculator->calculateTotal($grade);
-            $grade->grade_letter = $calculator->gradeLetter((float) $grade->total);
+            $departmentId = $calculator->departmentIdForGrade($grade);
+            $grade->total = $calculator->calculateTotal($grade, $departmentId);
+            $grade->grade_letter = $calculator->gradeLetter((float) $grade->total, $departmentId);
         });
 
         static::updating(function (CmsGrade $grade) {

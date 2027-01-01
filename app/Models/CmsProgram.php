@@ -77,7 +77,7 @@ class CmsProgram extends Model
     public function subjects(): BelongsToMany
     {
         return $this->belongsToMany(CmsSubject::class, 'cms_program_subject', 'program_id', 'subject_id')
-            ->withPivot(['type', 'category', 'study_year'])
+            ->withPivot(['type', 'category', 'study_year', 'semester_number'])
             ->withTimestamps();
     }
 

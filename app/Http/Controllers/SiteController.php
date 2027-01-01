@@ -111,7 +111,10 @@ class SiteController extends Controller
             : [];
 
         $assessmentComponents = Schema::hasTable('cms_assessment_components')
-            ? CmsAssessmentComponent::orderBy('sort_order')->get()
+            ? CmsAssessmentComponent::query()
+                ->when(Schema::hasColumn('cms_assessment_components', 'department_id'), fn ($q) => $q->whereNull('department_id'))
+                ->orderBy('sort_order')
+                ->get()
             : [];
 
         return Inertia::render('site/departments', [
