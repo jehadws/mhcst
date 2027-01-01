@@ -63,4 +63,14 @@ class CmsSubject extends Model
     {
         return $this->hasMany(CmsSchedule::class, 'subject_id');
     }
+
+    public function materials(): HasMany
+    {
+        return $this->hasMany(CmsSubjectMaterial::class, 'subject_id');
+    }
+
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(CmsSubjectAnnouncement::class, 'subject_id');
+    }
 }

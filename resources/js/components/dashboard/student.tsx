@@ -12,6 +12,7 @@ import {
   ClipboardList,
   FileSpreadsheet,
   FileText,
+  GraduationCap,
   XCircle,
 } from 'lucide-react';
 
@@ -230,12 +231,14 @@ export function StudentScheduleList({ sessions, locale, emptyLabel }: { sessions
  */
 export function StudentQuickLinks({ locale }: { locale: string }) {
   const c = cmsBilingual(locale);
+  const ar = locale === 'ar';
 
   return (
     <div className="flex flex-wrap gap-2">
       {[
         { title: c.myTerm.title, url: route('dashboard.my-term'), icon: CalendarRange },
         { title: c.myStudies.courses, url: route('dashboard.my-courses'), icon: BookOpen },
+        { title: ar ? 'تقدمي الأكاديمي' : 'My Progress', url: route('dashboard.my-progress'), icon: GraduationCap },
         { title: c.myStudies.schedule, url: route('dashboard.my-schedule'), icon: CalendarDays },
         { title: c.myStudies.grades, url: route('dashboard.my-grades'), icon: ClipboardList },
         { title: c.nav.subjectRegistration, url: route('dashboard.subject-registration.index'), icon: ClipboardList },

@@ -7,6 +7,8 @@ use App\Models\CmsEnrollment;
 use App\Models\CmsOfficeHour;
 use App\Models\CmsSchedule;
 use App\Models\CmsStudent;
+use App\Models\CmsSubjectAnnouncement;
+use App\Models\CmsSubjectMaterial;
 use App\Services\CmsAcademicSettingsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -96,6 +98,29 @@ class MyTermController extends Controller
                 ->all()
             : [];
 
+        $subjectIds = $enrollments->pluck('subject.id')->filter()->unique()->values()->all();
+
+        $subjectAnnouncements = ($subjectIds !== [] && Schema::hasTable('cms_subject_announcements'))
+            ? CmsSubjectAnnouncement::query()
+                ->with(['subject:id,code,name', 'author:id,name'])
+                ->whereIn('subject_id', $subjectIds)
+                ->orderByDesc('pinned')
+                ->latest()
+                ->limit(8)
+                ->get(['id', 'subject_id', 'created_by', 'title', 'body', 'priority', 'pinned', 'created_at'])
+                ->all()
+            : [];
+
+        $materialCounts = ($subjectIds !== [] && Schema::hasTable('cms_subject_materials'))
+            ? CmsSubjectMaterial::query()
+                ->whereIn('subject_id', $subjectIds)
+                ->where('is_published', true)
+                ->selectRaw('subject_id, COUNT(*) as aggregate')
+                ->groupBy('subject_id')
+                ->pluck('aggregate', 'subject_id')
+                ->all()
+            : [];
+
         return Inertia::render('dashboard/student/my-term', [
             'student' => $this->studentPayload($student),
             'term' => [
@@ -118,6 +143,8 @@ class MyTermController extends Controller
                 'office_hours' => $advisorOfficeHours,
             ],
             'activities' => $activities,
+            'subjectAnnouncements' => $subjectAnnouncements,
+            'materialCounts' => $materialCounts,
         ]);
     }
 

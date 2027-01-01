@@ -138,6 +138,7 @@ export function AppSidebar() {
     { title: c.nav.grades, url: '/cms/grades', icon: Award },
     { title: c.nav.attendance, url: '/cms/attendance', icon: UserCheck },
     { title: c.nav.schedules, url: '/cms/schedules', icon: Briefcase },
+    { title: ar ? 'المواد والإعلانات' : 'Materials & Notices', url: '/cms/materials', icon: BookOpen },
     { title: c.nav.students, url: '/cms/students', icon: Users },
     { title: c.nav.enrollments, url: '/cms/enrollments', icon: GraduationCap },
     { title: c.nav.academicLife, url: '/cms/academic-life', icon: Sparkles },
@@ -148,6 +149,7 @@ export function AppSidebar() {
     { title: c.nav.students, url: '/cms/students', icon: Users },
     { title: c.nav.enrollments, url: '/cms/enrollments', icon: GraduationCap },
     { title: c.nav.schedules, url: '/cms/schedules', icon: Briefcase },
+    { title: ar ? 'المواد والإعلانات' : 'Materials & Notices', url: '/cms/materials', icon: BookOpen },
     { title: c.nav.grades, url: '/cms/grades', icon: Award },
     { title: c.nav.attendance, url: '/cms/attendance', icon: UserCheck },
   ];
@@ -220,6 +222,7 @@ export function AppSidebar() {
             items={[
               { title: c.myTerm.title, url: '/dashboard/my-term', icon: CalendarRange },
               { title: c.myStudies.courses, url: '/dashboard/my-courses', icon: BookOpen },
+              { title: ar ? 'تقدمي الأكاديمي' : 'My Progress', url: '/dashboard/my-progress', icon: GraduationCap },
               { title: c.myStudies.schedule, url: '/dashboard/my-schedule', icon: CalendarDays },
               { title: c.myStudies.grades, url: '/dashboard/my-grades', icon: Award },
               { title: c.nav.subjectRegistration, url: '/dashboard/subject-registration', icon: ClipboardList },

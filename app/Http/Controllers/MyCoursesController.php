@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\CmsEnrollment;
 use App\Models\CmsStudent;
+use App\Models\CmsSubjectAnnouncement;
+use App\Models\CmsSubjectMaterial;
 use App\Services\CmsAcademicSettingsService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -46,9 +49,47 @@ class MyCoursesController extends Controller
                 ])
                 ->all();
 
+        $enrolledSubjectIds = collect($enrollments)
+            ->whereIn('status', ['active', 'completed'])
+            ->pluck('subject.id')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $materialsBySubject = [];
+        $announcementsBySubject = [];
+
+        if ($enrolledSubjectIds !== []) {
+            if (Schema::hasTable('cms_subject_materials')) {
+                $materialsBySubject = CmsSubjectMaterial::query()
+                    ->whereIn('subject_id', $enrolledSubjectIds)
+                    ->where('is_published', true)
+                    ->latest()
+                    ->get(['id', 'subject_id', 'title', 'description', 'type', 'file_name', 'file_size', 'external_url', 'created_at'])
+                    ->groupBy('subject_id')
+                    ->map(fn ($items) => $items->values()->all())
+                    ->all();
+            }
+
+            if (Schema::hasTable('cms_subject_announcements')) {
+                $announcementsBySubject = CmsSubjectAnnouncement::query()
+                    ->with('author:id,name')
+                    ->whereIn('subject_id', $enrolledSubjectIds)
+                    ->orderByDesc('pinned')
+                    ->latest()
+                    ->get(['id', 'subject_id', 'created_by', 'title', 'body', 'priority', 'pinned', 'created_at'])
+                    ->groupBy('subject_id')
+                    ->map(fn ($items) => $items->values()->all())
+                    ->all();
+            }
+        }
+
         return Inertia::render('dashboard/student/my-courses', [
             'student' => $this->studentPayload($student),
             'enrollments' => $enrollments,
+            'materialsBySubject' => $materialsBySubject,
+            'announcementsBySubject' => $announcementsBySubject,
             'term' => $this->academicSettings->currentTerm(),
             'registration_window' => $student === null
                 ? ['open' => false, 'student_active' => false]

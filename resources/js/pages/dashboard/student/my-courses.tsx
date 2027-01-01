@@ -7,7 +7,7 @@ import AppLayout from '@/layouts/app-layout';
 import { enrollmentStatusLabel, semesterLabel, termLabel } from '@/lib/cms-helpers';
 import { BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
-import { BookOpen, ClipboardList, Info } from 'lucide-react';
+import { BookOpen, ClipboardList, Download, ExternalLink, FileText, Info, Megaphone } from 'lucide-react';
 
 interface CourseSubject {
   id: number;
@@ -25,17 +25,50 @@ interface CourseEnrollment {
   subject: CourseSubject | null;
 }
 
+interface SubjectMaterialItem {
+  id: number;
+  subject_id: number;
+  title: string;
+  description?: string | null;
+  type: 'file' | 'link';
+  file_name?: string | null;
+  file_size?: number | null;
+  external_url?: string | null;
+  created_at: string;
+}
+
+interface SubjectAnnouncementItem {
+  id: number;
+  subject_id: number;
+  title: string;
+  body: string;
+  priority: 'normal' | 'important';
+  pinned: boolean;
+  created_at: string;
+  author?: { id: number; name: string } | null;
+}
+
 interface MyCoursesProps {
   student: StudentProfile | null;
   enrollments: CourseEnrollment[];
+  materialsBySubject?: Record<number, SubjectMaterialItem[]>;
+  announcementsBySubject?: Record<number, SubjectAnnouncementItem[]>;
   term: { academic_year: string | null; semester: string | null };
   registration_window: { open: boolean; student_active: boolean };
 }
 
-export default function MyCourses({ student, enrollments, term, registration_window: registrationWindow }: MyCoursesProps) {
+export default function MyCourses({
+  student,
+  enrollments,
+  materialsBySubject = {},
+  announcementsBySubject = {},
+  term,
+  registration_window: registrationWindow,
+}: MyCoursesProps) {
   const { t, locale } = useSite();
   const c = t.cms;
   const reg = c.registration;
+  const ar = locale === 'ar';
 
   const termConfigured = term.academic_year !== null && term.semester !== null;
   const canRegister = termConfigured && registrationWindow.open && registrationWindow.student_active;
@@ -102,26 +135,84 @@ export default function MyCourses({ student, enrollments, term, registration_win
                   </CardHeader>
                   <CardContent>
                     <ul className="divide-y">
-                      {termEnrollments.map((enrollment) => (
-                        <li
-                          key={enrollment.id}
-                          className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-medium">{enrollment.subject?.name ?? c.common.notSpecified}</p>
-                            <p className="text-muted-foreground text-xs">
-                              {enrollment.subject?.code}
-                              {enrollment.subject ? ` · ${enrollment.subject.credits} ${reg.credits}` : ''}
-                            </p>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-2">
-                            {enrollment.subject?.has_lab && <Badge variant="outline">{reg.lab}</Badge>}
-                            <Badge variant={enrollment.status === 'active' ? 'default' : 'secondary'}>
-                              {enrollmentStatusLabel(c, enrollment.status)}
-                            </Badge>
-                          </div>
-                        </li>
-                      ))}
+                      {termEnrollments.map((enrollment) => {
+                        const subjectId = enrollment.subject?.id;
+                        const subjectMaterials = subjectId ? (materialsBySubject[subjectId] ?? []) : [];
+                        const subjectAnnouncements = subjectId ? (announcementsBySubject[subjectId] ?? []) : [];
+
+                        return (
+                          <li key={enrollment.id} className="space-y-3 py-4 first:pt-0 last:pb-0">
+                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-medium">{enrollment.subject?.name ?? c.common.notSpecified}</p>
+                                <p className="text-muted-foreground text-xs">
+                                  {enrollment.subject?.code}
+                                  {enrollment.subject ? ` · ${enrollment.subject.credits} ${reg.credits}` : ''}
+                                </p>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-2">
+                                {enrollment.subject?.has_lab && <Badge variant="outline">{reg.lab}</Badge>}
+                                <Badge variant={enrollment.status === 'active' ? 'default' : 'secondary'}>
+                                  {enrollmentStatusLabel(c, enrollment.status)}
+                                </Badge>
+                              </div>
+                            </div>
+
+                            {subjectAnnouncements.length > 0 && (
+                              <div className="bg-muted/40 space-y-2 rounded-lg border p-3">
+                                <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
+                                  <Megaphone className="h-3.5 w-3.5" />
+                                  {ar ? 'إعلانات المادة' : 'Course announcements'}
+                                </p>
+                                {subjectAnnouncements.map((ann) => (
+                                  <div key={ann.id} className="border-b pb-2 text-xs last:border-b-0 last:pb-0">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="font-semibold">{ann.title}</span>
+                                      {ann.priority === 'important' && <Badge variant="destructive">{ar ? 'مهم' : 'Important'}</Badge>}
+                                      <span className="text-muted-foreground">{ann.created_at.slice(0, 10)}</span>
+                                    </div>
+                                    <p className="text-muted-foreground mt-1 whitespace-pre-line">{ann.body}</p>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {subjectMaterials.length > 0 && (
+                              <div className="space-y-2 rounded-lg border p-3">
+                                <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
+                                  <FileText className="h-3.5 w-3.5" />
+                                  {ar ? `المواد العلمية (${subjectMaterials.length})` : `Lecture materials (${subjectMaterials.length})`}
+                                </p>
+                                <ul className="space-y-1.5">
+                                  {subjectMaterials.map((mat) => (
+                                    <li key={mat.id} className="flex items-center justify-between gap-3 text-xs">
+                                      <div className="min-w-0">
+                                        <span className="font-medium">{mat.title}</span>
+                                        {mat.description && <span className="text-muted-foreground"> — {mat.description}</span>}
+                                      </div>
+                                      {mat.type === 'file' ? (
+                                        <Button variant="outline" size="sm" asChild className="h-7 shrink-0 gap-1.5 text-xs">
+                                          <a href={`/dashboard/materials/${mat.id}/download`}>
+                                            <Download className="h-3.5 w-3.5" />
+                                            {ar ? 'تحميل' : 'Download'}
+                                          </a>
+                                        </Button>
+                                      ) : mat.external_url ? (
+                                        <Button variant="outline" size="sm" asChild className="h-7 shrink-0 gap-1.5 text-xs">
+                                          <a href={mat.external_url} target="_blank" rel="noopener noreferrer">
+                                            <ExternalLink className="h-3.5 w-3.5" />
+                                            {ar ? 'فتح' : 'Open'}
+                                          </a>
+                                        </Button>
+                                      ) : null}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
                   </CardContent>
                 </Card>

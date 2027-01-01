@@ -13,7 +13,7 @@ import AppLayout from '@/layouts/app-layout';
 import { dayLabel, enrollmentStatusLabel, semesterLabel, termLabel } from '@/lib/cms-helpers';
 import { BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
-import { BookOpen, CalendarCheck, CalendarDays, ClipboardList, Clock3, Info } from 'lucide-react';
+import { BookOpen, CalendarCheck, CalendarDays, ClipboardList, Clock3, FileText, Info, Megaphone } from 'lucide-react';
 
 interface TermSubject {
   id: number;
@@ -48,6 +48,17 @@ interface ActivityItem {
   starts_at: string;
 }
 
+interface SubjectAnnouncementItem {
+  id: number;
+  subject_id: number;
+  title: string;
+  body: string;
+  priority: 'normal' | 'important';
+  pinned: boolean;
+  created_at: string;
+  subject?: { id: number; code: string; name: string } | null;
+}
+
 interface MyTermProps {
   student: StudentProfile | null;
   term: {
@@ -69,6 +80,8 @@ interface MyTermProps {
   sessions: StudentScheduleSession[];
   advisor?: AdvisorInfo | null;
   activities?: ActivityItem[];
+  subjectAnnouncements?: SubjectAnnouncementItem[];
+  materialCounts?: Record<number, number>;
 }
 
 export default function MyTerm({
@@ -79,6 +92,8 @@ export default function MyTerm({
   sessions,
   advisor,
   activities = [],
+  subjectAnnouncements = [],
+  materialCounts = {},
 }: MyTermProps) {
   const { t, locale } = useSite();
   const c = t.cms;
@@ -169,6 +184,34 @@ export default function MyTerm({
                     )}
                   </CardContent>
                 </Card>
+
+                {subjectAnnouncements.length > 0 && (
+                  <Card>
+                    <CardHeader className="pb-2">
+                      <CardTitle className="flex items-center gap-2 text-base">
+                        <Megaphone className="h-4 w-4" />
+                        {ar ? 'إعلانات المواد الدراسية' : 'Course Announcements'}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {subjectAnnouncements.map((ann) => (
+                        <div key={ann.id} className="border-b pb-2.5 text-sm last:border-b-0 last:pb-0">
+                          <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <span className="text-muted-foreground font-mono">{ann.subject?.code}</span>
+                            <span className="font-semibold">{ann.title}</span>
+                            {ann.priority === 'important' && (
+                              <span className="bg-destructive/10 text-destructive rounded-full px-2 py-0.5 font-semibold">
+                                {ar ? 'مهم' : 'Important'}
+                              </span>
+                            )}
+                            <span className="text-muted-foreground">{ann.created_at.slice(0, 10)}</span>
+                          </div>
+                          <p className="text-muted-foreground mt-1 text-xs whitespace-pre-line">{ann.body}</p>
+                        </div>
+                      ))}
+                    </CardContent>
+                  </Card>
+                )}
 
                 {(advisor || activities.length > 0) && (
                   <div className="grid gap-4 md:grid-cols-2">
@@ -266,6 +309,17 @@ export default function MyTerm({
                                     ? ` • ${termC.attendanceAbsent.replace('{count}', String(enrollment.attendance.absent))}`
                                     : ''}
                                 </span>
+                              )}
+                              {enrollment.subject && (materialCounts[enrollment.subject.id] ?? 0) > 0 && (
+                                <Link
+                                  href="/dashboard/my-courses"
+                                  className="text-primary inline-flex items-center gap-1 font-semibold hover:underline"
+                                >
+                                  <FileText className="h-3.5 w-3.5" />
+                                  {ar
+                                    ? `${materialCounts[enrollment.subject.id]} مادة علمية`
+                                    : `${materialCounts[enrollment.subject.id]} material(s)`}
+                                </Link>
                               )}
                             </div>
                             {enrollment.status === 'withdrawn' && enrollment.withdrawn_reason && (

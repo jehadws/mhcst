@@ -125,6 +125,9 @@ export function TeacherDashboardView({
                         {c.pending_grades} {ar ? 'معلّقة' : 'pending'}
                       </Badge>
                     )}
+                    <Link href={`/cms/materials?subject_id=${c.id}`} className="text-primary text-xs font-semibold hover:underline">
+                      {ar ? 'مواد' : 'Materials'}
+                    </Link>
                     <Link href={`/cms/attendance?subject_id=${c.id}`} className="text-primary text-xs font-semibold hover:underline">
                       {ar ? 'حضور' : 'Attendance'}
                     </Link>

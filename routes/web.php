@@ -22,6 +22,7 @@ use App\Http\Controllers\Cms\CmsStudentController;
 use App\Http\Controllers\Cms\CmsStudentSearchController;
 use App\Http\Controllers\Cms\CmsStudentServicesController;
 use App\Http\Controllers\Cms\CmsSubjectController;
+use App\Http\Controllers\Cms\CmsSubjectHubController;
 use App\Http\Controllers\Cms\CmsTeacherController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeployRunController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MyCoursesController;
 use App\Http\Controllers\MyGradesController;
+use App\Http\Controllers\MyProgressController;
 use App\Http\Controllers\MyScheduleController;
 use App\Http\Controllers\MyTermController;
 use App\Http\Controllers\MyTranscriptController;
@@ -64,6 +66,8 @@ Route::get('/about', [SiteController::class, 'about'])->name('about');
 Route::get('/departments', [SiteController::class, 'departments'])->name('departments');
 Route::get('/departments/{department}', [SiteController::class, 'departmentShow'])->name('departments.show');
 Route::get('/teachers', [SiteController::class, 'teachers'])->name('teachers');
+Route::get('/events', [SiteController::class, 'events'])->name('events');
+Route::get('/library', [SiteController::class, 'library'])->name('library');
 Route::get('/faq', [SiteController::class, 'faq'])->name('faq');
 Route::get('/contact', [SiteController::class, 'contact'])->name('contact');
 Route::get('/blog-posts', [BlogController::class, 'index'])->name('blog');
@@ -126,6 +130,15 @@ Route::middleware(['auth', 'dashboard.role'])->group(function () {
         Route::get('dashboard/my-courses', MyCoursesController::class)
             ->middleware('dashboard.access:student')
             ->name('dashboard.my-courses');
+
+        Route::get('dashboard/my-progress', MyProgressController::class)
+            ->middleware('dashboard.access:student')
+            ->name('dashboard.my-progress');
+
+        Route::get('dashboard/materials/{material}/download', [MyProgressController::class, 'downloadMaterial'])
+            ->whereNumber('material')
+            ->middleware('dashboard.access:student')
+            ->name('dashboard.materials.download');
 
         Route::get('dashboard/my-schedule', MyScheduleController::class)
             ->middleware('dashboard.access:student')
@@ -285,6 +298,27 @@ Route::middleware(['auth', 'dashboard.role'])->group(function () {
 
         // Global top-bar student search: scoped by CmsAuthorizationService.
         Route::get('search/students', CmsStudentSearchController::class)->name('students.search');
+
+        // Lecture materials & subject announcements (teachers scoped to own subjects; managers full access)
+        Route::get('materials', [CmsSubjectHubController::class, 'index'])->name('materials.index');
+        Route::post('materials', [CmsSubjectHubController::class, 'storeMaterial'])->name('materials.store');
+        Route::patch('materials/{material}/toggle', [CmsSubjectHubController::class, 'toggleMaterial'])
+            ->whereNumber('material')
+            ->name('materials.toggle');
+        Route::delete('materials/{material}', [CmsSubjectHubController::class, 'destroyMaterial'])
+            ->whereNumber('material')
+            ->name('materials.destroy');
+        Route::get('materials/{material}/download', [CmsSubjectHubController::class, 'downloadMaterial'])
+            ->whereNumber('material')
+            ->name('materials.download');
+
+        Route::post('announcements', [CmsSubjectHubController::class, 'storeAnnouncement'])->name('announcements.store');
+        Route::patch('announcements/{announcement}/pin', [CmsSubjectHubController::class, 'togglePinAnnouncement'])
+            ->whereNumber('announcement')
+            ->name('announcements.pin');
+        Route::delete('announcements/{announcement}', [CmsSubjectHubController::class, 'destroyAnnouncement'])
+            ->whereNumber('announcement')
+            ->name('announcements.destroy');
 
         // Academic life & advising office hours (teachers manage own office hours; managers manage all)
         Route::get('academic-life', [CmsAcademicLifeController::class, 'index'])->name('academic-life.index');
