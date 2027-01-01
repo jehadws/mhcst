@@ -128,8 +128,7 @@ export default function CmsSettingsIndex({
   departments?: AdmissionScopeDepartment[];
   academicYearOptions?: string[];
 }) {
-  const { c, locale } = useCms();
-  const ar = locale === 'ar';
+  const { c } = useCms();
   const s = c.settings;
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [{ label: c.nav.academicSettings, href: '/cms/settings' }]);

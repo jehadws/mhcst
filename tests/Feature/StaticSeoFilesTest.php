@@ -23,10 +23,10 @@ test('seo:generate-static writes manifest, robots and browserconfig into public'
         ->name->toBe('Almaayir Alhaditha College for Science and Technology')
         ->short_name->toBe('Almaayir Alhaditha')
         ->start_url->toBe('/')
-        ->theme_color->toBe('#1B365D');
+        ->theme_color->toBe('#0B1A33');
 
     expect(File::get(public_path('robots.txt')))->toContain('Disallow: /dashboard');
-    expect(File::get(public_path('browserconfig.xml')))->toContain('<TileColor>#1B365D</TileColor>');
+    expect(File::get(public_path('browserconfig.xml')))->toContain('<TileColor>#0B1A33</TileColor>');
 });
 
 test('manifest fallback route sends cacheable headers', function () {

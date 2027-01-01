@@ -26,8 +26,7 @@ export default function LevelsIndex({
   departments: CmsDepartment[];
   filters: Filters;
 }) {
-  const { c, locale } = useCms();
-  const ar = locale === 'ar';
+  const { c } = useCms();
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [{ label: c.nav.levels, href: '/cms/levels' }]);
 
