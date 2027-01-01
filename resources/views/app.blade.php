@@ -45,17 +45,17 @@
 
         {{-- Anti-flash base styles: paints instantly while the full stylesheet loads asynchronously --}}
         <style>
-            html { background: #f8f9fb; }
+            html { background: #fbfaf7; }
             html.dark { background: #14161f; }
-            body { margin: 0; font-family: 'Tajawal', 'Cairo', system-ui, sans-serif; }
+            body { margin: 0; font-family: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, sans-serif; }
         </style>
 
         {{-- LCP image: the hero photo behind the headline (hero-section.tsx static fallback) --}}
         <link rel="preload" as="image" href="/images/campus-hero.webp" fetchpriority="high">
 
-        {{-- Hero-critical web fonts: IBM Plex Sans Arabic 600 sets the Arabic headline, Plus Jakarta Sans 600 the English one --}}
-        <link rel="preload" as="font" type="font/woff2" href="/fonts/ibm-plex-sans-arabic-v1-arabic-600.woff2" crossorigin>
-        <link rel="preload" as="font" type="font/woff2" href="/fonts/plus-jakarta-sans-v1-latin-600.woff2" crossorigin>
+        {{-- Hero-critical variable web fonts: Readex Pro (Arabic + Latin, weights 400–700) --}}
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/readex-pro-v1-arabic.woff2" crossorigin>
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/readex-pro-v1-latin.woff2" crossorigin>
 
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
