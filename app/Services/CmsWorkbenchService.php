@@ -3,12 +3,14 @@
 namespace App\Services;
 
 use App\Models\CmsApplication;
+use App\Models\CmsDocumentRequest;
 use App\Models\CmsEnrollment;
 use App\Models\CmsLevel;
 use App\Models\CmsStudent;
 use App\Models\CmsSubject;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The admin workbench (phase 4): everything that needs a decision on one
@@ -44,6 +46,9 @@ class CmsWorkbenchService
             'applications_submitted' => $this->applicationCount(CmsApplication::STATUS_SUBMITTED),
             'applications_under_review' => $this->applicationCount(CmsApplication::STATUS_UNDER_REVIEW),
             'pending_enrollments' => $this->pendingEnrollments($term),
+            'pending_document_requests' => Schema::hasTable('cms_document_requests')
+                ? CmsDocumentRequest::query()->where('status', 'pending')->count()
+                : 0,
             'over_capacity_count' => $this->overCapacityRows()['count'],
             'over_capacity' => $this->overCapacityRows()['rows'],
             'students_without_enrollment_count' => $this->studentsWithoutEnrollment($term)['count'],

@@ -10,9 +10,9 @@ import {
 } from '@/components/dashboard/student';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Link } from '@inertiajs/react';
-import { BookOpen, Calendar, ClipboardList, Users } from 'lucide-react';
+import { Award, BookOpen, Calendar, CalendarCheck, ClipboardList, FileText, HelpCircle, Star, Users } from 'lucide-react';
 
 interface TeacherClass {
   id: number;
@@ -46,55 +46,82 @@ export function TeacherDashboardView({
 }) {
   const ar = locale === 'ar';
 
+  const kpis = [
+    { label: ar ? 'محاضرات اليوم' : "Today's Classes", value: stats.today_classes_count, icon: Calendar, iconClass: 'bg-info/10 text-info' },
+    { label: ar ? 'المواد التي أدرّسها' : 'My Subjects', value: stats.classes_count, icon: BookOpen, iconClass: 'bg-primary/10 text-primary' },
+    { label: ar ? 'إجمالي الطلاب' : 'Students', value: stats.students_count, icon: Users, iconClass: 'bg-success/10 text-success' },
+    {
+      label: ar ? 'درجات معلّقة' : 'Pending Grades',
+      value: stats.pending_grades_count,
+      icon: ClipboardList,
+      iconClass: stats.pending_grades_count > 0 ? 'bg-warning/10 text-warning' : 'bg-muted text-muted-foreground',
+    },
+  ];
+
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <h1 className="font-display text-2xl leading-snug font-extrabold tracking-tight sm:text-3xl">
-          {ar ? `مرحباً، ${teacherProfile.name}` : `Welcome, ${teacherProfile.name}`}
-        </h1>
-        <p className="text-muted-foreground text-sm">{teacherProfile.specialization ?? (ar ? 'لوحة المعلم' : 'Teacher Dashboard')}</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl leading-snug font-bold sm:text-3xl ltr:tracking-tight rtl:tracking-normal">
+            {ar ? `مرحباً، ${teacherProfile.name}` : `Welcome, ${teacherProfile.name}`}
+          </h1>
+          <p className="text-muted-foreground text-sm">{teacherProfile.specialization ?? (ar ? 'لوحة عضو هيئة التدريس' : 'Faculty dashboard')}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" asChild className="gap-1.5">
+            <Link href="/cms/materials">
+              <BookOpen className="h-4 w-4" />
+              {ar ? 'المواد والإعلانات' : 'Materials'}
+            </Link>
+          </Button>
+          <Button size="sm" asChild className="gap-1.5">
+            <Link href={route('cms.grades.index')}>
+              <ClipboardList className="h-4 w-4" />
+              {ar ? 'رصد الدرجات' : 'Enter Grades'}
+            </Link>
+          </Button>
+        </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { label: ar ? 'محاضرات اليوم' : "Today's Classes", value: stats.today_classes_count, icon: Calendar },
-          { label: ar ? 'المواد التي أدرّسها' : 'My Subjects', value: stats.classes_count, icon: BookOpen },
-          { label: ar ? 'عدد الطلاب' : 'Students', value: stats.students_count, icon: Users },
-          { label: ar ? 'درجات معلّقة' : 'Pending Grades', value: stats.pending_grades_count, icon: ClipboardList },
-        ].map((card) => (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {kpis.map((card) => (
           <Card key={card.label}>
-            <CardContent className="flex items-center justify-between p-5">
-              <div className="space-y-2">
-                <p className="text-muted-foreground text-sm">{card.label}</p>
-                <p className="font-display text-2xl leading-snug font-extrabold tabular-nums sm:text-3xl">{card.value}</p>
+            <CardContent className="flex items-start justify-between gap-4 p-5">
+              <div className="space-y-1.5">
+                <p className="text-muted-foreground text-sm font-medium">{card.label}</p>
+                <p className="font-display text-3xl leading-none font-bold tabular-nums">{card.value}</p>
               </div>
-              <card.icon className="text-primary h-8 w-8 opacity-80" />
+              <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${card.iconClass}`}>
+                <card.icon className="h-5 w-5" />
+              </span>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="min-w-0">
-          <CardHeader>
-            <CardTitle>{ar ? 'جدول اليوم' : "Today's Schedule"}</CardTitle>
+      <div className="grid gap-5 lg:grid-cols-12">
+        <Card className="min-w-0 lg:col-span-5">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">{ar ? 'جدول اليوم' : "Today's schedule"}</CardTitle>
+            <CardDescription>{ar ? 'المحاضرات المقررة عليك اليوم' : 'Classes scheduled for you today'}</CardDescription>
           </CardHeader>
           <CardContent>
             {todaySchedules.length === 0 ? (
-              <p className="text-muted-foreground py-10 text-center text-sm">{ar ? 'لا توجد محاضرات اليوم' : 'No classes today'}</p>
+              <p className="text-muted-foreground py-10 text-center text-sm">{ar ? 'لا توجد محاضرات اليوم.' : 'No classes today.'}</p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="divide-y">
                 {todaySchedules.map((s) => (
-                  <li key={s.id} className="flex items-start justify-between border-b pb-2 last:border-0">
-                    <div>
-                      <p className="font-medium">{s.subject?.name}</p>
-                      <p className="text-muted-foreground text-xs">
-                        {s.level?.department?.name} — {s.room}
+                  <li key={s.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{s.subject?.name}</p>
+                      <p className="text-muted-foreground truncate text-xs">
+                        {s.level?.department?.name ?? ''}
+                        {s.room ? ` · ${s.room}` : ''}
                       </p>
                     </div>
-                    <span dir="ltr" className="text-xs">
+                    <Badge variant="outline" className="shrink-0 font-mono text-[11px] tabular-nums" dir="ltr">
                       {s.start_time}–{s.end_time}
-                    </span>
+                    </Badge>
                   </li>
                 ))}
               </ul>
@@ -102,42 +129,51 @@ export function TeacherDashboardView({
           </CardContent>
         </Card>
 
-        <Card className="min-w-0">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>{ar ? 'موادي الدراسية' : 'My Classes'}</CardTitle>
-            <Button variant="outline" size="sm" asChild>
-              <Link href={route('cms.grades.index')}>{ar ? 'رصد الدرجات' : 'Enter Grades'}</Link>
-            </Button>
+        <Card className="min-w-0 lg:col-span-7">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">{ar ? 'المواد الدراسية المسندة' : 'Assigned subjects'}</CardTitle>
+            <CardDescription>
+              {ar ? 'وصول سريع للمواد العلمية والحضور ورصد الدرجات' : 'Quick access to materials, attendance, and grades'}
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-3">
-              {teacherClasses.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="font-medium">{c.name}</p>
-                    <p className="text-muted-foreground text-xs">
-                      {c.code} · {c.student_count} {ar ? 'طالب' : 'students'}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-3">
-                    {c.pending_grades > 0 && (
-                      <Badge variant="secondary">
-                        {c.pending_grades} {ar ? 'معلّقة' : 'pending'}
-                      </Badge>
-                    )}
-                    <Link href={`/cms/materials?subject_id=${c.id}`} className="text-primary text-xs font-semibold hover:underline">
-                      {ar ? 'مواد' : 'Materials'}
-                    </Link>
-                    <Link href={`/cms/attendance?subject_id=${c.id}`} className="text-primary text-xs font-semibold hover:underline">
-                      {ar ? 'حضور' : 'Attendance'}
-                    </Link>
-                    <Link href={`/cms/grades?subject_id=${c.id}`} className="text-primary text-xs font-semibold hover:underline">
-                      {ar ? 'درجات' : 'Grades'}
-                    </Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {teacherClasses.length === 0 ? (
+              <p className="text-muted-foreground py-10 text-center text-sm">
+                {ar ? 'لا توجد مواد مسندة إليك حالياً.' : 'No subjects assigned yet.'}
+              </p>
+            ) : (
+              <ul className="divide-y">
+                {teacherClasses.map((c) => (
+                  <li key={c.id} className="flex flex-col gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-muted-foreground font-mono text-xs">{c.code}</span>
+                        <p className="truncate text-sm font-semibold">{c.name}</p>
+                        {c.pending_grades > 0 && (
+                          <Badge variant="secondary" className="text-[10px]">
+                            {c.pending_grades} {ar ? 'درجة معلّقة' : 'pending'}
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-muted-foreground mt-0.5 text-xs tabular-nums">
+                        {c.student_count} {ar ? 'طالب مسجل' : 'enrolled students'}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      <Button variant="outline" size="sm" asChild className="h-8 text-xs">
+                        <Link href={`/cms/materials?subject_id=${c.id}`}>{ar ? 'مواد' : 'Materials'}</Link>
+                      </Button>
+                      <Button variant="outline" size="sm" asChild className="h-8 text-xs">
+                        <Link href={`/cms/attendance?subject_id=${c.id}`}>{ar ? 'حضور' : 'Attendance'}</Link>
+                      </Button>
+                      <Button variant="outline" size="sm" asChild className="h-8 text-xs">
+                        <Link href={`/cms/grades?subject_id=${c.id}`}>{ar ? 'درجات' : 'Grades'}</Link>
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -179,6 +215,28 @@ export function StudentDashboardView({
     return <StudentNotLinkedCard locale={locale} />;
   }
 
+  const kpis = [
+    {
+      label: ar ? 'المواد المسجّلة' : 'Enrolled Subjects',
+      value: stats?.enrolled_subjects ?? 0,
+      icon: BookOpen,
+      iconClass: 'bg-primary/10 text-primary',
+    },
+    { label: ar ? 'المعدل الحالي' : 'Current GPA', value: stats?.gpa ?? '—', icon: Award, iconClass: 'bg-info/10 text-info' },
+    {
+      label: ar ? 'نسبة الحضور' : 'Attendance',
+      value: stats?.attendance_rate != null ? `${stats.attendance_rate}%` : '—',
+      icon: CalendarCheck,
+      iconClass: 'bg-success/10 text-success',
+    },
+    {
+      label: ar ? 'محاضرات اليوم' : "Today's Classes",
+      value: stats?.today_classes_count ?? 0,
+      icon: Calendar,
+      iconClass: 'bg-warning/10 text-warning',
+    },
+  ];
+
   return (
     <>
       <StudentProfileHeader locale={locale} student={studentProfile} transcriptUrl={transcriptUrl} />
@@ -188,49 +246,52 @@ export function StudentDashboardView({
 
       <StudentQuickLinks locale={locale} />
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { label: ar ? 'المواد المسجّلة' : 'Enrolled Subjects', value: stats?.enrolled_subjects ?? 0 },
-          { label: ar ? 'المعدل' : 'GPA', value: stats?.gpa ?? '—' },
-          { label: ar ? 'نسبة الحضور' : 'Attendance', value: stats?.attendance_rate != null ? `${stats.attendance_rate}%` : '—' },
-          { label: ar ? 'محاضرات اليوم' : "Today's Classes", value: stats?.today_classes_count ?? 0 },
-        ].map((card) => (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {kpis.map((card) => (
           <Card key={card.label}>
-            <CardContent className="p-5">
-              <p className="text-muted-foreground text-sm">{card.label}</p>
-              <p className="font-display text-2xl leading-snug font-extrabold tabular-nums sm:text-3xl">{card.value}</p>
+            <CardContent className="flex items-start justify-between gap-4 p-5">
+              <div className="space-y-1.5">
+                <p className="text-muted-foreground text-sm font-medium">{card.label}</p>
+                <p className="font-display text-3xl leading-none font-bold tabular-nums">{card.value}</p>
+              </div>
+              <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${card.iconClass}`}>
+                <card.icon className="h-5 w-5" />
+              </span>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <Card className="min-w-0">
-          <CardHeader className="flex-row items-center justify-between space-y-0">
-            <CardTitle>{ar ? 'جدول اليوم' : "Today's Schedule"}</CardTitle>
+          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardTitle className="text-base">{ar ? 'جدول اليوم' : "Today's Schedule"}</CardTitle>
             <StudentViewAllLink locale={locale} href={route('dashboard.my-schedule')} />
           </CardHeader>
           <CardContent>
-            <StudentScheduleList sessions={todaySchedules} locale={locale} emptyLabel={ar ? 'لا توجد محاضرات' : 'No classes'} />
+            <StudentScheduleList sessions={todaySchedules} locale={locale} emptyLabel={ar ? 'لا توجد محاضرات اليوم.' : 'No classes today.'} />
           </CardContent>
         </Card>
 
         <Card className="min-w-0">
-          <CardHeader className="flex-row items-center justify-between space-y-0">
-            <CardTitle>{ar ? 'آخر الدرجات' : 'Recent Grades'}</CardTitle>
+          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardTitle className="text-base">{ar ? 'آخر الدرجات' : 'Recent Grades'}</CardTitle>
             <StudentViewAllLink locale={locale} href={route('dashboard.my-grades')} />
           </CardHeader>
           <CardContent>
             {recentGrades.length === 0 ? (
-              <p className="text-muted-foreground py-10 text-center text-sm">{ar ? 'لا توجد درجات بعد' : 'No grades yet'}</p>
+              <p className="text-muted-foreground py-10 text-center text-sm">{ar ? 'لا توجد درجات مرصودة بعد.' : 'No grades yet.'}</p>
             ) : (
-              <ul className="space-y-2">
+              <ul className="divide-y">
                 {recentGrades.map((g, i) => (
-                  <li key={i} className="flex justify-between text-sm">
-                    <span>
-                      {g.code} — {g.subject}
+                  <li key={i} className="flex items-center justify-between gap-3 py-2.5 text-sm first:pt-0 last:pb-0">
+                    <span className="truncate">
+                      <span className="text-muted-foreground me-2 font-mono text-xs">{g.code}</span>
+                      <span className="font-medium">{g.subject}</span>
                     </span>
-                    <Badge>{g.grade_letter ?? g.total}</Badge>
+                    <Badge variant="secondary" className="shrink-0 tabular-nums">
+                      {g.grade_letter ?? g.total}
+                    </Badge>
                   </li>
                 ))}
               </ul>
@@ -251,28 +312,63 @@ export function ContentDashboardView({
 }) {
   const ar = locale === 'ar';
 
+  const cards = [
+    {
+      label: ar ? 'الأخبار والمقالات' : 'Blog Posts',
+      value: stats.blog_posts_count,
+      href: '/dashboard/blog-posts/list',
+      icon: FileText,
+      iconClass: 'bg-primary/10 text-primary',
+    },
+    {
+      label: ar ? 'منشور حالياً' : 'Published',
+      value: stats.published_posts_count,
+      href: '/dashboard/blog-posts/list',
+      icon: BookOpen,
+      iconClass: 'bg-success/10 text-success',
+    },
+    {
+      label: ar ? 'الأسئلة الشائعة' : 'FAQs',
+      value: stats.faqs_count,
+      href: '/dashboard/faqs/list',
+      icon: HelpCircle,
+      iconClass: 'bg-info/10 text-info',
+    },
+    {
+      label: ar ? 'آراء الخريجين' : 'Testimonials',
+      value: stats.testimonials_count,
+      href: '/dashboard/testimonials/list',
+      icon: Star,
+      iconClass: 'bg-warning/10 text-warning',
+    },
+  ];
+
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <h1 className="font-display text-2xl leading-snug font-extrabold sm:text-3xl">{ar ? 'لوحة المحتوى' : 'Content Dashboard'}</h1>
-        <p className="text-muted-foreground text-sm">{ar ? 'إدارة الأخبار والمحتوى العام للموقع' : 'Manage site content and publications'}</p>
+      <div className="space-y-1">
+        <h1 className="font-display text-2xl leading-snug font-bold sm:text-3xl ltr:tracking-tight rtl:tracking-normal">
+          {ar ? 'لوحة إدارة المحتوى' : 'Content dashboard'}
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          {ar ? 'إدارة الأخبار والمقالات والصفحات العامة للموقع.' : 'Manage public news, FAQs, and site pages.'}
+        </p>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { label: ar ? 'المقالات' : 'Blog Posts', value: stats.blog_posts_count, href: '/dashboard/blog-posts/list' },
-          { label: ar ? 'منشور' : 'Published', value: stats.published_posts_count, href: '/dashboard/blog-posts/list' },
-          { label: ar ? 'الأسئلة الشائعة' : 'FAQs', value: stats.faqs_count, href: '/dashboard/faqs/list' },
-          { label: ar ? 'الشهادات' : 'Testimonials', value: stats.testimonials_count, href: '/dashboard/testimonials/list' },
-        ].map((card) => (
-          <Card key={card.label} className="hover:border-primary/40 transition-colors">
-            <Link href={card.href}>
-              <CardContent className="p-5">
-                <p className="text-muted-foreground text-sm">{card.label}</p>
-                <p className="font-display text-2xl leading-snug font-extrabold tabular-nums sm:text-3xl">{card.value}</p>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map((card) => (
+          <Link key={card.label} href={card.href} className="block">
+            <Card className="hover:border-primary/40 h-full transition-colors">
+              <CardContent className="flex items-start justify-between gap-4 p-5">
+                <div className="space-y-1.5">
+                  <p className="text-muted-foreground text-sm font-medium">{card.label}</p>
+                  <p className="font-display text-3xl leading-none font-bold tabular-nums">{card.value}</p>
+                </div>
+                <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${card.iconClass}`}>
+                  <card.icon className="h-5 w-5" />
+                </span>
               </CardContent>
-            </Link>
-          </Card>
+            </Card>
+          </Link>
         ))}
       </div>
     </>

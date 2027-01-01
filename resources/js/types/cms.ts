@@ -234,6 +234,7 @@ export interface Workbench {
   applications_submitted: number;
   applications_under_review: number;
   pending_enrollments: number;
+  pending_document_requests?: number;
   over_capacity_count: number;
   over_capacity: WorkbenchOverCapacityRow[];
   students_without_enrollment_count: number;
