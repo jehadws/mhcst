@@ -147,7 +147,7 @@ export default function MyProgress({
                     { label: ar ? 'الوحدات المنجزة' : 'Completed units', value: `${summary.completed_units} / ${summary.total_units}` },
                     { label: ar ? 'الوحدات قيد الدراسة' : 'In progress units', value: summary.in_progress_units },
                     { label: ar ? 'الوحدات المتبقية للتخرج' : 'Remaining to complete', value: summary.remaining_units },
-                    { label: ar ? 'المعدل التراكمي (مكتملة)' : 'Completed GPA', value: summary.gpa ?? '—' },
+                    { label: ar ? 'المعدل العام' : 'Cumulative average', value: summary.gpa ?? '—' },
                   ].map((stat) => (
                     <Card key={stat.label}>
                       <CardContent className="p-5">
@@ -169,8 +169,13 @@ export default function MyProgress({
                     {groupedByYear.map(([year, items]) => (
                       <Card key={year}>
                         <CardHeader className="pb-3">
-                          <CardTitle className="text-base">
-                            {year === '0' ? (ar ? 'مواد الخطة الدراسية' : 'Program Courses') : ar ? `السنة ${year}` : `Year ${year}`}
+                          <CardTitle className="flex items-center gap-2 text-base">
+                            <span>{year === '0' ? (ar ? 'مواد الخطة الدراسية' : 'Program Courses') : ar ? `السنة ${year}` : `Year ${year}`}</span>
+                            {student.level && String(student.level.year) === year && (
+                              <Badge variant="outline" className="border-primary/25 bg-primary/10 text-primary text-[11px] font-semibold">
+                                {ar ? 'السنة الحالية' : 'Current year'}
+                              </Badge>
+                            )}
                           </CardTitle>
                         </CardHeader>
                         <CardContent>

@@ -7,6 +7,7 @@ use App\Models\CmsStudent;
 use App\Models\CmsSubjectAnnouncement;
 use App\Models\CmsSubjectMaterial;
 use App\Services\CmsAcademicSettingsService;
+use App\Services\StudentPortalDataService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
@@ -14,7 +15,10 @@ use Inertia\Response;
 
 class MyCoursesController extends Controller
 {
-    public function __construct(private CmsAcademicSettingsService $academicSettings) {}
+    public function __construct(
+        private CmsAcademicSettingsService $academicSettings,
+        private StudentPortalDataService $studentPortal,
+    ) {}
 
     /**
      * All of the student's course enrollments, newest term first.
@@ -28,7 +32,7 @@ class MyCoursesController extends Controller
         $enrollments = $student === null
             ? []
             : CmsEnrollment::query()
-                ->with('subject:id,code,name,credits,has_lab')
+                ->with('subject:id,code,name,name_en,credits,has_lab')
                 ->where('student_id', $student->id)
                 ->orderByDesc('academic_year')
                 ->orderBy('semester')
@@ -43,6 +47,7 @@ class MyCoursesController extends Controller
                         'id' => $enrollment->subject->id,
                         'code' => $enrollment->subject->code,
                         'name' => $enrollment->subject->name,
+                        'name_en' => $enrollment->subject->name_en,
                         'credits' => (int) $enrollment->subject->credits,
                         'has_lab' => (bool) $enrollment->subject->has_lab,
                     ],
@@ -86,7 +91,7 @@ class MyCoursesController extends Controller
         }
 
         return Inertia::render('dashboard/student/my-courses', [
-            'student' => $this->studentPayload($student),
+            'student' => $this->studentPortal->studentPayload($student),
             'enrollments' => $enrollments,
             'materialsBySubject' => $materialsBySubject,
             'announcementsBySubject' => $announcementsBySubject,
@@ -95,27 +100,5 @@ class MyCoursesController extends Controller
                 ? ['open' => false, 'student_active' => false]
                 : $this->academicSettings->registrationWindowFor($student),
         ]);
-    }
-
-    /**
-     * Shared student profile shape for the "my studies" pages.
-     */
-    private function studentPayload(?CmsStudent $student): ?array
-    {
-        if ($student === null) {
-            return null;
-        }
-
-        return [
-            'id' => $student->id,
-            'name' => $student->name,
-            'student_no' => $student->student_no,
-            'status' => $student->status,
-            'department' => $student->level?->department?->name,
-            'level' => $student->level === null ? null : [
-                'year' => (int) $student->level->year,
-                'section' => $student->level->section,
-            ],
-        ];
     }
 }

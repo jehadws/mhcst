@@ -95,7 +95,7 @@ class SubjectRegistrationController extends Controller
                 ->where('student_id', $student->id)
                 ->where('academic_year', $term['academic_year'])
                 ->where('semester', $term['semester'])
-                ->with('subject:id,code,name,credits,has_lab')
+                ->with('subject:id,code,name,name_en,credits,has_lab')
                 ->orderBy('id')
                 ->get(['id', 'subject_id', 'status', 'source']);
         }
@@ -106,6 +106,7 @@ class SubjectRegistrationController extends Controller
                     'id' => $subject->id,
                     'code' => $subject->code,
                     'name' => $subject->name,
+                    'name_en' => $subject->name_en,
                     'credits' => $subject->credits,
                     'has_lab' => $subject->has_lab,
                     'seats_remaining' => $student->level !== null && $termConfigured
@@ -122,6 +123,7 @@ class SubjectRegistrationController extends Controller
                         'id' => $enrollment->subject->id,
                         'code' => $enrollment->subject->code,
                         'name' => $enrollment->subject->name,
+                        'name_en' => $enrollment->subject->name_en,
                         'credits' => $enrollment->subject->credits,
                         'has_lab' => $enrollment->subject->has_lab,
                     ] : null,

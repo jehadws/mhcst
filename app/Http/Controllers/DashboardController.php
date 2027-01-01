@@ -18,6 +18,7 @@ use App\Models\Testimonial;
 use App\Models\User;
 use App\Services\CmsAdmissionService;
 use App\Services\CmsWorkbenchService;
+use App\Services\StudentPortalDataService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -25,7 +26,10 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __construct(private CmsAdmissionService $admission) {}
+    public function __construct(
+        private CmsAdmissionService $admission,
+        private StudentPortalDataService $studentPortal,
+    ) {}
 
     public function index(): Response
     {
@@ -190,13 +194,10 @@ class DashboardController extends Controller
 
         $enrollments = CmsEnrollment::with(['subject', 'grade'])
             ->where('student_id', $student->id)
-            ->where('status', 'active')
+            ->whereIn('status', ['active', 'completed'])
             ->get();
 
-        $gradesWithTotal = $enrollments->filter(fn ($e) => $e->grade?->total !== null);
-        $gpa = $gradesWithTotal->isNotEmpty()
-            ? round($gradesWithTotal->avg(fn ($e) => (float) $e->grade->total), 2)
-            : null;
+        $gpa = $this->studentPortal->averageFromEnrollments($enrollments);
 
         $attendanceRecords = CmsAttendance::whereIn(
             'enrollment_id',
@@ -210,25 +211,11 @@ class DashboardController extends Controller
             )
             : null;
 
-        $todaySchedules = CmsSchedule::with(['subject', 'teacher'])
-            ->where('level_id', $student->level_id)
-            ->where('day', $this->todayScheduleDay())
-            ->orderBy('start_time')
-            ->get();
+        $todaySchedules = $this->studentPortal->activeTermSchedules($student, $this->todayScheduleDay());
 
         return Inertia::render('dashboard/index', [
             'dashboardRole' => 'student',
-            'studentProfile' => [
-                'id' => $student->id,
-                'name' => $student->name,
-                'student_no' => $student->student_no,
-                'status' => $student->status,
-                'department' => $student->level?->department?->name,
-                'level' => $student->level === null ? null : [
-                    'year' => (int) $student->level->year,
-                    'section' => $student->level->section,
-                ],
-            ],
+            'studentProfile' => $this->studentPortal->studentPayload($student),
             'transcriptUrl' => route('dashboard.my-transcript'),
             'application' => $application,
             'todaySchedules' => $todaySchedules,

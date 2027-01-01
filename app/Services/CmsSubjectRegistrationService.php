@@ -10,6 +10,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class CmsSubjectRegistrationService
@@ -68,13 +69,24 @@ class CmsSubjectRegistrationService
         }
 
         $planProgramId = $this->studyPlanProgramId($student);
+        $studentYear = $student->level?->year;
 
         return CmsSubject::query()
+            ->where('cms_subjects.is_active', true)
             ->when(
                 $planProgramId !== null,
                 fn ($query) => $query->whereIn(
                     'cms_subjects.id',
-                    DB::table('cms_program_subject')->where('program_id', $planProgramId)->select('subject_id'),
+                    DB::table('cms_program_subject')
+                        ->where('program_id', $planProgramId)
+                        ->when(
+                            $studentYear !== null,
+                            fn ($planQuery) => $planQuery->where(function ($yearQuery) use ($studentYear) {
+                                $yearQuery->whereNull('study_year')
+                                    ->orWhere('study_year', (int) $studentYear);
+                            })
+                        )
+                        ->select('subject_id'),
                 ),
                 fn ($query) => $query->where('department_id', $departmentId),
             )
@@ -145,14 +157,53 @@ class CmsSubjectRegistrationService
         $subjects = CmsSubject::query()->whereIn('id', $subjectIds)->get();
 
         $planProgramId = $this->studyPlanProgramId($student);
-        $planSubjectIds = $planProgramId !== null
-            ? DB::table('cms_program_subject')->where('program_id', $planProgramId)->pluck('subject_id')->map(fn ($id) => (int) $id)->all()
+        $planEntries = $planProgramId !== null
+            ? DB::table('cms_program_subject')
+                ->where('program_id', $planProgramId)
+                ->get(['subject_id', 'study_year', 'semester_number'])
+                ->keyBy(fn ($row) => (int) $row->subject_id)
+            : collect();
+        $studentYear = $student->level?->year;
+
+        $hasPrereqTable = Schema::hasTable('cms_subject_prerequisites');
+        $completedSubjectIds = $hasPrereqTable
+            ? CmsEnrollment::query()
+                ->where('student_id', $student->id)
+                ->where('status', 'completed')
+                ->pluck('subject_id')
+                ->map(fn ($id) => (int) $id)
+                ->all()
             : [];
 
+        $currentTermCredits = (int) CmsEnrollment::query()
+            ->where('cms_enrollments.student_id', $student->id)
+            ->where('cms_enrollments.academic_year', $academicYear)
+            ->where('cms_enrollments.semester', $semester)
+            ->whereNull('cms_enrollments.deleted_at')
+            ->whereIn('cms_enrollments.status', ['pending', 'active'])
+            ->join('cms_subjects', 'cms_subjects.id', '=', 'cms_enrollments.subject_id')
+            ->sum('cms_subjects.credits');
+
+        $maxCredits = $student->program?->max_credits_per_term ? (int) $student->program->max_credits_per_term : null;
+        $addedCredits = 0;
+
         foreach ($subjects as $subject) {
+            if (! $subject->is_active) {
+                $problems[] = "Subject {$subject->code} is currently inactive. — المادة {$subject->code} غير نشطة حالياً.";
+
+                continue;
+            }
+
             if ($planProgramId !== null) {
-                if (! in_array((int) $subject->id, $planSubjectIds, true)) {
+                $planEntry = $planEntries->get((int) $subject->id);
+                if (! $planEntry) {
                     $problems[] = "Subject {$subject->code} is not in your program's study plan.";
+
+                    continue;
+                }
+
+                if ($studentYear !== null && $planEntry->study_year !== null && (int) $planEntry->study_year !== (int) $studentYear) {
+                    $problems[] = "Subject {$subject->code} is scheduled for Year {$planEntry->study_year}, while you are in Year {$studentYear}. Contact administration if you need to retake or register it as an exception. — مادة {$subject->code} مقررة للسنة {$planEntry->study_year} بينما أنت في السنة {$studentYear}. تواصل مع الإدارة لتسجيلها كإعادة أو استثناء.";
 
                     continue;
                 }
@@ -183,6 +234,23 @@ class CmsSubjectRegistrationService
                 continue;
             }
 
+            // Enforce prerequisites when the subject has any declared in cms_subject_prerequisites.
+            if ($hasPrereqTable) {
+                $prereqIds = DB::table('cms_subject_prerequisites')
+                    ->where('subject_id', $subject->id)
+                    ->pluck('prerequisite_subject_id')
+                    ->map(fn ($id) => (int) $id)
+                    ->all();
+
+                $missingPrereqIds = array_values(array_diff($prereqIds, $completedSubjectIds));
+                if ($missingPrereqIds !== []) {
+                    $missingCodes = CmsSubject::whereIn('id', $missingPrereqIds)->pluck('code')->implode(', ');
+                    $problems[] = "Missing prerequisite(s) for {$subject->code}: {$missingCodes}. — لم تُستوفَ المتطلبات السابقة لمادة {$subject->code}: {$missingCodes}.";
+
+                    continue;
+                }
+            }
+
             // Pending picks do not consume seats, but a full section can only
             // shrink — picking into it would create a guaranteed rejection.
             $level = $student->level;
@@ -192,8 +260,17 @@ class CmsSubjectRegistrationService
 
                 if ($remaining !== null && $remaining <= 0) {
                     $problems[] = "مادة {$subject->code} ({$subject->name}): الشعبة مكتملة العدد حالياً. يمكنك اختيار مادة أخرى أو التواصل مع إدارة الكلية.";
+
+                    continue;
                 }
             }
+
+            $addedCredits += (int) $subject->credits;
+        }
+
+        if ($maxCredits !== null && ($currentTermCredits + $addedCredits) > $maxCredits) {
+            $projected = $currentTermCredits + $addedCredits;
+            $problems[] = "Total term credits ({$projected}) exceed the program limit ({$maxCredits}). — إجمالي الوحدات ({$projected}) يتجاوز الحد الأقصى المسموح به ({$maxCredits} وحدة).";
         }
 
         return $problems;

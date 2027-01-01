@@ -18,7 +18,7 @@ class MyIdCardController extends Controller
             abort(403, 'This page is only available to student accounts.');
         }
 
-        $student = CmsStudent::with('level.department')
+        $student = CmsStudent::with(['level.department', 'program:id,name,name_en,degree_title,degree_title_en'])
             ->where('user_id', $user?->id)
             ->first();
 

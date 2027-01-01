@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CmsEnrollment;
 use App\Models\CmsStudent;
 use App\Models\CmsSubjectMaterial;
+use App\Services\StudentPortalDataService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -13,6 +14,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MyProgressController extends Controller
 {
+    public function __construct(private StudentPortalDataService $studentPortal) {}
+
     public function __invoke(Request $request): Response
     {
         $student = CmsStudent::with([
@@ -26,17 +29,7 @@ class MyProgressController extends Controller
             ->where('user_id', $request->user()->id)
             ->first();
 
-        $studentPayload = $student === null ? null : [
-            'id' => $student->id,
-            'name' => $student->name,
-            'student_no' => $student->student_no,
-            'status' => $student->status,
-            'department' => $student->level?->department?->name,
-            'level' => $student->level === null ? null : [
-                'year' => (int) $student->level->year,
-                'section' => $student->level->section,
-            ],
-        ];
+        $studentPayload = $this->studentPortal->studentPayload($student);
 
         $program = $student?->program;
 
@@ -49,20 +42,23 @@ class MyProgressController extends Controller
             ]);
         }
 
-        $enrollments = CmsEnrollment::query()
+        $allEnrollments = CmsEnrollment::query()
             ->with(['grade:id,enrollment_id,total,grade_letter'])
             ->where('student_id', $student->id)
             ->whereIn('status', ['pending', 'active', 'completed'])
             ->orderByDesc('academic_year')
-            ->get()
-            ->groupBy('subject_id');
+            ->get();
+
+        $enrollments = $allEnrollments->groupBy('subject_id');
+
+        $overallGpa = $this->studentPortal->averageFromEnrollments($allEnrollments);
+        $completedGpa = $this->studentPortal->averageFromEnrollments($allEnrollments->where('status', 'completed'));
 
         $totalUnits = 0;
         $completedUnits = 0;
         $inProgressUnits = 0;
-        $gradeTotals = collect();
 
-        $plan = $program->subjects->map(function ($subject) use ($enrollments, &$totalUnits, &$completedUnits, &$inProgressUnits, &$gradeTotals): array {
+        $plan = $program->subjects->map(function ($subject) use ($enrollments, &$totalUnits, &$completedUnits, &$inProgressUnits): array {
             $credits = (int) $subject->credits;
             $totalUnits += $credits;
 
@@ -81,9 +77,6 @@ class MyProgressController extends Controller
                     'total' => $completed->grade->total,
                     'grade_letter' => $completed->grade->grade_letter,
                 ] : null;
-                if ($completed->grade?->total !== null) {
-                    $gradeTotals->push((float) $completed->grade->total);
-                }
             } elseif ($active !== null) {
                 $progressStatus = 'in_progress';
                 $inProgressUnits += $credits;
@@ -133,7 +126,8 @@ class MyProgressController extends Controller
                 'completion_percent' => $completionPercent,
                 'courses_total' => count($plan),
                 'courses_completed' => collect($plan)->where('progress_status', 'completed')->count(),
-                'gpa' => $gradeTotals->isEmpty() ? null : round($gradeTotals->avg(), 2),
+                'gpa' => $overallGpa,
+                'completed_gpa' => $completedGpa,
             ],
             'plan' => $plan,
         ]);

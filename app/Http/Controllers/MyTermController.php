@@ -10,6 +10,7 @@ use App\Models\CmsStudent;
 use App\Models\CmsSubjectAnnouncement;
 use App\Models\CmsSubjectMaterial;
 use App\Services\CmsAcademicSettingsService;
+use App\Services\StudentPortalDataService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
@@ -24,6 +25,7 @@ class MyTermController extends Controller
     public function __invoke(
         Request $request,
         CmsAcademicSettingsService $academicSettings,
+        StudentPortalDataService $studentPortal,
     ): Response {
         $student = CmsStudent::with(['level.department', 'program', 'advisor'])
             ->where('user_id', $request->user()->id)
@@ -122,7 +124,7 @@ class MyTermController extends Controller
             : [];
 
         return Inertia::render('dashboard/student/my-term', [
-            'student' => $this->studentPayload($student),
+            'student' => $studentPortal->studentPayload($student),
             'term' => [
                 ...$term,
                 'classes_start_at' => $activeTerm?->classes_start_at?->toDateString(),
@@ -180,28 +182,6 @@ class MyTermController extends Controller
                 'rate' => $totalSessions === 0
                     ? null
                     : round($attendanceRecords->whereIn('status', ['present', 'late'])->count() / $totalSessions * 100, 1),
-            ],
-        ];
-    }
-
-    /**
-     * Shared student profile shape for the "my studies" pages.
-     */
-    private function studentPayload(?CmsStudent $student): ?array
-    {
-        if ($student === null) {
-            return null;
-        }
-
-        return [
-            'id' => $student->id,
-            'name' => $student->name,
-            'student_no' => $student->student_no,
-            'status' => $student->status,
-            'department' => $student->level?->department?->name,
-            'level' => $student->level === null ? null : [
-                'year' => (int) $student->level->year,
-                'section' => $student->level->section,
             ],
         ];
     }
