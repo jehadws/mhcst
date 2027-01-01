@@ -198,11 +198,22 @@ export interface AboutMilestoneContent {
   label_ar: string;
 }
 
+export interface AboutDeanMessageContent {
+  name?: string;
+  name_ar?: string;
+  title?: string;
+  title_ar?: string;
+  body?: string;
+  body_ar?: string;
+  image?: string;
+}
+
 export interface AboutPageContent {
   hero: AboutHeroContent;
   pillars: AboutItemContent[];
   values: AboutItemContent[];
   milestones: AboutMilestoneContent[];
+  dean_message?: AboutDeanMessageContent | null;
 }
 
 export interface NewsletterSubscriber {

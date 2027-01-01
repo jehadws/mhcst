@@ -79,7 +79,12 @@ export default function BlogIndex({ posts = [] }: Props) {
               </div>
             ) : (
               <>
-                <div className="site-lg:grid-cols-[1.25fr_1fr_1fr] mt-10 grid gap-4">
+                <div
+                  className={cn(
+                    'mt-10 grid gap-4',
+                    filteredPosts.length <= 2 ? 'site-md:grid-cols-2' : 'site-lg:grid-cols-[1.25fr_1fr_1fr]',
+                  )}
+                >
                   {featured && <ArticleCard post={featured} index={0} featured />}
 
                   {paginatedPosts.map((post, idx) => (

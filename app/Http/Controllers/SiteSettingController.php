@@ -139,7 +139,17 @@ class SiteSettingController extends Controller
             'milestones.*.year' => ['required', 'string', 'max:10'],
             'milestones.*.label' => ['required', 'string', 'max:100'],
             'milestones.*.label_ar' => ['required', 'string', 'max:100'],
+            'dean_message' => ['nullable', 'array'],
+            'dean_message.name' => ['nullable', 'string', 'max:255'],
+            'dean_message.name_ar' => ['nullable', 'string', 'max:255'],
+            'dean_message.title' => ['nullable', 'string', 'max:255'],
+            'dean_message.title_ar' => ['nullable', 'string', 'max:255'],
+            'dean_message.body' => ['nullable', 'string', 'max:4000'],
+            'dean_message.body_ar' => ['nullable', 'string', 'max:4000'],
+            'dean_message.image' => ['nullable', 'string', 'max:2048'],
         ]);
+
+        $deanMessage = $data['dean_message'] ?? null;
 
         $content = [
             'hero' => [
@@ -168,6 +178,17 @@ class SiteSettingController extends Controller
                 'label' => HtmlSanitizer::plainText($milestone['label']),
                 'label_ar' => HtmlSanitizer::plainText($milestone['label_ar']),
             ])->all(),
+            ...($deanMessage && (filled($deanMessage['body'] ?? null) || filled($deanMessage['body_ar'] ?? null)) ? [
+                'dean_message' => [
+                    'name' => HtmlSanitizer::plainText($deanMessage['name'] ?? ''),
+                    'name_ar' => HtmlSanitizer::plainText($deanMessage['name_ar'] ?? ''),
+                    'title' => HtmlSanitizer::plainText($deanMessage['title'] ?? ''),
+                    'title_ar' => HtmlSanitizer::plainText($deanMessage['title_ar'] ?? ''),
+                    'body' => HtmlSanitizer::plainText($deanMessage['body'] ?? ''),
+                    'body_ar' => HtmlSanitizer::plainText($deanMessage['body_ar'] ?? ''),
+                    'image' => $deanMessage['image'] ?? '',
+                ],
+            ] : []),
         ];
 
         SiteSetting::updateOrCreate(

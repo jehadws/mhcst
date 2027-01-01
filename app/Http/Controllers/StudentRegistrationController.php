@@ -48,7 +48,9 @@ class StudentRegistrationController extends Controller
      */
     public function create(Request $request): Response
     {
-        $admissionOpen = $this->admissionSettings()->admissionOpen();
+        $settings = $this->admissionSettings();
+        $admissionOpen = $settings->admissionOpen();
+        $allSettings = $settings->settings();
 
         return Inertia::render('site/student/register', [
             'departments' => $admissionOpen ? $this->admission->departmentOptions() : [],
@@ -56,6 +58,16 @@ class StudentRegistrationController extends Controller
             'admission' => [
                 'open' => $admissionOpen,
                 'message' => $admissionOpen ? null : $this->closedMessage(),
+            ],
+            'deadlines' => [
+                'academic_year' => $allSettings['academic_year'],
+                'current_semester' => $allSettings['current_semester'],
+                'admission_opens_at' => $allSettings['admission_opens_at'],
+                'admission_closes_at' => $allSettings['admission_closes_at'],
+                'registration_starts_at' => $allSettings['registration_starts_at'],
+                'registration_ends_at' => $allSettings['registration_ends_at'],
+                'add_drop_deadline' => $allSettings['add_drop_deadline'],
+                'classes_start_at' => $allSettings['classes_start_at'] ?? null,
             ],
             'draft' => $admissionOpen ? $this->draftPayload($request) : null,
         ]);

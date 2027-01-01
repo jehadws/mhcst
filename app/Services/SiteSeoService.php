@@ -165,6 +165,8 @@ class SiteSeoService
             $this->entry(route('home'), '1.0', 'weekly'),
             $this->entry(route('about'), '0.8', 'monthly'),
             $this->entry(route('departments'), '0.8', 'monthly'),
+            $this->entry(route('events'), '0.7', 'weekly'),
+            $this->entry(route('library'), '0.7', 'monthly'),
             $this->entry(route('faq'), '0.7', 'monthly'),
             $this->entry(route('contact'), '0.7', 'monthly'),
             $this->entry(route('blog'), '0.8', 'weekly'),

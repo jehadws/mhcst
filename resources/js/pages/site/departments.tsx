@@ -250,9 +250,9 @@ export default function PublicDepartmentsPage({ departments = [], documentCheckl
                         key={dept.id}
                         href={href}
                         aria-label={`${name} — ${isAr ? 'عرض تفاصيل القسم' : 'View department details'}`}
-                        className="group border-line hover:border-ink/30 hover:shadow-program-hover flex h-full flex-col border bg-white transition-[transform,box-shadow,border-color] duration-350 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:hover:-translate-y-[8px]"
+                        className="group border-line hover:border-line-strong hover:shadow-[var(--shadow-card-hover)] flex h-full flex-col border bg-white shadow-[var(--shadow-card-subtle)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:hover:-translate-y-[3px]"
                       >
-                        <div className="relative h-[190px] overflow-hidden">
+                        <div className={cn('relative overflow-hidden', image ? 'h-[190px]' : 'h-[120px]')}>
                           {image ? (
                             <img
                               src={image}

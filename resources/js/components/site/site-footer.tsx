@@ -60,8 +60,11 @@ export function SiteFooter() {
     { href: '/about', label: t.nav.about },
     { href: '/departments', label: locale === 'ar' ? 'الأقسام والبرامج' : 'Departments' },
     { href: '/student/register', label: locale === 'ar' ? 'القبول والتسجيل' : 'Admissions' },
+    { href: '/events', label: locale === 'ar' ? 'الفعاليات والتقويم' : 'Events & Calendar' },
+    { href: '/library', label: locale === 'ar' ? 'المكتبة الرقمية' : 'Digital Library' },
     { href: '/blog-posts', label: locale === 'ar' ? 'الأخبار' : 'News' },
     { href: '/faq', label: t.nav.faq },
+    { href: '/contact', label: t.nav.contact },
     { href: '/student/portal', label: locale === 'ar' ? 'بوابة الطالب' : 'Student portal' },
   ];
 

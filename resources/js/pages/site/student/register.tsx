@@ -81,15 +81,28 @@ interface DraftData {
   program_id?: string;
 }
 
+interface AdmissionDeadlines {
+  academic_year?: string | null;
+  current_semester?: string | null;
+  admission_opens_at?: string | null;
+  admission_closes_at?: string | null;
+  registration_starts_at?: string | null;
+  registration_ends_at?: string | null;
+  add_drop_deadline?: string | null;
+  classes_start_at?: string | null;
+}
+
 export default function StudentRegister({
   departments = [],
   documentChecklist = [],
   admission,
+  deadlines,
   draft,
 }: {
   departments?: RegisterDepartment[];
   documentChecklist?: DocumentChecklistItem[];
   admission: { open: boolean; message?: string | null };
+  deadlines?: AdmissionDeadlines | null;
   draft?: DraftData | null;
 }) {
   const { t, locale } = useSite();
@@ -232,6 +245,40 @@ export default function StudentRegister({
 
         <section className="bg-cream site-md:py-[100px] py-[70px]">
           <div className="site-container">
+            {(() => {
+              const items = [
+                { label: isAr ? 'فتح القبول' : 'Admission opens', value: deadlines?.admission_opens_at },
+                { label: isAr ? 'إغلاق القبول' : 'Admission closes', value: deadlines?.admission_closes_at },
+                { label: isAr ? 'تسجيل المواد' : 'Course registration', value: deadlines?.registration_starts_at },
+                { label: isAr ? 'بداية الدراسة' : 'Classes begin', value: deadlines?.classes_start_at },
+              ].filter((d): d is { label: string; value: string } => Boolean(d.value));
+
+              if (items.length === 0) return null;
+
+              return (
+                <div className="border-line mx-auto mb-6 max-w-[860px] border bg-white p-5">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-teal-dark m-0 text-[11px] font-bold tracking-[0.12em] uppercase">
+                      {isAr ? 'مواعيد القبول والتسجيل' : 'Key Admission Deadlines'}
+                    </h2>
+                    <a href="/events" className="text-coral text-[12px] font-bold hover:underline">
+                      {isAr ? 'التقويم الأكاديمي الكامل ←' : 'Full academic calendar →'}
+                    </a>
+                  </div>
+                  <div className="flex flex-wrap gap-x-10 gap-y-4">
+                    {items.map((item) => (
+                      <div key={item.label}>
+                        <p className="text-ink-muted m-0 text-[11px]">{item.label}</p>
+                        <p className="font-site-latin text-ink m-0 mt-1 text-[14px] font-bold" dir="ltr">
+                          {item.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
             <div className="site-md:p-[40px] mx-auto max-w-[860px] bg-white p-[24px]">
               {!admission.open ? (
                 <div className="py-[30px] text-center">

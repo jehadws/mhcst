@@ -186,9 +186,9 @@ export function HeroSection({ banners = [], departments = [] }: { banners?: Bann
   const arrowClass = 'hover:bg-white/15 grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-coral';
 
   return (
-    <section aria-label={brandName} className="bg-paper site-lg:h-[calc(100svh-200px)] flex h-[calc(100svh-77px)] min-h-[560px] flex-col">
+    <section aria-label={brandName} className="bg-paper flex flex-col">
       <div
-        className="bg-ink relative min-h-0 flex-1 touch-pan-y overflow-hidden text-white"
+        className="bg-ink site-lg:min-h-[520px] site-lg:h-[calc(100svh-260px)] relative min-h-[440px] touch-pan-y overflow-hidden text-white"
         onMouseEnter={() => setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
         onPointerDown={handlePointerDown}

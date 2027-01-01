@@ -20,15 +20,24 @@ interface PublicActivity {
   starts_at: string;
 }
 
+interface PublicPartner {
+  id: number;
+  name: string;
+  name_en?: string | null;
+  type: string;
+  description?: string | null;
+}
+
 interface Props {
   testimonials?: TestimonialItem[];
   aboutContent?: AboutPageContent | null;
   activities?: PublicActivity[];
+  partners?: PublicPartner[];
 }
 
 const resolveImage = (image: string) => (image.startsWith('http') || image.startsWith('/') ? image : `/storage/${image}`);
 
-export default function PublicAboutPage({ testimonials, aboutContent, activities = [] }: Props) {
+export default function PublicAboutPage({ testimonials, aboutContent, activities = [], partners = [] }: Props) {
   const { t, locale, tr } = useSite();
   const isAr = locale === 'ar';
 
@@ -153,6 +162,46 @@ export default function PublicAboutPage({ testimonials, aboutContent, activities
           </div>
         </InnerSection>
 
+        {aboutContent?.dean_message && (aboutContent.dean_message.body || aboutContent.dean_message.body_ar) && (
+          <InnerSection
+            tone="paper"
+            kicker={isAr ? 'كلمة العميد' : "Dean's Message"}
+            title={tr({
+              en: aboutContent.dean_message.title || "Message from the Dean",
+              ar: aboutContent.dean_message.title_ar || 'كلمة عميد الكلية',
+            })}
+          >
+            <div className="site-md:grid-cols-[220px_1fr] grid items-start gap-8 border border-line bg-cream p-7">
+              {aboutContent.dean_message.image ? (
+                <img
+                  src={resolveImage(aboutContent.dean_message.image)}
+                  alt={tr({ en: aboutContent.dean_message.name || 'Dean', ar: aboutContent.dean_message.name_ar || 'عميد الكلية' })}
+                  className="aspect-[4/5] w-full object-cover"
+                />
+              ) : (
+                <div className="bg-ink flex aspect-[4/5] w-full items-center justify-center text-[42px] font-bold text-white">
+                  {tr({ en: aboutContent.dean_message.name || 'D', ar: aboutContent.dean_message.name_ar || 'ع' }).charAt(0)}
+                </div>
+              )}
+              <div>
+                <p className="text-ink-muted m-0 whitespace-pre-line text-[15px] leading-[2.1]">
+                  {tr({ en: aboutContent.dean_message.body || '', ar: aboutContent.dean_message.body_ar || aboutContent.dean_message.body || '' })}
+                </p>
+                {(aboutContent.dean_message.name || aboutContent.dean_message.name_ar) && (
+                  <div className="border-line mt-6 border-t pt-4">
+                    <p className="text-ink m-0 text-[16px] font-bold">
+                      {tr({ en: aboutContent.dean_message.name || '', ar: aboutContent.dean_message.name_ar || '' })}
+                    </p>
+                    <p className="text-teal-dark m-0 mt-0.5 text-[12px] font-semibold">
+                      {isAr ? 'عميد كلية المعايير الحديثة للعلوم والتقنية' : 'Dean, MHCST'}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </InnerSection>
+        )}
+
         <OrganizationalStructure />
 
         <section className="bg-ink text-white">
@@ -237,6 +286,33 @@ export default function PublicAboutPage({ testimonials, aboutContent, activities
                   <h3 className="text-ink m-0 mt-2 text-[16px] font-semibold">{act.title}</h3>
                   {act.description && <p className="text-ink-muted m-0 mt-2 text-[13px] leading-[1.9]">{act.description}</p>}
                   {act.location && <p className="text-teal-dark m-0 mt-2 text-[11px] font-medium">{act.location}</p>}
+                </article>
+              ))}
+            </div>
+          </InnerSection>
+        )}
+
+        {partners.length > 0 && (
+          <InnerSection
+            tone="cream"
+            kicker={isAr ? 'الشراكات والتدريب' : 'Partnerships'}
+            title={isAr ? 'شركاؤنا في التدريب والتوظيف' : 'Industry & training partners'}
+            lead={
+              isAr
+                ? 'نتعاون مع مؤسسات وشركات رائدة لتوفير التدريب الميداني ومواءمة مخرجاتنا مع سوق العمل.'
+                : 'We collaborate with leading organizations for field training and labor-market alignment.'
+            }
+          >
+            <div className={partners.length === 1 ? 'max-w-lg' : partners.length === 2 ? 'site-md:grid-cols-2 grid gap-4' : 'site-md:grid-cols-2 site-lg:grid-cols-3 grid gap-4'}>
+              {partners.map((partner) => (
+                <article key={partner.id} className="border-line border bg-white p-5">
+                  <h3 className="text-ink m-0 text-[16px] font-semibold">{isAr ? partner.name : partner.name_en || partner.name}</h3>
+                  {isAr && partner.name_en ? (
+                    <p className="font-site-latin text-ink-muted m-0 mt-1 text-[11px]" dir="ltr">
+                      {partner.name_en}
+                    </p>
+                  ) : null}
+                  {partner.description ? <p className="text-ink-muted m-0 mt-2.5 text-[12px] leading-[1.9]">{partner.description}</p> : null}
                 </article>
               ))}
             </div>

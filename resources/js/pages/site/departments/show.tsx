@@ -21,6 +21,28 @@ interface CmsTeacher {
   id: number;
   name?: string;
   academic_rank?: string | null;
+  specialization?: string | null;
+  qualification?: string | null;
+  email?: string | null;
+}
+
+interface CmsPlanSubject {
+  id: number;
+  code: string;
+  name: string;
+  name_en?: string | null;
+  credits: number;
+  theory_hours?: number;
+  practical_hours?: number;
+  has_lab?: boolean;
+  semester?: string | null;
+  instruction_language?: string | null;
+  description?: string | null;
+  pivot?: {
+    type?: 'required' | 'elective';
+    category?: string | null;
+    study_year?: number | null;
+  };
 }
 
 interface CmsProgramItem {
@@ -35,6 +57,7 @@ interface CmsProgramItem {
   field_training_units?: number | null;
   graduation_project_units?: number | null;
   careers?: string[] | null;
+  subjects?: CmsPlanSubject[];
 }
 
 interface CmsFacilityItem {
@@ -88,10 +111,17 @@ interface OtherDepartment {
 
 interface Props {
   department: DepartmentDetail;
+  faculty?: CmsTeacher[];
   otherDepartments?: OtherDepartment[];
 }
 
 const pad = (value: number) => String(value).padStart(2, '0');
+
+const semesterLabelMap: Record<string, { ar: string; en: string }> = {
+  first: { ar: 'الفصل الأول', en: 'Semester 1' },
+  second: { ar: 'الفصل الثاني', en: 'Semester 2' },
+  summer: { ar: 'الفصل الصيفي', en: 'Summer' },
+};
 
 const facilityTypeLabels: Record<string, { ar: string; en: string }> = {
   lab: { ar: 'معمل', en: 'Lab' },
@@ -102,7 +132,7 @@ const facilityTypeLabels: Record<string, { ar: string; en: string }> = {
   training: { ar: 'ميدان تدريب', en: 'Training area' },
 };
 
-export default function DepartmentShowPage({ department, otherDepartments = [] }: Props) {
+export default function DepartmentShowPage({ department, faculty = [], otherDepartments = [] }: Props) {
   const { t, locale } = useSite();
   const { hide_instructor_names: hideInstructorNames } = useSiteSettings();
   const isAr = locale === 'ar';
@@ -182,16 +212,20 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
                 </div>
               ) : null}
 
-              <div className="bg-line border-line grid grid-cols-2 gap-px border sm:grid-cols-4">
-                {stats.map((stat) => (
-                  <div key={stat.label} className="bg-white p-4">
-                    <stat.icon className="text-teal-dark size-4" aria-hidden="true" />
-                    <p className="font-site-latin text-ink m-0 mt-3 text-[24px] leading-none font-extrabold" dir="ltr">
-                      {stat.value}
-                    </p>
-                    <p className="text-ink-muted m-0 mt-1.5 text-[11px]">{stat.label}</p>
+              <div className="site-md:grid-cols-2 grid gap-4">
+                {stats.length > 0 && (
+                  <div className="border-line col-span-full grid grid-cols-2 divide-x divide-y divide-line border bg-white sm:grid-cols-4 sm:divide-y-0 rtl:divide-x-reverse">
+                    {stats.map((stat) => (
+                      <div key={stat.label} className="p-4">
+                        <stat.icon className="text-teal-dark size-4" aria-hidden="true" />
+                        <p className="font-site-latin text-ink m-0 mt-3 text-[24px] leading-none font-extrabold tabular-nums" dir="ltr">
+                          {stat.value}
+                        </p>
+                        <p className="text-ink-muted m-0 mt-1.5 text-[11px]">{stat.label}</p>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
 
               {department.vision || department.mission ? (
@@ -359,6 +393,72 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
                         </ul>
                       </div>
                     ) : null}
+
+                    {program.subjects && program.subjects.length > 0 ? (
+                      <div className="border-line mt-6 border-t pt-5">
+                        <p className="text-teal-dark m-0 mb-3 text-[10px] font-bold tracking-[0.13em] uppercase">
+                          {isAr ? `الخطة الدراسية (${program.subjects.length} مادة)` : `Study plan (${program.subjects.length} courses)`}
+                        </p>
+                        <div className="space-y-4">
+                          {Object.entries(
+                            program.subjects.reduce<Record<string, CmsPlanSubject[]>>((groups, subj) => {
+                              const year = subj.pivot?.study_year ? String(subj.pivot.study_year) : '0';
+                              groups[year] = [...(groups[year] ?? []), subj];
+                              return groups;
+                            }, {}),
+                          )
+                            .sort(([a], [b]) => Number(a) - Number(b))
+                            .map(([year, yearSubjects]) => (
+                              <div key={year} className="border-line overflow-hidden border">
+                                <div className="bg-cream border-line border-b px-4 py-2 text-[12px] font-bold text-ink">
+                                  {year === '0'
+                                    ? isAr
+                                      ? 'مواد البرنامج'
+                                      : 'Program courses'
+                                    : isAr
+                                      ? `السنة ${year}`
+                                      : `Year ${year}`}
+                                </div>
+                                <div className="divide-line divide-y bg-white">
+                                  {yearSubjects.map((subj) => (
+                                    <div key={subj.id} className="px-4 py-3">
+                                      <div className="flex flex-wrap items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                          <span className="font-site-latin text-coral me-2 text-[11px] font-bold" dir="ltr">
+                                            {subj.code}
+                                          </span>
+                                          <span className="text-ink text-[13px] font-semibold">
+                                            {isAr ? subj.name : subj.name_en || subj.name}
+                                          </span>
+                                          {subj.description ? (
+                                            <p className="text-ink-muted m-0 mt-1 text-[12px] leading-[1.8]">{subj.description}</p>
+                                          ) : null}
+                                        </div>
+                                        <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                                          {subj.semester ? (
+                                            <span className="border-line text-ink-muted border px-2 py-0.5">
+                                              {semesterLabelMap[subj.semester]?.[isAr ? 'ar' : 'en'] ?? subj.semester}
+                                            </span>
+                                          ) : null}
+                                          <span className="bg-cream text-teal-dark px-2 py-0.5">
+                                            {subj.credits} {isAr ? 'وحدة' : 'cr'}
+                                          </span>
+                                          {subj.has_lab ? (
+                                            <span className="border-teal/40 text-teal-dark border px-2 py-0.5">{isAr ? 'معمل' : 'Lab'}</span>
+                                          ) : null}
+                                          {subj.pivot?.type === 'elective' ? (
+                                            <span className="border-coral/40 text-coral border px-2 py-0.5">{isAr ? 'اختياري' : 'Elective'}</span>
+                                          ) : null}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                    ) : null}
                   </article>
                 );
               })}
@@ -392,9 +492,9 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
           >
             <div className="space-y-8">
               {objectives.length > 0 ? (
-                <div className="bg-line border-line grid gap-px border sm:grid-cols-2">
+                <div className={cn('grid gap-4', objectives.length === 3 ? 'site-md:grid-cols-3' : 'sm:grid-cols-2')}>
                   {objectives.map((objective, index) => (
-                    <div key={objective} className="flex items-start gap-4 bg-white p-5">
+                    <div key={objective} className="border-line flex items-start gap-4 border bg-white p-5">
                       <span className="font-site-latin text-coral pt-0.5 text-[11px] font-bold" dir="ltr">
                         {pad(index + 1)}
                       </span>
@@ -454,6 +554,37 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
           </InnerSection>
         ) : null}
 
+        {!hideInstructorNames && faculty.length > 0 ? (
+          <InnerSection
+            tone="cream"
+            kicker={isAr ? 'هيئة التدريس' : 'Faculty'}
+            title={isAr ? 'أساتذة القسم' : 'Department faculty'}
+            lead={isAr ? `${faculty.length} عضو هيئة تدريس في هذا القسم` : `${faculty.length} faculty members in this department`}
+          >
+            <div className={cn('grid gap-4', faculty.length <= 2 ? 'site-md:grid-cols-2' : faculty.length === 4 ? 'site-md:grid-cols-2' : 'site-md:grid-cols-2 site-lg:grid-cols-3')}>
+              {faculty.map((member) => (
+                <article key={member.id} className="border-line border bg-white p-5">
+                  <div className="flex items-start gap-3">
+                    <span className="bg-ink font-site-latin grid size-9 shrink-0 place-items-center rounded-full text-[12px] font-bold text-white">
+                      {(member.name || 'F').charAt(0)}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-ink m-0 text-[15px] leading-snug font-semibold">
+                        {member.academic_rank ? `${member.academic_rank} ` : ''}
+                        {member.name}
+                      </h3>
+                      {member.specialization ? (
+                        <p className="text-teal-dark m-0 mt-1 text-[12px] leading-relaxed font-medium">{member.specialization}</p>
+                      ) : null}
+                    </div>
+                  </div>
+                  {member.qualification ? <p className="text-ink-muted m-0 mt-3 text-[11px]">{member.qualification}</p> : null}
+                </article>
+              ))}
+            </div>
+          </InnerSection>
+        ) : null}
+
         {otherDepartments.length > 0 ? (
           <InnerSection
             tone="cream"
@@ -470,7 +601,7 @@ export default function DepartmentShowPage({ department, otherDepartments = [] }
                   <Link
                     key={other.id}
                     href={otherHref}
-                    className="group border-line hover:border-ink/30 border bg-white p-5 transition-[transform,border-color] duration-300 motion-safe:hover:-translate-y-[4px]"
+                    className="group border-line hover:border-line-strong hover:shadow-[var(--shadow-card-hover)] border bg-white p-5 shadow-[var(--shadow-card-subtle)] transition-[transform,box-shadow,border-color] duration-300 motion-safe:hover:-translate-y-[3px]"
                   >
                     {otherImage ? <img src={otherImage} alt={otherName} className="border-line mb-4 h-[120px] w-full border object-cover" /> : null}
                     <h3 className="text-ink m-0 text-[17px] leading-snug font-semibold tracking-[-0.03em]">{otherName}</h3>

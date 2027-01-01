@@ -11,6 +11,7 @@ use App\Models\CmsDocumentType;
 use App\Models\CmsFacility;
 use App\Models\CmsPartner;
 use App\Models\CmsProgram;
+use App\Models\CmsResource;
 use App\Models\CmsSchedule;
 use App\Models\CmsStudent;
 use App\Models\CmsTeacher;
@@ -18,6 +19,7 @@ use App\Models\Faq;
 use App\Models\Lead;
 use App\Models\SiteSetting;
 use App\Models\Testimonial;
+use App\Services\CmsAcademicSettingsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -56,6 +58,16 @@ class SiteController extends Controller
             ? CmsFacility::where('is_active', true)->get(['id', 'department_id', 'type', 'name', 'code', 'capacity', 'description'])
             : [];
 
+        $activities = Schema::hasTable('cms_activities')
+            ? CmsActivity::query()
+                ->with('department:id,name,name_en')
+                ->where('is_public', true)
+                ->where('starts_at', '>=', now()->startOfDay())
+                ->orderBy('starts_at')
+                ->limit(4)
+                ->get(['id', 'department_id', 'title', 'type', 'description', 'location', 'starts_at', 'ends_at'])
+            : [];
+
         return Inertia::render('welcome', [
             'banners' => $banners,
             'departments' => $departments,
@@ -65,6 +77,7 @@ class SiteController extends Controller
             'stats' => $stats,
             'partners' => $partners,
             'facilities' => $facilities,
+            'activities' => $activities,
         ]);
     }
 
@@ -115,7 +128,9 @@ class SiteController extends Controller
         $with = [
             'levels',
             $hideInstructorNames ? 'head:id' : 'head:id,name,academic_rank',
-            'programs' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order'),
+            'programs' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')->with([
+                'subjects' => fn ($sq) => $sq->where('cms_subjects.is_active', true)->orderBy('cms_program_subject.study_year')->orderBy('cms_subjects.semester')->orderBy('cms_subjects.code'),
+            ]),
         ];
 
         if (Schema::hasTable('cms_facilities')) {
@@ -136,6 +151,18 @@ class SiteController extends Controller
             })
             ->firstOrFail();
 
+        $faculty = [];
+        if (! $hideInstructorNames) {
+            $faculty = CmsTeacher::query()
+                ->where('status', 'active')
+                ->where(function ($q) use ($record) {
+                    $q->where('department_id', $record->id)
+                        ->orWhereHas('schedules.subject', fn ($sq) => $sq->where('department_id', $record->id));
+                })
+                ->orderBy('name')
+                ->get(['id', 'name', 'academic_rank', 'specialization', 'qualification', 'email']);
+        }
+
         $otherDepartments = CmsDepartment::query()
             ->where('is_active', true)
             ->where('id', '!=', $record->id)
@@ -147,6 +174,7 @@ class SiteController extends Controller
 
         return Inertia::render('site/departments/show', [
             'department' => $record,
+            'faculty' => $faculty,
             'otherDepartments' => $otherDepartments,
         ]);
     }
@@ -201,11 +229,66 @@ class SiteController extends Controller
         $activities = Schema::hasTable('cms_activities')
             ? CmsActivity::where('is_public', true)->orderBy('starts_at')->limit(6)->get(['id', 'title', 'type', 'description', 'location', 'starts_at'])
             : [];
+        $partners = Schema::hasTable('cms_partners')
+            ? CmsPartner::where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_en', 'type', 'description'])
+            : [];
 
         return Inertia::render('site/about', [
             'testimonials' => $testimonials,
             'aboutContent' => $aboutContent,
             'activities' => $activities,
+            'partners' => $partners,
+        ]);
+    }
+
+    public function events(CmsAcademicSettingsService $academicSettings): Response
+    {
+        $activities = Schema::hasTable('cms_activities')
+            ? CmsActivity::query()
+                ->with('department:id,name,name_en,slug')
+                ->where('is_public', true)
+                ->orderBy('starts_at')
+                ->get(['id', 'department_id', 'title', 'type', 'description', 'location', 'starts_at', 'ends_at'])
+            : [];
+
+        $settings = $academicSettings->settings();
+
+        return Inertia::render('site/events', [
+            'activities' => $activities,
+            'calendar' => [
+                'academic_year' => $settings['academic_year'],
+                'current_semester' => $settings['current_semester'],
+                'admission_is_open' => $settings['admission_is_open'],
+                'admission_opens_at' => $settings['admission_opens_at'],
+                'admission_closes_at' => $settings['admission_closes_at'],
+                'registration_starts_at' => $settings['registration_starts_at'],
+                'registration_ends_at' => $settings['registration_ends_at'],
+                'add_drop_deadline' => $settings['add_drop_deadline'],
+                'classes_start_at' => $settings['classes_start_at'] ?? null,
+                'classes_end_at' => $settings['classes_end_at'] ?? null,
+                'midterm_starts_at' => $settings['midterm_starts_at'] ?? null,
+                'final_exams_start_at' => $settings['final_exams_start_at'] ?? null,
+                'grades_due_at' => $settings['grades_due_at'] ?? null,
+            ],
+        ]);
+    }
+
+    public function library(): Response
+    {
+        $resources = Schema::hasTable('cms_resources')
+            ? CmsResource::query()
+                ->with(['department:id,name,name_en', 'subject:id,code,name,name_en'])
+                ->orderBy('title')
+                ->get(['id', 'department_id', 'subject_id', 'type', 'title', 'author', 'isbn', 'url', 'is_digital', 'is_required', 'copies_available'])
+            : [];
+
+        $departments = CmsDepartment::where('is_active', true)
+            ->orderBy('sort_order')
+            ->get(['id', 'name', 'name_en']);
+
+        return Inertia::render('site/library', [
+            'resources' => $resources,
+            'departments' => $departments,
         ]);
     }
 
@@ -220,7 +303,9 @@ class SiteController extends Controller
 
     public function contact(): Response
     {
-        $departments = CmsDepartment::get(['id', 'name']);
+        $departments = CmsDepartment::where('is_active', true)
+            ->orderBy('sort_order')
+            ->get(['id', 'name', 'name_en', 'slug', 'email', 'phone', 'address']);
         $faqs = Faq::where('is_published', true)->get();
 
         return Inertia::render('site/contact', [
