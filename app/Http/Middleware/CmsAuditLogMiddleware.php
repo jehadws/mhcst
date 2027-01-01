@@ -6,6 +6,7 @@ use App\Models\CmsAuditLog;
 use App\Support\SecurityHelper;
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 
 class CmsAuditLogMiddleware
@@ -33,8 +34,10 @@ class CmsAuditLogMiddleware
             return $response;
         }
 
-        $newValues = SecurityHelper::stripSensitiveRecursive(
-            $request->except(['password', 'password_confirmation', '_token', '_method'])
+        $newValues = $this->sanitizeForJson(
+            SecurityHelper::stripSensitiveRecursive(
+                $request->except(['password', 'password_confirmation', '_token', '_method'])
+            )
         );
 
         // No need to log when there's no payload (e.g. DELETE with no body;
@@ -55,5 +58,33 @@ class CmsAuditLogMiddleware
         ]);
 
         return $response;
+    }
+
+    /**
+     * Replace non-JSON-serializable values (such as uploaded files) with safe
+     * metadata so audit log writes never crash on multipart requests.
+     *
+     * @param  array<array-key, mixed>  $data
+     * @return array<array-key, mixed>
+     */
+    private function sanitizeForJson(array $data): array
+    {
+        foreach ($data as $key => $value) {
+            if ($value instanceof UploadedFile) {
+                $data[$key] = [
+                    'file' => $value->getClientOriginalName(),
+                    'size' => $value->getSize(),
+                    'mime' => $value->getClientMimeType(),
+                ];
+            } elseif ($value instanceof \SplFileInfo) {
+                $data[$key] = '[file]';
+            } elseif (is_array($value)) {
+                $data[$key] = $this->sanitizeForJson($value);
+            } elseif (is_resource($value) || (is_object($value) && ! $value instanceof \JsonSerializable)) {
+                $data[$key] = '[unserializable]';
+            }
+        }
+
+        return $data;
     }
 }
