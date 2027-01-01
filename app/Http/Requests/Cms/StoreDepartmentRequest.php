@@ -4,6 +4,7 @@ namespace App\Http\Requests\Cms;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\Rule;
 
 class StoreDepartmentRequest extends FormRequest
 {
@@ -18,7 +19,7 @@ class StoreDepartmentRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'name_en' => ['nullable', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255'],
-            'head_id' => ['nullable', 'exists:cms_teachers,id'],
+            'head_id' => ['nullable', Rule::exists('cms_teachers', 'id')->whereNull('deleted_at')->where('status', 'active')],
             'description' => ['nullable', 'string'],
             'vision' => ['nullable', 'string'],
             'mission' => ['nullable', 'string'],

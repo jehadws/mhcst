@@ -94,9 +94,11 @@ class CmsEnrollmentController extends Controller
             : null;
 
         return Inertia::render('cms/enrollments/create', [
-            'students' => CmsStudent::get(['id', 'name', 'student_no']),
-            'subjects' => CmsSubject::get(['id', 'code', 'name']),
-            'levels' => CmsLevel::with('department')->get(),
+            'students' => CmsStudent::with(['level:id,department_id,program_id,year,section'])->get(['id', 'name', 'student_no', 'level_id', 'program_id', 'status']),
+            'subjects' => CmsSubject::with(['programs' => fn ($q) => $q->select('cms_programs.id', 'cms_programs.name')->withPivot('study_year')])
+                ->where('is_active', true)
+                ->get(['id', 'department_id', 'code', 'name', 'semester', 'is_active']),
+            'levels' => CmsLevel::with(['department:id,name', 'program:id,name'])->get(),
             'initialStudentId' => $initialStudentId,
         ]);
     }
@@ -106,6 +108,7 @@ class CmsEnrollmentController extends Controller
         $this->authorize('manage', CmsEnrollment::class);
 
         $data = $request->validated();
+        unset($data['allow_exception'], $data['exception_reason']);
 
         try {
             DB::transaction(function () use ($data): void {
@@ -175,6 +178,7 @@ class CmsEnrollmentController extends Controller
         $this->authorize('manage', CmsEnrollment::class);
 
         $data = $request->validated();
+        unset($data['allow_exception'], $data['exception_reason']);
 
         foreach (['student_id', 'subject_id', 'academic_year', 'semester'] as $key) {
             if ((string) $data[$key] !== (string) $enrollment->{$key}) {
@@ -260,7 +264,40 @@ class CmsEnrollmentController extends Controller
             'semester' => ['required', 'in:first,second,summer'],
         ]);
 
-        $level = CmsLevel::with('department')->findOrFail($validated['level_id']);
+        $level = CmsLevel::with(['department', 'program'])->findOrFail($validated['level_id']);
+        $subject = CmsSubject::findOrFail($validated['subject_id']);
+
+        if (! $subject->is_active) {
+            throw ValidationException::withMessages([
+                'subject_id' => 'Inactive subjects cannot be enrolled. — لا يمكن تسجيل الطلاب في مادة غير نشطة.',
+            ]);
+        }
+
+        if ($subject->department_id !== null && (int) $subject->department_id !== (int) $level->department_id) {
+            throw ValidationException::withMessages([
+                'subject_id' => 'This subject belongs to a different department than the selected group. — هذه المادة تتبع قسماً مختلفاً عن قسم المجموعة الدراسية.',
+            ]);
+        }
+
+        if ($level->program && $level->program->subjects()->exists()) {
+            $planEntry = DB::table('cms_program_subject')
+                ->where('program_id', $level->program->id)
+                ->where('subject_id', $subject->id)
+                ->first();
+
+            if ($planEntry === null) {
+                throw ValidationException::withMessages([
+                    'subject_id' => 'This subject is not part of this group\'s program study plan. — هذه المادة غير مدرجة ضمن الخطة الدراسية لبرنامج هذه المجموعة.',
+                ]);
+            }
+
+            if ($planEntry->study_year !== null && (int) $planEntry->study_year !== (int) $level->year) {
+                throw ValidationException::withMessages([
+                    'subject_id' => "Year mismatch: this subject is for Year {$planEntry->study_year}, while the group is Year {$level->year}. — تعارض في السنة الدراسية: المادة مقررة للسنة {$planEntry->study_year} بينما المجموعة في السنة {$level->year}.",
+                ]);
+            }
+        }
+
         $capacity = max(0, (int) ($level->capacity ?? 0));
         $subjectId = (int) $validated['subject_id'];
         $academicYear = (string) $validated['academic_year'];

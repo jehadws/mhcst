@@ -4,6 +4,7 @@ namespace App\Http\Requests\Cms;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class StoreSubjectRequest extends FormRequest
 {
@@ -31,5 +32,29 @@ class StoreSubjectRequest extends FormRequest
             'is_active' => ['nullable', 'boolean'],
             'description' => ['nullable', 'string'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty() || ! $this->has('practical_hours')) {
+                return;
+            }
+
+            $practicalHours = (int) ($this->input('practical_hours') ?? 0);
+            $hasLab = $this->boolean('has_lab');
+
+            if ($hasLab && $practicalHours === 0) {
+                $validator->errors()->add(
+                    'practical_hours',
+                    'A subject with a lab must have at least 1 practical hour. — المادة التي تحتوي على معمل يجب أن يكون لها ساعة عملية واحدة على الأقل.'
+                );
+            } elseif (! $hasLab && $practicalHours > 0) {
+                $validator->errors()->add(
+                    'practical_hours',
+                    'A theoretical-only subject cannot have practical hours. — المادة النظرية فقط لا يمكن أن تحتوي على ساعات عملية.'
+                );
+            }
+        });
     }
 }
