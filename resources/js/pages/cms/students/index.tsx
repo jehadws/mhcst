@@ -40,8 +40,16 @@ export default function StudentsIndex({
   const [deleteItem, setDeleteItem] = useState<CmsStudent | null>(null);
 
   const setFilter = (patch: Filters) => {
-    router.get('/cms/students', { ...filters, ...patch }, { preserveState: true });
+    const next: Filters = { ...filters, ...patch };
+    if ('program_id' in patch && patch.program_id !== filters.program_id) {
+      next.level_id = undefined;
+    }
+    router.get('/cms/students', next, { preserveState: true });
   };
+
+  const visibleLevels = filters.program_id
+    ? levels.filter((level) => !level.program_id || String(level.program_id) === String(filters.program_id))
+    : levels;
 
   const search: FormEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
@@ -152,7 +160,7 @@ export default function StudentsIndex({
             onChange={(e) => setFilter({ level_id: e.target.value || undefined })}
           >
             <option value="">{c.students.allLevels}</option>
-            {levels.map((level) => (
+            {visibleLevels.map((level) => (
               <option key={level.id} value={level.id}>
                 {c.students.levelOption
                   .replace('{department}', level.department?.name ?? '—')
@@ -170,6 +178,7 @@ export default function StudentsIndex({
                 <th className="p-4 text-start font-semibold">{c.students.studentNo}</th>
                 <th className="p-4 text-start font-semibold">{c.common.name}</th>
                 <th className="p-4 text-start font-semibold">{c.students.departmentSection}</th>
+                <th className="p-4 text-start font-semibold">{c.nav.enrollments}</th>
                 <th className="p-4 text-start font-semibold">{c.students.enrollmentDate}</th>
                 <th className="p-4 text-start font-semibold">{c.common.status}</th>
                 <th className="p-4 text-end font-semibold">{c.common.actions}</th>
@@ -178,27 +187,55 @@ export default function StudentsIndex({
             <tbody className="divide-border divide-y">
               {students.data.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-muted-foreground px-6 py-10 text-center">
+                  <td colSpan={7} className="text-muted-foreground px-6 py-10 text-center">
                     {filters.search || filters.status || filters.level_id || filters.program_id ? c.students.emptyFiltered : c.students.empty}
                   </td>
                 </tr>
               ) : (
                 students.data.map((student) => (
                   <tr key={student.id} className="hover:bg-muted/50">
-                    <td className="text-primary p-4 font-bold tabular-nums">{student.student_no}</td>
+                    <td className="p-4 font-bold tabular-nums">
+                      <Link href={`/cms/students/${student.id}`} className="text-primary hover:underline">
+                        {student.student_no}
+                      </Link>
+                    </td>
                     <td className="p-4 font-semibold">
-                      <div>{student.name}</div>
-                      <div className="text-muted-foreground text-xs font-normal">{student.email}</div>
+                      <Link href={`/cms/students/${student.id}`} className="hover:text-primary transition-colors">
+                        {student.name}
+                      </Link>
+                      {student.email && (
+                        <div className="text-muted-foreground text-xs font-normal" dir="ltr">
+                          {student.email}
+                        </div>
+                      )}
                     </td>
                     <td className="p-4">
-                      <div>{student.level?.department?.name || '—'}</div>
-                      <div className="text-muted-foreground text-xs">
-                        {c.students.yearSection
-                          .replace('{year}', String(student.level?.year ?? ''))
-                          .replace('{section}', String(student.level?.section ?? ''))}
+                      <div className="font-medium">{student.level?.department?.name || '—'}</div>
+                      <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
+                        {student.program && (
+                          <Link href={`/cms/programs/${student.program.id}`} className="text-primary font-medium hover:underline">
+                            {ar ? student.program.name : student.program.name_en || student.program.name}
+                          </Link>
+                        )}
+                        {student.program && <span aria-hidden="true">·</span>}
+                        <span>
+                          {c.students.yearSection
+                            .replace('{year}', String(student.level?.year ?? ''))
+                            .replace('{section}', String(student.level?.section ?? ''))}
+                        </span>
                       </div>
                     </td>
-                    <td className="p-4">{student.enrollment_date ? new Date(student.enrollment_date).toLocaleDateString('ar-LY') : '—'}</td>
+                    <td className="p-4">
+                      <Link
+                        href={`/cms/students/${student.id}`}
+                        className="bg-muted hover:bg-primary/10 hover:text-primary inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums transition-colors"
+                      >
+                        {student.enrollments_count ?? 0}
+                      </Link>
+                    </td>
+                    <td className="p-4 text-xs tabular-nums">
+                      {student.enrollment_date ? new Date(student.enrollment_date).toLocaleDateString(ar ? 'ar-LY' : 'en-GB') : '—'}
+                    </td>
                     <td className="p-4">{statusBadge(student.status)}</td>
                     <td className="p-4 text-end">
                       <div className="flex items-center justify-end gap-2">

@@ -208,8 +208,8 @@ export default function ApplicationsIndex({
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title={t.title} />
       <div className="flex flex-col gap-6 p-4 sm:p-6">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-display text-2xl leading-snug font-extrabold sm:text-3xl">{t.title}</h1>
+        <div className="flex flex-col gap-1">
+          <h1 className="font-display text-2xl leading-snug font-extrabold sm:text-3xl ltr:tracking-tight rtl:tracking-normal">{t.title}</h1>
           <p className="text-muted-foreground text-sm">{t.subtitle}</p>
         </div>
 
@@ -257,44 +257,51 @@ export default function ApplicationsIndex({
 
         {/* Status filter tabs */}
         <div className="flex flex-wrap items-center gap-2">
-          {tabs.map((tab) => (
-            <button
-              key={tab.label}
-              type="button"
-              onClick={() => statusFilter(tab.status)}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                (filters.status ?? undefined) === tab.status
-                  ? 'bg-primary text-primary-foreground shadow-md'
-                  : 'bg-card text-muted-foreground hover:border-primary/40 border'
-              }`}
-            >
-              {tab.label}
-              <span className="rounded-full bg-black/10 px-1.5 text-xs tabular-nums dark:bg-white/10">{tab.count}</span>
-            </button>
-          ))}
+          {tabs.map((tab) => {
+            const active = (filters.status ?? undefined) === tab.status;
+            return (
+              <button
+                key={tab.label}
+                type="button"
+                onClick={() => statusFilter(tab.status)}
+                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+                  active ? 'bg-primary text-primary-foreground shadow-xs' : 'bg-card text-muted-foreground hover:border-primary/40 border'
+                }`}
+              >
+                {tab.label}
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums ${
+                    active ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-muted text-foreground/70'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
 
           <form onSubmit={search} className="relative ms-auto w-full sm:w-72">
-            <Search className="text-muted-foreground absolute start-3 top-1/2 size-4 -translate-y-1/2" />
-            <Input name="search" defaultValue={filters.search} placeholder={t.search} className="ps-9" />
+            <Search className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2" />
+            <Input name="search" defaultValue={filters.search} placeholder={t.search} className="bg-card ps-9 shadow-none" />
           </form>
         </div>
 
-        <div className="bg-card overflow-x-auto rounded-xl border shadow-sm">
+        <div className="bg-card overflow-x-auto rounded-2xl border shadow-xs">
           <table className="w-full text-start text-sm">
-            <thead className="bg-muted text-muted-foreground border-b">
+            <thead className="bg-muted/50 text-muted-foreground border-b">
               <tr>
                 <th className="w-10 p-4">
                   <Checkbox checked={allActionableSelected} disabled={actionableIds.length === 0} onCheckedChange={toggleSelectAllActionable} />
                 </th>
-                <th className="p-4 text-start font-semibold">{t.applicant}</th>
-                <th className="p-4 text-start font-semibold">{t.contact}</th>
-                <th className="p-4 text-start font-semibold">{t.department}</th>
-                <th className="p-4 text-start font-semibold">{t.submitted}</th>
-                <th className="p-4 text-start font-semibold">{c.common.status}</th>
-                <th className="p-4 text-start font-semibold">{c.common.actions}</th>
+                <th className="p-4 text-start text-xs font-semibold">{t.applicant}</th>
+                <th className="p-4 text-start text-xs font-semibold">{t.contact}</th>
+                <th className="p-4 text-start text-xs font-semibold">{t.department}</th>
+                <th className="p-4 text-start text-xs font-semibold">{t.submitted}</th>
+                <th className="p-4 text-start text-xs font-semibold">{c.common.status}</th>
+                <th className="p-4 text-start text-xs font-semibold">{c.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-border divide-y">
+            <tbody className="divide-border/70 divide-y">
               {applications.data.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="text-muted-foreground px-6 py-10 text-center">

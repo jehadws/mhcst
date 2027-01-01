@@ -30,7 +30,7 @@ class CmsLevelController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = CmsLevel::with(['department', 'program'])->withCount('students');
+        $query = CmsLevel::with(['department:id,name,name_en', 'program:id,name,name_en'])->withCount('students');
 
         if ($request->filled('department_id')) {
             $query->where('department_id', $request->department_id);
@@ -45,8 +45,16 @@ class CmsLevelController extends Controller
         }
 
         return Inertia::render('cms/levels/index', [
-            'levels' => $query->latest()->paginate(15)->withQueryString(),
-            'departments' => CmsDepartment::get(['id', 'name']),
+            'levels' => $query
+                ->orderBy('department_id')
+                ->orderByRaw('CASE WHEN program_id IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('program_id')
+                ->orderBy('semester_number')
+                ->orderBy('year')
+                ->orderBy('section')
+                ->paginate(15)
+                ->withQueryString(),
+            'departments' => CmsDepartment::get(['id', 'name', 'name_en']),
             'programs' => CmsProgram::orderBy('sort_order')->get(['id', 'department_id', 'name', 'name_en']),
             'filters' => $request->only('search', 'department_id', 'program_id'),
         ]);

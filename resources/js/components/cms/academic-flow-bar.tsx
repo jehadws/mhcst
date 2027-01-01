@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-export type AcademicFlowStep = 'departments' | 'programs' | 'levels' | 'students' | 'enrollments';
+export type AcademicFlowStep = 'departments' | 'programs' | 'levels' | 'subjects' | 'students' | 'enrollments';
 
 export default function AcademicFlowBar({ current }: { current: AcademicFlowStep }) {
   const { c, isRTL, locale } = useCms();
@@ -30,6 +30,12 @@ export default function AcademicFlowBar({ current }: { current: AcademicFlowStep
       hint: ar ? 'السنة والمجموعة (A/B)' : 'Year & group (A/B)',
     },
     {
+      key: 'subjects',
+      label: c.nav.subjects,
+      href: '/cms/subjects',
+      hint: ar ? 'مقررات الأقسام والخطط' : 'Department & plan courses',
+    },
+    {
       key: 'students',
       label: c.nav.students,
       href: '/cms/students',
@@ -39,7 +45,7 @@ export default function AcademicFlowBar({ current }: { current: AcademicFlowStep
       key: 'enrollments',
       label: c.nav.enrollments,
       href: '/cms/enrollments',
-      hint: ar ? 'مواد الفصل الدراسي' : 'Term courses',
+      hint: ar ? 'ربط الطالب بالمادة في الفصل' : 'Student + subject for the term',
     },
   ];
 

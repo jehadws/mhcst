@@ -27,7 +27,7 @@ class CmsSubjectController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = CmsSubject::with(['department', 'programs:id,name'])->withCount('enrollments');
+        $query = CmsSubject::with(['department:id,name,name_en', 'programs:id,name,name_en'])->withCount('enrollments');
 
         if ($request->filled('department_id')) {
             if ($request->department_id === 'shared') {

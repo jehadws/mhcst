@@ -22,7 +22,7 @@ class CmsTeacherController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = CmsTeacher::with(['user', 'department:id,name'])->withCount('schedules');
+        $query = CmsTeacher::with(['user', 'department:id,name,name_en'])->withCount('schedules');
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
@@ -36,10 +36,14 @@ class CmsTeacherController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->filled('department_id')) {
+            $query->where('department_id', $request->department_id);
+        }
+
         return Inertia::render('cms/teachers/index', [
             'teachers' => $query->latest()->paginate(15)->withQueryString(),
             'departments' => CmsDepartment::get(['id', 'name']),
-            'filters' => $request->only('search', 'status'),
+            'filters' => $request->only('search', 'status', 'department_id'),
         ]);
     }
 

@@ -6,7 +6,7 @@ import { useCms } from '@/hooks/use-cms';
 import AppLayout from '@/layouts/app-layout';
 import { cmsBreadcrumbs } from '@/lib/cms-helpers';
 import { BreadcrumbItem, PaginatedData } from '@/types';
-import { CmsTeacher } from '@/types/cms';
+import { CmsDepartment, CmsTeacher } from '@/types/cms';
 import { Head, Link, router } from '@inertiajs/react';
 import { Edit, Plus, Search, Trash2 } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
@@ -14,10 +14,20 @@ import { FormEventHandler, useState } from 'react';
 interface Filters {
   search?: string;
   status?: string;
+  department_id?: string;
 }
 
-export default function TeachersIndex({ teachers, filters }: { teachers: PaginatedData<CmsTeacher>; filters: Filters }) {
-  const { c } = useCms();
+export default function TeachersIndex({
+  teachers,
+  departments = [],
+  filters,
+}: {
+  teachers: PaginatedData<CmsTeacher>;
+  departments?: CmsDepartment[];
+  filters: Filters;
+}) {
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [{ label: c.nav.teachers, href: '/cms/teachers' }]);
 
@@ -74,6 +84,18 @@ export default function TeachersIndex({ teachers, filters }: { teachers: Paginat
           </form>
           <select
             className="bg-background rounded-lg border px-3 py-2 text-sm"
+            value={filters.department_id ?? ''}
+            onChange={(e) => applyFilter('department_id', e.target.value)}
+          >
+            <option value="">{c.levels.allDepartments}</option>
+            {departments.map((dept) => (
+              <option key={dept.id} value={dept.id}>
+                {dept.name}
+              </option>
+            ))}
+          </select>
+          <select
+            className="bg-background rounded-lg border px-3 py-2 text-sm"
             value={filters.status ?? ''}
             onChange={(e) => applyFilter('status', e.target.value)}
           >
@@ -91,6 +113,7 @@ export default function TeachersIndex({ teachers, filters }: { teachers: Paginat
             <thead className="bg-muted text-muted-foreground border-b">
               <tr>
                 <th className="p-4 text-start font-semibold">{c.common.teacher}</th>
+                <th className="p-4 text-start font-semibold">{c.common.department}</th>
                 <th className="p-4 text-start font-semibold">{c.teachers.specialization}</th>
                 <th className="p-4 text-start font-semibold">{c.teachers.qualification}</th>
                 <th className="p-4 text-start font-semibold">{c.common.status}</th>
@@ -101,7 +124,7 @@ export default function TeachersIndex({ teachers, filters }: { teachers: Paginat
             <tbody className="divide-border divide-y">
               {teachers.data.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-muted-foreground px-6 py-10 text-center">
+                  <td colSpan={7} className="text-muted-foreground px-6 py-10 text-center">
                     {c.teachers.empty}
                   </td>
                 </tr>
@@ -111,6 +134,15 @@ export default function TeachersIndex({ teachers, filters }: { teachers: Paginat
                     <td className="p-4 font-semibold">
                       <div>{teacher.name}</div>
                       <div className="text-muted-foreground text-xs font-normal">{teacher.email}</div>
+                    </td>
+                    <td className="p-4 text-xs font-medium">
+                      {teacher.department ? (
+                        <Link href={`/cms/programs?department_id=${teacher.department.id}`} className="text-primary hover:underline">
+                          {ar ? teacher.department.name : teacher.department.name_en || teacher.department.name}
+                        </Link>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
                     </td>
                     <td className="p-4">{teacher.specialization || c.common.notSpecified}</td>
                     <td className="p-4">{teacher.qualification || c.common.notSpecified}</td>

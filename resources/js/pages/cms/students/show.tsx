@@ -9,7 +9,8 @@ import { Head, Link } from '@inertiajs/react';
 import { Award, Edit, FileSpreadsheet, IdCard, Plus, ReceiptText } from 'lucide-react';
 
 export default function StudentShow({ student }: { student: CmsStudent }) {
-  const { c, canManage } = useCms();
+  const { c, canManage, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [
     { label: c.nav.students, href: '/cms/students' },
@@ -68,14 +69,31 @@ export default function StudentShow({ student }: { student: CmsStudent }) {
                 <span className="text-muted-foreground">{c.student.department}</span>
                 <span className="font-semibold">{student.level?.department?.name}</span>
               </div>
+              {student.program && (
+                <div className="flex justify-between border-b py-1">
+                  <span className="text-muted-foreground">{c.levels.program}</span>
+                  <Link href={`/cms/programs/${student.program.id}`} className="text-primary font-semibold hover:underline">
+                    {ar ? student.program.name : student.program.name_en || student.program.name}
+                  </Link>
+                </div>
+              )}
               <div className="flex justify-between border-b py-1">
                 <span className="text-muted-foreground">{c.student.yearSection}</span>
-                <span className="font-semibold">
+                <Link
+                  href={`/cms/levels?department_id=${student.level?.department_id ?? ''}`}
+                  className="hover:text-primary font-semibold transition-colors"
+                >
                   {c.student.yearSectionValue
                     .replace('{year}', String(student.level?.year ?? ''))
                     .replace('{section}', String(student.level?.section ?? ''))}
-                </span>
+                </Link>
               </div>
+              {student.advisor && (
+                <div className="flex justify-between border-b py-1">
+                  <span className="text-muted-foreground">{ar ? 'المرشد الأكاديمي' : 'Academic advisor'}</span>
+                  <span className="font-semibold">{student.advisor.name}</span>
+                </div>
+              )}
               <div className="flex justify-between border-b py-1">
                 <span className="text-muted-foreground">{c.common.email}:</span>
                 <span className="font-semibold">{student.email || '—'}</span>

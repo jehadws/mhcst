@@ -39,7 +39,7 @@ class CmsStudentController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = CmsStudent::with(['level.department', 'program:id,name', 'advisor:id,name', 'user'])->withCount('enrollments');
+        $query = CmsStudent::with(['level.department', 'program:id,name,name_en', 'advisor:id,name', 'user'])->withCount('enrollments');
         $this->cmsAuth->scopeStudentsForUser($query, auth()->user());
 
         if ($request->filled('level_id')) {
@@ -182,7 +182,7 @@ class CmsStudentController extends Controller
 
     public function idCard(CmsStudent $student)
     {
-        $student->load('level.department');
+        $student->load(['level.department', 'program:id,name,name_en,degree_title,degree_title_en']);
 
         $logoUrl = SiteLogo::url(SiteSetting::get('site_logo'));
 

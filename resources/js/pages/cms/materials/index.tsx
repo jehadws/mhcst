@@ -153,7 +153,7 @@ export default function MaterialsIndex({
       <div className="flex flex-col gap-6 p-4 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="font-display text-2xl leading-snug font-extrabold tracking-tight sm:text-3xl">{pageTitle}</h1>
+            <h1 className="font-display text-2xl leading-snug font-extrabold sm:text-3xl ltr:tracking-tight rtl:tracking-normal">{pageTitle}</h1>
             <p className="text-muted-foreground text-sm">
               {ar
                 ? 'ارفع ملفات المحاضرات والروابط وانشر الإعلانات لطلاب المواد المسندة إليك.'
@@ -349,7 +349,9 @@ export default function MaterialsIndex({
                           <p className="font-semibold">{item.title}</p>
                           {item.description && <p className="text-muted-foreground text-xs">{item.description}</p>}
                           <p className="text-muted-foreground text-xs">
-                            {item.type === 'file' ? `${item.file_name ?? ''} ${item.file_size ? `· ${formatBytes(item.file_size)}` : ''}` : item.external_url}
+                            {item.type === 'file'
+                              ? `${item.file_name ?? ''} ${item.file_size ? `· ${formatBytes(item.file_size)}` : ''}`
+                              : item.external_url}
                           </p>
                         </div>
 
@@ -493,7 +495,7 @@ export default function MaterialsIndex({
                             <span className="text-muted-foreground text-xs">{item.created_at.slice(0, 10)}</span>
                           </div>
                           <p className="font-semibold">{item.title}</p>
-                          <p className="text-muted-foreground whitespace-pre-line text-sm">{item.body}</p>
+                          <p className="text-muted-foreground text-sm whitespace-pre-line">{item.body}</p>
                         </div>
 
                         <div className="flex shrink-0 items-center gap-1.5">

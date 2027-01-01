@@ -1,3 +1,4 @@
+import AcademicFlowBar from '@/components/cms/academic-flow-bar';
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
 import CmsPagination from '@/components/cms/cms-pagination';
 import ConfirmationDialog from '@/components/confirmation-dialog';
@@ -27,7 +28,8 @@ export default function SubjectsIndex({
   departments: CmsDepartment[];
   filters: Filters;
 }) {
-  const { c } = useCms();
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [{ label: c.nav.subjects, href: '/cms/subjects' }]);
 
@@ -66,6 +68,8 @@ export default function SubjectsIndex({
           </Button>
         </div>
 
+        <AcademicFlowBar current="subjects" />
+
         <div className="flex flex-wrap items-center gap-2">
           <form onSubmit={search} className="relative w-full sm:w-72">
             <Search className="text-muted-foreground absolute start-3 top-1/2 size-4 -translate-y-1/2" />
@@ -77,6 +81,7 @@ export default function SubjectsIndex({
             onChange={(e) => applyFilter('department_id', e.target.value)}
           >
             <option value="">{c.subjects.allDepartments}</option>
+            <option value="shared">{ar ? 'مواد عامة / مشتركة' : 'Shared (all departments)'}</option>
             {departments.map((dept) => (
               <option key={dept.id} value={dept.id}>
                 {dept.name}
@@ -104,8 +109,10 @@ export default function SubjectsIndex({
                 <th className="p-4 text-start font-semibold">{c.subjects.code}</th>
                 <th className="p-4 text-start font-semibold">{c.subjects.name}</th>
                 <th className="p-4 text-start font-semibold">{c.common.department}</th>
+                <th className="p-4 text-start font-semibold">{c.nav.programs}</th>
                 <th className="p-4 text-start font-semibold">{c.subjects.credits}</th>
                 <th className="p-4 text-start font-semibold">{c.subjects.semester}</th>
+                <th className="p-4 text-start font-semibold">{c.nav.enrollments}</th>
                 <th className="p-4 text-start font-semibold">{c.subjects.hasLab}</th>
                 <th className="p-4 text-end font-semibold">{c.common.actions}</th>
               </tr>
@@ -113,20 +120,62 @@ export default function SubjectsIndex({
             <tbody className="divide-border divide-y">
               {subjects.data.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-muted-foreground px-6 py-10 text-center">
+                  <td colSpan={9} className="text-muted-foreground px-6 py-10 text-center">
                     {c.subjects.empty}
                   </td>
                 </tr>
               ) : (
                 subjects.data.map((subj) => (
                   <tr key={subj.id} className="hover:bg-muted/50">
-                    <td className="p-4 font-bold tabular-nums">{subj.code}</td>
-                    <td className="p-4 font-semibold">{subj.name}</td>
-                    <td className="p-4">{subj.department?.name || '—'}</td>
+                    <td className="p-4 font-bold tabular-nums" dir="ltr">
+                      {subj.code}
+                    </td>
+                    <td className="p-4 font-semibold">
+                      <div>{subj.name}</div>
+                      {subj.name_en && (
+                        <div className="text-muted-foreground text-xs font-normal" dir="ltr">
+                          {subj.name_en}
+                        </div>
+                      )}
+                    </td>
+                    <td className="p-4 text-xs font-medium">
+                      {subj.department ? (
+                        <Link href={`/cms/programs?department_id=${subj.department.id}`} className="text-primary hover:underline">
+                          {ar ? subj.department.name : subj.department.name_en || subj.department.name}
+                        </Link>
+                      ) : (
+                        <span className="bg-muted text-muted-foreground rounded-full px-2 py-0.5">{ar ? 'عامة' : 'Shared'}</span>
+                      )}
+                    </td>
                     <td className="p-4">
+                      {subj.programs && subj.programs.length > 0 ? (
+                        <div className="flex flex-wrap gap-1">
+                          {subj.programs.map((program) => (
+                            <Link
+                              key={program.id}
+                              href={`/cms/programs/${program.id}?tab=plan`}
+                              className="bg-primary/10 text-primary hover:bg-primary/20 rounded-full px-2 py-0.5 text-xs font-medium transition-colors"
+                            >
+                              {ar ? program.name : program.name_en || program.name}
+                            </Link>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">{ar ? 'غير مضافة لخطة' : 'Not in plan'}</span>
+                      )}
+                    </td>
+                    <td className="p-4 tabular-nums">
                       {subj.credits} {c.subjects.creditsUnit}
                     </td>
                     <td className="p-4">{semesterLabel(c, subj.semester)}</td>
+                    <td className="p-4">
+                      <Link
+                        href={`/cms/enrollments?subject_id=${subj.id}`}
+                        className="bg-muted hover:bg-primary/10 hover:text-primary inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums transition-colors"
+                      >
+                        {subj.enrollments_count ?? 0}
+                      </Link>
+                    </td>
                     <td className="p-4">
                       {subj.has_lab ? (
                         <span className="bg-info/10 text-info rounded-full px-2 py-0.5 text-xs font-semibold">{c.subjects.lab}</span>

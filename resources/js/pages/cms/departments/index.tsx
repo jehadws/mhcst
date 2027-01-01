@@ -227,10 +227,13 @@ export default function DepartmentsIndex({
                       <span>{d.viewSubjects}</span>
                       <span className="font-bold tabular-nums">{dept.subjects_count ?? 0}</span>
                     </Link>
-                    <div className="bg-muted/40 text-muted-foreground flex items-center justify-between rounded-lg px-2.5 py-2 font-medium">
+                    <Link
+                      href={`/cms/teachers?department_id=${dept.id}`}
+                      className="bg-muted/60 hover:bg-primary/10 hover:text-primary flex items-center justify-between rounded-lg px-2.5 py-2 font-medium transition-colors"
+                    >
                       <span>{d.viewTeachers}</span>
                       <span className="font-bold tabular-nums">{dept.teachers_count ?? 0}</span>
-                    </div>
+                    </Link>
                   </div>
                 </div>
 

@@ -91,6 +91,7 @@ export interface CmsLevel {
   department_id: number;
   program_id?: number | null;
   year: number;
+  semester_number?: number | null;
   section: string;
   capacity: number;
   department?: CmsDepartment;
@@ -205,6 +206,7 @@ export interface CmsSchedule {
   subject?: CmsSubject;
   teacher?: CmsTeacher;
   level?: CmsLevel;
+  facility?: CmsFacility | null;
 }
 
 export interface WorkbenchOverCapacityRow {

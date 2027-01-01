@@ -4,19 +4,45 @@ import { useCms } from '@/hooks/use-cms';
 import AppLayout from '@/layouts/app-layout';
 import { cmsBreadcrumbs, dayLabel } from '@/lib/cms-helpers';
 import { BreadcrumbItem } from '@/types';
-import { CmsSchedule } from '@/types/cms';
+import { CmsLevel, CmsSchedule, CmsTeacher } from '@/types/cms';
 import { Head, Link, router } from '@inertiajs/react';
-import { Calendar, Edit, Plus, Trash2 } from 'lucide-react';
+import { Calendar, Edit, Eye, Plus, Printer, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 
 const DAY_KEYS = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday'] as const;
 
-export default function SchedulesIndex({ schedules }: { schedules: CmsSchedule[] }) {
-  const { c, canManage } = useCms();
+interface ScheduleFilters {
+  level_id?: string;
+  teacher_id?: string;
+  day?: string;
+}
+
+export default function SchedulesIndex({
+  schedules,
+  levels = [],
+  teachers = [],
+  filters = {},
+}: {
+  schedules: CmsSchedule[];
+  levels?: CmsLevel[];
+  teachers?: CmsTeacher[];
+  filters?: ScheduleFilters;
+}) {
+  const { c, canManage, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [{ label: c.nav.schedules, href: '/cms/schedules' }]);
 
   const [deleteItem, setDeleteItem] = useState<CmsSchedule | null>(null);
+
+  const applyFilter = (key: keyof ScheduleFilters, value: string) => {
+    router.get('/cms/schedules', { ...filters, [key]: value || undefined }, { preserveState: true, preserveScroll: true });
+  };
+
+  const hasFilters = !!(filters.level_id || filters.teacher_id || filters.day);
+  const visibleDays = filters.day ? DAY_KEYS.filter((d) => d === filters.day) : DAY_KEYS;
+
+  const formatTime = (time?: string | null) => (time ? time.slice(0, 5) : '—');
 
   const handleDelete = () => {
     if (!deleteItem) return;
@@ -43,8 +69,58 @@ export default function SchedulesIndex({ schedules }: { schedules: CmsSchedule[]
           )}
         </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            className="bg-background rounded-lg border px-3 py-2 text-sm"
+            value={filters.level_id ?? ''}
+            onChange={(e) => applyFilter('level_id', e.target.value)}
+          >
+            <option value="">{c.students.allLevels}</option>
+            {levels.map((lvl) => (
+              <option key={lvl.id} value={lvl.id}>
+                {c.students.levelOption
+                  .replace('{department}', lvl.department?.name ?? '—')
+                  .replace('{year}', String(lvl.year))
+                  .replace('{section}', lvl.section)}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="bg-background rounded-lg border px-3 py-2 text-sm"
+            value={filters.teacher_id ?? ''}
+            onChange={(e) => applyFilter('teacher_id', e.target.value)}
+          >
+            <option value="">{ar ? 'كل الأساتذة' : 'All teachers'}</option>
+            {teachers.map((teacher) => (
+              <option key={teacher.id} value={teacher.id}>
+                {teacher.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="bg-background rounded-lg border px-3 py-2 text-sm"
+            value={filters.day ?? ''}
+            onChange={(e) => applyFilter('day', e.target.value)}
+          >
+            <option value="">{ar ? 'كل الأيام' : 'All days'}</option>
+            {DAY_KEYS.map((dayKey) => (
+              <option key={dayKey} value={dayKey}>
+                {dayLabel(c, dayKey)}
+              </option>
+            ))}
+          </select>
+
+          {hasFilters && (
+            <Button variant="ghost" size="sm" onClick={() => router.get('/cms/schedules', {}, { preserveState: true })} className="gap-1">
+              <X className="h-3.5 w-3.5" /> {ar ? 'مسح' : 'Clear'}
+            </Button>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {DAY_KEYS.map((dayKey) => {
+          {visibleDays.map((dayKey) => {
             const daySchedules = schedules.filter((s) => s.day === dayKey);
             const dayName = dayLabel(c, dayKey);
 
@@ -63,33 +139,64 @@ export default function SchedulesIndex({ schedules }: { schedules: CmsSchedule[]
                   <p className="text-muted-foreground py-6 text-center text-xs">{c.schedules.noLectures}</p>
                 ) : (
                   daySchedules.map((s) => (
-                    <div key={s.id} className="bg-muted/50 group relative rounded-xl border p-3">
-                      {canManage && (
-                        <div className="absolute end-2 top-2 flex gap-1 opacity-0 transition group-hover:opacity-100">
-                          <Link href={`/cms/schedules/${s.id}/edit`} className="text-muted-foreground hover:text-primary p-1">
-                            <Edit className="h-3.5 w-3.5" />
+                    <div key={s.id} className="bg-muted/40 hover:border-primary/40 flex flex-col rounded-xl border p-3 transition-colors">
+                      <div className="flex items-start justify-between gap-2">
+                        <Link href={`/cms/schedules/${s.id}`} className="text-primary text-sm leading-snug font-bold hover:underline">
+                          {s.subject?.name}
+                        </Link>
+                        <div className="flex shrink-0 items-center gap-0.5">
+                          <Link
+                            href={`/cms/schedules/${s.id}`}
+                            title={ar ? 'عرض التفاصيل' : 'Details'}
+                            className="text-muted-foreground hover:text-primary rounded p-1"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
                           </Link>
-                          <button onClick={() => setDeleteItem(s)} className="text-muted-foreground hover:text-destructive p-1">
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                          <a
+                            href={`/cms/schedules/${s.id}/roster`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={ar ? 'طباعة كشف الطلاب' : 'Print class roster'}
+                            className="text-muted-foreground hover:text-primary rounded p-1"
+                          >
+                            <Printer className="h-3.5 w-3.5" />
+                          </a>
+                          {canManage && (
+                            <>
+                              <Link
+                                href={`/cms/schedules/${s.id}/edit`}
+                                title={c.common.edit}
+                                className="text-muted-foreground hover:text-primary rounded p-1"
+                              >
+                                <Edit className="h-3.5 w-3.5" />
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteItem(s)}
+                                title={c.common.delete}
+                                className="text-muted-foreground hover:text-destructive rounded p-1"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </>
+                          )}
                         </div>
-                      )}
-                      <div className="text-primary text-sm font-bold">{s.subject?.name}</div>
-                      <div className="text-muted-foreground mt-1 text-xs">
+                      </div>
+                      <div className="text-muted-foreground mt-1.5 text-xs">
                         {c.schedules.teacherLabel.replace('{name}', s.teacher?.name ?? c.schedules.teacherTba)}
                       </div>
-                      <div className="text-muted-foreground mt-1 text-xs">
+                      <div className="text-muted-foreground mt-0.5 text-xs">
                         {c.schedules.sectionLabel
                           .replace('{department}', s.level?.department?.name ?? '')
                           .replace('{year}', String(s.level?.year ?? ''))
                           .replace('{section}', String(s.level?.section ?? ''))}
                       </div>
-                      <div className="mt-2 flex items-center justify-between border-t pt-2 text-xs">
-                        <span className="text-foreground font-semibold">
-                          {s.start_time} - {s.end_time}
+                      <div className="mt-2.5 flex items-center justify-between border-t pt-2 text-xs">
+                        <span className="text-foreground font-semibold tabular-nums" dir="ltr">
+                          {formatTime(s.start_time)} – {formatTime(s.end_time)}
                         </span>
-                        <span className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 font-medium">
-                          {c.schedules.roomLabel.replace('{room}', s.room || '—')}
+                        <span className="bg-background text-muted-foreground rounded-full border px-2 py-0.5 font-medium">
+                          {c.schedules.roomLabel.replace('{room}', s.facility?.name || s.room || '—')}
                         </span>
                       </div>
                     </div>
