@@ -19,10 +19,11 @@ export function SiteHeader() {
   const links = [
     { href: '/about', label: t.nav.about },
     { href: '/departments', label: locale === 'ar' ? 'الأقسام والبرامج' : 'Departments' },
-    { href: '/student/register', label: locale === 'ar' ? 'القبول والتسجيل' : 'Admissions' },
-    ...(showTeachersPage && !hideInstructorNames ? [{ href: '/teachers', label: locale === 'ar' ? 'أعضاء هيئة التدريس' : 'Faculty' }] : []),
+    { href: '/events', label: locale === 'ar' ? 'الفعاليات' : 'Events' },
+    { href: '/library', label: locale === 'ar' ? 'المكتبة' : 'Library' },
+    ...(showTeachersPage && !hideInstructorNames ? [{ href: '/teachers', label: locale === 'ar' ? 'هيئة التدريس' : 'Faculty' }] : []),
     { href: '/blog-posts', label: locale === 'ar' ? 'الأخبار' : 'News' },
-    { href: '/faq', label: t.nav.faq },
+    { href: '/contact', label: t.nav.contact },
   ];
 
   const isActive = (href: string) => url === href || url.startsWith(`${href}/`);
@@ -35,7 +36,7 @@ export function SiteHeader() {
       >
         {locale === 'ar' ? 'تخطى إلى المحتوى' : 'Skip to content'}
       </a>
-      <header className="border-ink/10 text-ink relative z-20 border-b bg-white">
+      <header className="border-ink/10 text-ink sticky top-0 z-30 border-b bg-white/95 backdrop-blur-md">
         <div className="site-container site-lg:h-[90px] flex h-[76px] items-center justify-between gap-[30px]">
           <Link href="/" className="flex min-w-0 items-center gap-3" aria-label={brandName}>
             <BrandMark />
@@ -54,8 +55,8 @@ export function SiteHeader() {
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 className={cn(
-                  'hover:text-coral text-[13px] font-medium transition-colors duration-250',
-                  isActive(item.href) ? 'text-coral' : 'text-ink',
+                  'site-nav-link hover:text-coral text-[13px] font-medium transition-colors duration-200',
+                  isActive(item.href) ? 'text-ink font-semibold' : 'text-ink/85',
                 )}
               >
                 {item.label}
@@ -63,7 +64,14 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-[18px]">
+          <div className="flex items-center gap-[12px]">
+            <Link
+              href="/student/register"
+              className="bg-coral hover:bg-coral-hover rounded-site-button site-md:inline-flex hidden items-center px-[16px] py-[8px] text-[12px] font-bold text-white transition-colors"
+            >
+              {locale === 'ar' ? 'قدّم الآن' : 'Apply Now'}
+            </Link>
+
             <button
               type="button"
               onClick={toggleLocale}
@@ -136,9 +144,16 @@ export function SiteHeader() {
             ))}
             <div className="mt-[14px] flex items-center gap-3">
               <Link
+                href="/student/register"
+                onClick={() => setOpen(false)}
+                className="bg-coral hover:bg-coral-hover rounded-site-button inline-flex flex-1 items-center justify-center px-4 py-[10px] text-[12px] font-bold text-white transition-colors"
+              >
+                {locale === 'ar' ? 'قدّم الآن' : 'Apply Now'}
+              </Link>
+              <Link
                 href={canAccessDashboard ? '/dashboard' : '/login'}
                 onClick={() => setOpen(false)}
-                className="rounded-site-button hover:border-coral hover:text-coral flex size-[38px] items-center justify-center border border-white/25 text-white transition-colors"
+                className="rounded-site-button border-ink/20 text-ink hover:border-coral hover:text-coral flex size-[38px] items-center justify-center border transition-colors"
                 aria-label={canAccessDashboard ? t.nav.dashboard : t.nav.login}
               >
                 {canAccessDashboard ? <LayoutDashboard className="size-4" aria-hidden="true" /> : <LogIn className="size-4" aria-hidden="true" />}

@@ -6,8 +6,8 @@ import * as React from 'react';
 const buttonVariants = cva(
   [
     'inline-flex items-center justify-center gap-[15px] rounded-site-button border font-bold text-[13px] leading-normal whitespace-nowrap',
-    'transition-[transform,background-color,color,border-color] duration-[250ms] ease-[cubic-bezier(.22,1,.36,1)]',
-    'motion-safe:hover:-translate-y-[3px]',
+    'transition-[transform,background-color,color,border-color,box-shadow] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)]',
+    'motion-safe:hover:-translate-y-[1px] motion-safe:hover:shadow-sm',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral',
   ],
   {

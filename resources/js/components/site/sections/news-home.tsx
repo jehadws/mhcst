@@ -31,7 +31,10 @@ export function NewsHome({ posts = [] }: { posts?: NewsPost[] }) {
           <div className="mb-[60px] flex flex-wrap items-end justify-between gap-6 max-[760px]:mb-[38px]">
             <div>
               <SectionTag index="06" label={news.pageTitle} />
-              <h2 id="news-heading" className="text-site-h2 text-ink m-0 mt-[18px] font-semibold tracking-[-0.06em]">
+              <h2
+                id="news-heading"
+                className="text-site-h2 text-ink m-0 mt-[18px] leading-[1.28] font-semibold ltr:tracking-[-0.04em] rtl:tracking-normal"
+              >
                 {news.title} <span className="text-teal-dark">{news.titleAccent}</span>
               </h2>
             </div>

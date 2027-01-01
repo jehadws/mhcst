@@ -14,7 +14,10 @@ export function Admissions() {
       <div className="site-container site-lg:grid-cols-[0.9fr_1.1fr] site-lg:gap-[72px] grid gap-[38px]">
         <Reveal>
           <SectionTag index="04" label={as.label} />
-          <h2 id="admissions-heading" className="text-site-h2 text-ink m-0 mt-[18px] font-semibold tracking-[-0.06em]">
+          <h2
+            id="admissions-heading"
+            className="text-site-h2 text-ink m-0 mt-[18px] leading-[1.28] font-semibold ltr:tracking-[-0.04em] rtl:tracking-normal"
+          >
             {as.title} <span className="text-teal-dark">{as.titleAccent}</span>
           </h2>
           <p className="text-ink-muted mt-[22px] max-w-[440px] text-[15px] leading-[2]">{as.description}</p>

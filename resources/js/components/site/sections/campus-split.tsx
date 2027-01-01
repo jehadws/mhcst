@@ -13,7 +13,10 @@ export function CampusSplit() {
       <div className="site-container site-lg:grid-cols-2 site-lg:gap-[72px] grid items-center gap-[38px]">
         <Reveal>
           <SectionTag index="03" label={t.campus.label} light />
-          <h2 id="campus-heading" className="text-site-h2 m-0 mt-[18px] font-semibold tracking-[-0.06em]">
+          <h2
+            id="campus-heading"
+            className="text-site-h2 m-0 mt-[18px] leading-[1.28] font-semibold ltr:tracking-[-0.04em] rtl:tracking-normal"
+          >
             {t.campus.title} <span className="text-coral">{t.campus.titleAccent}</span>
           </h2>
           <p className="site-md:text-[16px] mt-[22px] max-w-[510px] text-[15px] leading-[2] text-white/[0.68]">{t.campus.description}</p>

@@ -16,7 +16,14 @@ export function SectionHead({ index, label, title, lead, light = false, classNam
     <div className={cn('mb-[60px] flex items-end justify-between gap-10 max-[760px]:mb-[38px] max-[760px]:block', className)}>
       <div>
         <SectionTag index={index} label={label} light={light} />
-        <h2 className={cn('text-site-h2 m-0 mt-[18px] font-semibold tracking-[-0.06em]', light ? 'text-white' : 'text-ink')}>{title}</h2>
+        <h2
+          className={cn(
+            'text-site-h2 m-0 mt-[18px] leading-[1.28] font-semibold ltr:tracking-[-0.04em] rtl:tracking-normal',
+            light ? 'text-white' : 'text-ink',
+          )}
+        >
+          {title}
+        </h2>
       </div>
       {lead ? (
         <p className={cn('m-0 mb-1 max-w-[350px] text-[14px] leading-[2.1] max-[760px]:mt-[22px]', light ? 'text-white/60' : 'text-ink-muted')}>

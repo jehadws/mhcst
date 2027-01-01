@@ -12,13 +12,15 @@ export function SectionTag({ index, label, light = false, className }: SectionTa
   return (
     <span
       className={cn(
-        'font-site-latin flex items-center gap-[10px] text-[10px] font-bold tracking-[0.1em] whitespace-nowrap',
+        'ltr:font-site-latin flex items-center gap-[10px] text-[11px] font-bold whitespace-nowrap ltr:tracking-[0.12em] ltr:uppercase rtl:tracking-normal',
         light ? 'text-eyebrow-light' : 'text-teal-dark',
         className,
       )}
     >
-      <span className="text-coral text-[11px]">{index}</span>
-      <span className="bg-coral block h-px w-[38px]" aria-hidden="true" />
+      <span className="font-site-latin text-coral text-[11px] tabular-nums" dir="ltr">
+        {index}
+      </span>
+      <span className="bg-coral block h-px w-[34px]" aria-hidden="true" />
       <span>{label}</span>
     </span>
   );
@@ -34,7 +36,7 @@ export function Eyebrow({ children, light = false, className }: EyebrowProps) {
   return (
     <span
       className={cn(
-        'flex items-center gap-[9px] text-[11px] font-bold tracking-[0.08em]',
+        'ltr:font-site-latin flex items-center gap-[9px] text-[11px] font-bold ltr:tracking-[0.1em] ltr:uppercase rtl:tracking-normal',
         light ? 'text-eyebrow-light' : 'text-teal-dark',
         className,
       )}

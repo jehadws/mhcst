@@ -67,8 +67,8 @@ export function Programs({ departments = [] }: ProgramsProps) {
                   >
                     <article
                       className={cn(
-                        'motion-safe:hover:shadow-program-hover flex h-full min-h-[390px] flex-col border p-[27px] pb-[22px] transition-[transform,box-shadow,border-color] duration-350 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:hover:-translate-y-[8px]',
-                        featured ? 'border-ink bg-ink text-white' : 'border-line text-ink hover:border-ink/30 bg-white',
+                        'motion-safe:hover:shadow-[var(--shadow-card-hover)] flex h-full min-h-[390px] flex-col border p-[27px] pb-[22px] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:hover:-translate-y-[3px]',
+                        featured ? 'border-ink bg-ink text-white shadow-[var(--shadow-card-subtle)]' : 'border-line text-ink hover:border-line-strong bg-white shadow-[var(--shadow-card-subtle)]',
                       )}
                     >
                     <div className="flex items-center justify-between">
@@ -93,7 +93,12 @@ export function Programs({ departments = [] }: ProgramsProps) {
                       />
                     ) : null}
 
-                    <h3 className={cn('mt-16 text-[26px] leading-[1.4] font-semibold tracking-[-0.04em]', image && 'mt-6')}>
+                    <h3
+                      className={cn(
+                        'mt-16 text-[25px] leading-[1.4] font-semibold ltr:tracking-[-0.03em] rtl:tracking-normal',
+                        image && 'mt-6',
+                      )}
+                    >
                       {locale === 'ar' ? dept.name : dept.name_en || dept.name}
                     </h3>
                     <p className={cn('mt-3 text-[13px] leading-[2]', featured ? 'text-white/65' : 'text-ink-muted')}>

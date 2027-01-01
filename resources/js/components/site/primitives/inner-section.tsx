@@ -30,7 +30,7 @@ export function InnerSection({ kicker, title, accent, lead, children, tone = 'pa
           <div className="site-lg:grid site-lg:grid-cols-[200px_1fr] site-lg:gap-[90px]">
             <div
               className={cn(
-                'font-site-latin text-teal-dark site-lg:mb-0 site-lg:pt-2 mb-[28px] text-[10px] font-bold tracking-[0.13em]',
+                'text-teal-dark ltr:font-site-latin site-lg:mb-0 site-lg:pt-2 mb-[28px] text-[11px] font-bold ltr:tracking-[0.13em] ltr:uppercase rtl:tracking-normal',
                 !title && !lead && !children && 'hidden',
               )}
             >
@@ -38,7 +38,7 @@ export function InnerSection({ kicker, title, accent, lead, children, tone = 'pa
             </div>
             <div className="min-w-0">
               {title ? (
-                <h2 className="m-0 mb-[25px] text-[clamp(2.1rem,5vw,3.4rem)] leading-[1.24] font-semibold tracking-[-0.06em]">
+                <h2 className="m-0 mb-[25px] text-[clamp(2rem,4.6vw,3.1rem)] leading-[1.28] font-semibold ltr:leading-[1.18] ltr:tracking-[-0.04em] rtl:tracking-normal">
                   {title} {accent ? <span className="text-teal">{accent}</span> : null}
                 </h2>
               ) : null}
@@ -84,11 +84,11 @@ export function StepList({ items, className }: { items: { title: ReactNode; body
     <div className={cn('border-line border-t', className)}>
       {items.map((item, i) => (
         <div key={i} className="border-line site-md:grid-cols-[70px_1fr] site-md:gap-5 grid grid-cols-[58px_1fr] gap-[18px] border-b py-[24px]">
-          <span className="font-site-latin text-coral pt-1 text-[12px] font-bold" dir="ltr">
+          <span className="font-site-latin text-coral pt-1 text-[12px] font-bold tabular-nums" dir="ltr">
             {String(i + 1).padStart(2, '0')}
           </span>
           <div className="min-w-0">
-            <h3 className="m-0 mb-[6px] text-[20px] font-semibold tracking-[-0.03em]">{item.title}</h3>
+            <h3 className="m-0 mb-[6px] text-[19px] font-semibold ltr:tracking-[-0.02em] rtl:tracking-normal">{item.title}</h3>
             {item.body ? <p className="text-ink-muted m-0 text-[13px] leading-[1.9]">{item.body}</p> : null}
           </div>
         </div>
@@ -112,11 +112,11 @@ export function NumberedRows({
           key={item.index}
           className="border-line site-md:grid-cols-[90px_1fr_48px] site-md:gap-[25px] site-md:py-8 grid grid-cols-[45px_1fr_38px] items-start gap-[10px] border-b py-[26px]"
         >
-          <span className="font-site-latin text-coral pt-1 text-[12px] font-bold" dir="ltr">
+          <span className="font-site-latin text-coral pt-1 text-[12px] font-bold tabular-nums" dir="ltr">
             {String(item.index).padStart(2, '0')}
           </span>
           <div className="min-w-0">
-            <h3 className="site-md:text-[25px] m-0 mb-2 text-[19px] font-semibold tracking-[-0.03em]">{item.title}</h3>
+            <h3 className="site-md:text-[24px] m-0 mb-2 text-[19px] font-semibold ltr:tracking-[-0.02em] rtl:tracking-normal">{item.title}</h3>
             {item.body ? <p className="text-ink-muted site-md:text-[14px] m-0 mb-4 text-[12px] leading-[1.9]">{item.body}</p> : null}
             {item.meta}
           </div>

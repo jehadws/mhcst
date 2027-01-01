@@ -184,10 +184,13 @@ export function OrganizationalStructure() {
       <div className="site-md:w-[min(1340px,calc(100%-48px))] site-lg:w-[min(1340px,calc(100%-64px))] mx-auto w-[min(1340px,calc(100%-40px))]">
         <Reveal>
           <div className="mx-auto max-w-[760px] text-center">
-            <span className="font-site-latin text-teal-dark text-[10px] font-bold tracking-[0.13em] uppercase">
+            <span className="text-teal-dark ltr:font-site-latin text-[11px] font-bold ltr:tracking-[0.13em] ltr:uppercase rtl:tracking-normal">
               {isAr ? 'الحوكمة والإدارة' : 'Governance & Leadership'}
             </span>
-            <h2 id="org-structure-heading" className="m-0 mt-3 mb-4 text-[clamp(2.1rem,5vw,3.4rem)] leading-[1.24] font-semibold tracking-[-0.06em]">
+            <h2
+              id="org-structure-heading"
+              className="m-0 mt-3 mb-4 text-[clamp(2rem,4.6vw,3.1rem)] leading-[1.28] font-semibold ltr:leading-[1.18] ltr:tracking-[-0.04em] rtl:tracking-normal"
+            >
               {isAr ? 'الهيكل ' : 'Organizational '}
               <span className="text-teal">{isAr ? 'التنظيمي' : 'Structure'}</span>
             </h2>
