@@ -20,6 +20,7 @@ import {
   BookOpen,
   Briefcase,
   Building2,
+  CalendarCheck2,
   CalendarDays,
   CalendarRange,
   ClipboardList,
@@ -139,6 +140,7 @@ export function AppSidebar() {
     { title: c.nav.grades, url: '/cms/grades', icon: Award },
     { title: c.nav.attendance, url: '/cms/attendance', icon: UserCheck },
     { title: c.nav.schedules, url: '/cms/schedules', icon: Briefcase },
+    { title: ar ? 'الامتحانات النهائية' : 'Final Exams', url: '/cms/exams', icon: CalendarCheck2 },
     { title: ar ? 'المواد والإعلانات' : 'Materials & Notices', url: '/cms/materials', icon: BookOpen },
     { title: c.nav.students, url: '/cms/students', icon: Users },
     { title: c.nav.enrollments, url: '/cms/enrollments', icon: GraduationCap },
@@ -147,9 +149,8 @@ export function AppSidebar() {
 
   const adminDailyNavItems = [
     { title: c.nav.applications, url: '/cms/applications', icon: FileText },
-    { title: c.nav.students, url: '/cms/students', icon: Users },
-    { title: c.nav.enrollments, url: '/cms/enrollments', icon: GraduationCap },
     { title: c.nav.schedules, url: '/cms/schedules', icon: Briefcase },
+    { title: ar ? 'الامتحانات النهائية' : 'Final Exams', url: '/cms/exams', icon: CalendarCheck2 },
     { title: ar ? 'المواد والإعلانات' : 'Materials & Notices', url: '/cms/materials', icon: BookOpen },
     { title: c.nav.grades, url: '/cms/grades', icon: Award },
     { title: c.nav.attendance, url: '/cms/attendance', icon: UserCheck },
@@ -160,6 +161,8 @@ export function AppSidebar() {
     { title: c.nav.programs, url: '/cms/programs', icon: Layers },
     { title: c.nav.levels, url: '/cms/levels', icon: Tag },
     { title: c.nav.subjects, url: '/cms/subjects', icon: BookOpen },
+    { title: c.nav.students, url: '/cms/students', icon: Users },
+    { title: c.nav.enrollments, url: '/cms/enrollments', icon: GraduationCap },
     { title: c.nav.teachers, url: '/cms/teachers', icon: UserCheck },
     { title: c.nav.facilities, url: '/cms/facilities', icon: Building2 },
   ];
@@ -226,6 +229,7 @@ export function AppSidebar() {
               { title: c.myStudies.courses, url: '/dashboard/my-courses', icon: BookOpen },
               { title: ar ? 'تقدمي الأكاديمي' : 'My Progress', url: '/dashboard/my-progress', icon: GraduationCap },
               { title: c.myStudies.schedule, url: '/dashboard/my-schedule', icon: CalendarDays },
+              { title: ar ? 'الامتحانات النهائية' : 'Final Exams', url: '/dashboard/my-exams', icon: CalendarCheck2 },
               { title: c.myStudies.grades, url: '/dashboard/my-grades', icon: Award },
               { title: c.nav.subjectRegistration, url: '/dashboard/subject-registration', icon: ClipboardList },
               { title: c.myStudies.transcript, url: '/dashboard/my-transcript', icon: FileSpreadsheet },

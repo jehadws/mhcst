@@ -11,6 +11,7 @@ use App\Http\Controllers\Cms\CmsAuditLogController;
 use App\Http\Controllers\Cms\CmsDepartmentController;
 use App\Http\Controllers\Cms\CmsDocumentRequestController;
 use App\Http\Controllers\Cms\CmsEnrollmentController;
+use App\Http\Controllers\Cms\CmsExamController;
 use App\Http\Controllers\Cms\CmsFacilityController;
 use App\Http\Controllers\Cms\CmsGradeController;
 use App\Http\Controllers\Cms\CmsLevelController;
@@ -32,6 +33,7 @@ use App\Http\Controllers\FaqController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MyCoursesController;
+use App\Http\Controllers\MyExamsController;
 use App\Http\Controllers\MyGradesController;
 use App\Http\Controllers\MyIdCardController;
 use App\Http\Controllers\MyProgressController;
@@ -168,6 +170,10 @@ Route::middleware(['auth', 'dashboard.role'])->group(function () {
         Route::get('dashboard/my-schedule', MyScheduleController::class)
             ->middleware('dashboard.access:student')
             ->name('dashboard.my-schedule');
+
+        Route::get('dashboard/my-exams', MyExamsController::class)
+            ->middleware('dashboard.access:student')
+            ->name('dashboard.my-exams');
 
         Route::get('dashboard/my-grades', MyGradesController::class)
             ->middleware('dashboard.access:student')
@@ -464,6 +470,12 @@ Route::middleware(['auth', 'dashboard.role'])->group(function () {
             Route::put('schedules/{schedule}', [CmsScheduleController::class, 'update'])->name('schedules.update');
             Route::patch('schedules/{schedule}', [CmsScheduleController::class, 'update']);
             Route::delete('schedules/{schedule}', [CmsScheduleController::class, 'destroy'])->name('schedules.destroy');
+
+            Route::get('exams', [CmsExamController::class, 'index'])->name('exams.index');
+            Route::post('exams', [CmsExamController::class, 'store'])->name('exams.store');
+            Route::delete('exams/{exam}', [CmsExamController::class, 'destroy'])
+                ->whereNumber('exam')
+                ->name('exams.destroy');
 
             Route::prefix('reports')->name('reports.')->group(function () {
                 Route::get('/', [CmsReportController::class, 'index'])->name('index');

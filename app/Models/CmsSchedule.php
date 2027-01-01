@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\HasAuditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CmsSchedule extends Model
@@ -39,6 +40,15 @@ class CmsSchedule extends Model
     public function level(): BelongsTo
     {
         return $this->belongsTo(CmsLevel::class, 'level_id');
+    }
+
+    /**
+     * Additional cohorts attending this same lecture (shared general courses).
+     */
+    public function levels(): BelongsToMany
+    {
+        return $this->belongsToMany(CmsLevel::class, 'cms_schedule_level', 'schedule_id', 'level_id')
+            ->withTimestamps();
     }
 
     public function term(): BelongsTo

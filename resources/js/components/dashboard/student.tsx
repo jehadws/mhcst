@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  CalendarCheck2,
   CalendarDays,
   CalendarRange,
   ClipboardList,
@@ -34,6 +35,7 @@ export interface StudentProfile {
   student_no: string;
   status?: string;
   department?: string | null;
+  department_en?: string | null;
   level?: { year: number; section: string } | null;
 }
 
@@ -161,6 +163,8 @@ export function ApplicantDashboardCard({ locale, application }: { locale: string
  */
 export function StudentProfileHeader({ locale, student, transcriptUrl }: { locale: string; student: StudentProfile; transcriptUrl?: string | null }) {
   const c = cmsBilingual(locale);
+  const ar = locale === 'ar';
+  const departmentName = ar ? student.department : student.department_en || student.department;
   const yearSection = student.level
     ? c.student.yearSectionValue.replace('{year}', String(student.level.year)).replace('{section}', student.level.section)
     : null;
@@ -168,10 +172,10 @@ export function StudentProfileHeader({ locale, student, transcriptUrl }: { local
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="font-display text-2xl leading-snug font-extrabold tracking-tight sm:text-3xl">{student.name}</h1>
+        <h1 className="font-display text-2xl leading-snug font-extrabold sm:text-3xl ltr:tracking-tight rtl:tracking-normal">{student.name}</h1>
         <p className="text-muted-foreground text-sm tabular-nums">
           {student.student_no}
-          {student.department ? ` · ${student.department}` : ''}
+          {departmentName ? ` · ${departmentName}` : ''}
           {yearSection ? ` · ${yearSection}` : ''}
         </p>
       </div>
@@ -241,6 +245,7 @@ export function StudentQuickLinks({ locale }: { locale: string }) {
         { title: c.myStudies.courses, url: route('dashboard.my-courses'), icon: BookOpen },
         { title: ar ? 'تقدمي الأكاديمي' : 'My Progress', url: route('dashboard.my-progress'), icon: GraduationCap },
         { title: c.myStudies.schedule, url: route('dashboard.my-schedule'), icon: CalendarDays },
+        { title: ar ? 'الامتحانات' : 'Exams', url: route('dashboard.my-exams'), icon: CalendarCheck2 },
         { title: c.myStudies.grades, url: route('dashboard.my-grades'), icon: ClipboardList },
         { title: c.nav.subjectRegistration, url: route('dashboard.subject-registration.index'), icon: ClipboardList },
         { title: ar ? 'البطاقة الجامعية' : 'Digital ID', url: route('dashboard.my-id-card'), icon: IdCard },
