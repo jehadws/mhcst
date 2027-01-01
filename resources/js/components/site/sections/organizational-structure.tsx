@@ -32,6 +32,51 @@ const DEAN: BilingualLabel = {
   en: 'Dean of the College',
 };
 
+const LEADERSHIP_DIRECTORY: Array<{ role: BilingualLabel; name: BilingualLabel; group: 'exec' | 'dept' }> = [
+  {
+    role: { ar: 'عميد الكلية', en: 'Dean of the College' },
+    name: { ar: 'د. عبدالفتاح محمد أرحومه', en: 'Dr. Abdulfattah M. Erhuma' },
+    group: 'exec',
+  },
+  { role: { ar: 'رئيس قسم الشؤون العلمية', en: 'Head of Scientific Affairs' }, name: { ar: 'د. محمد نوير', en: 'Dr. Mohamed Nweir' }, group: 'exec' },
+  {
+    role: { ar: 'مدير مكتب الجودة', en: 'Director of Quality Office' },
+    name: { ar: 'أ. محمد علي الرابطي', en: 'Mr. Mohamed Ali Al-Rabti' },
+    group: 'exec',
+  },
+  {
+    role: { ar: 'رئيس شؤون أعضاء هيئة التدريس', en: 'Head of Faculty Affairs' },
+    name: { ar: 'أ. عبدالقادر علي اشتيوي', en: 'Mr. Abdulqader Ali Eshtiwi' },
+    group: 'exec',
+  },
+  { role: { ar: 'مسجل الكلية', en: 'College Registrar' }, name: { ar: 'م. إسراء عمر عبدالله', en: 'Eng. Esraa Omar Abdullah' }, group: 'exec' },
+  {
+    role: { ar: 'رئيس القسم المالي', en: 'Head of Financial Affairs' },
+    name: { ar: 'أ. أساور عبدالباسط', en: 'Ms. Asawer Abdulbaset' },
+    group: 'exec',
+  },
+  {
+    role: { ar: 'رئيس قسم تقنيات الحاسوب', en: 'Head of Computer Technologies' },
+    name: { ar: 'أ. حسن أحمد مادي', en: 'Mr. Hassan Ahmed Madi' },
+    group: 'dept',
+  },
+  {
+    role: { ar: 'رئيس قسم السلامة والصحة المهنية', en: 'Head of Occupational Safety & Health' },
+    name: { ar: 'أ.د. أبوبكر علي أبوشيته', en: 'Prof. Abubaker Ali Abusheita' },
+    group: 'dept',
+  },
+  {
+    role: { ar: 'رئيس قسم تقنيات النفط والغاز', en: 'Head of Oil & Gas Technologies' },
+    name: { ar: 'أ. عبدالله الشوبكي', en: 'Mr. Abdullah Al-Shoubaki' },
+    group: 'dept',
+  },
+  {
+    role: { ar: 'رئيس قسم العلوم الإدارية والمالية', en: 'Head of Admin & Financial Sciences' },
+    name: { ar: 'أ. أحمد العجيلي', en: 'Mr. Ahmed Al-Ajili' },
+    group: 'dept',
+  },
+];
+
 // Right side in RTL (start side in logical flow)
 const START_OFFICES: BilingualLabel[] = [
   { ar: 'مدير مكتب ضمان الجودة وتقييم الأداء', en: 'Director of Quality Assurance & Performance Evaluation Office' },
@@ -358,6 +403,37 @@ export function OrganizationalStructure() {
                       );
                     })}
                   </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </Reveal>
+
+        {/* Official Leadership Directory */}
+        <Reveal delay="delay" className="site-md:mt-16 mt-12">
+          <div className="mb-8 text-center">
+            <span className="text-coral ltr:font-site-latin text-[11px] font-bold ltr:tracking-[0.13em] ltr:uppercase rtl:tracking-normal">
+              {isAr ? 'القيادة الأكاديمية والإدارية' : 'Academic & Executive Leadership'}
+            </span>
+            <h3 className="m-0 mt-2 text-[clamp(1.45rem,3vw,2rem)] font-semibold">
+              {isAr ? 'إدارة الكلية ورؤساء الأقسام' : 'College Leadership & Department Heads'}
+            </h3>
+          </div>
+
+          <div className="site-md:grid-cols-2 site-lg:grid-cols-3 grid grid-cols-1 gap-3.5">
+            {LEADERSHIP_DIRECTORY.map((person) => (
+              <article key={person.role.en} className="site-card flex items-center gap-3.5 p-4">
+                <span
+                  className={cn(
+                    'grid size-10 shrink-0 place-items-center rounded-xl text-sm font-bold',
+                    person.group === 'exec' ? 'bg-ink text-white' : 'bg-coral/12 text-coral',
+                  )}
+                >
+                  {tr(person.name).trim().charAt(0)}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-ink m-0 truncate text-[14px] leading-snug font-bold">{tr(person.name)}</p>
+                  <p className="text-ink-muted m-0 mt-0.5 truncate text-[12px] font-medium">{tr(person.role)}</p>
                 </div>
               </article>
             ))}
