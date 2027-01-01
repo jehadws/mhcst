@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Cms;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -31,6 +32,8 @@ class StoreSubjectRequest extends FormRequest
             'instruction_language' => ['nullable', 'in:ar,en,both'],
             'is_active' => ['nullable', 'boolean'],
             'description' => ['nullable', 'string'],
+            'prerequisite_ids' => ['nullable', 'array'],
+            'prerequisite_ids.*' => ['integer', 'distinct', Rule::exists('cms_subjects', 'id')->whereNull('deleted_at')],
         ];
     }
 
@@ -54,6 +57,46 @@ class StoreSubjectRequest extends FormRequest
                     'practical_hours',
                     'A theoretical-only subject cannot have practical hours. — المادة النظرية فقط لا يمكن أن تحتوي على ساعات عملية.'
                 );
+            }
+
+            $subjectId = $this->route('subject')?->id;
+            $prereqIds = array_map('intval', $this->input('prerequisite_ids', []));
+
+            if ($subjectId && $prereqIds !== []) {
+                if (in_array($subjectId, $prereqIds, true)) {
+                    $validator->errors()->add(
+                        'prerequisite_ids',
+                        'A subject cannot be a prerequisite of itself. — لا يمكن أن تكون المادة متطلباً سابقاً لنفسها.'
+                    );
+
+                    return;
+                }
+
+                // Prevent circular prerequisite chains (e.g. A -> B -> A).
+                $visited = [];
+                $stack = $prereqIds;
+                while ($stack !== []) {
+                    $current = array_pop($stack);
+                    if ($current === $subjectId) {
+                        $validator->errors()->add(
+                            'prerequisite_ids',
+                            'Circular prerequisite dependency detected. — يوجد تعارض دائري في المتطلبات السابقة للمادة.'
+                        );
+
+                        return;
+                    }
+                    if (isset($visited[$current])) {
+                        continue;
+                    }
+                    $visited[$current] = true;
+                    $parents = DB::table('cms_subject_prerequisites')
+                        ->where('subject_id', $current)
+                        ->pluck('prerequisite_subject_id')
+                        ->all();
+                    foreach ($parents as $parentId) {
+                        $stack[] = (int) $parentId;
+                    }
+                }
             }
         });
     }

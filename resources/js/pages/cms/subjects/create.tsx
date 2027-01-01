@@ -1,3 +1,4 @@
+import { PrerequisiteOption, PrerequisitePicker } from '@/components/cms/prerequisite-picker';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -10,7 +11,13 @@ import { BreadcrumbItem } from '@/types';
 import { CmsDepartment } from '@/types/cms';
 import { Head, Link, useForm } from '@inertiajs/react';
 
-export default function SubjectCreate({ departments }: { departments: CmsDepartment[] }) {
+export default function SubjectCreate({
+  departments,
+  availableSubjects = [],
+}: {
+  departments: CmsDepartment[];
+  availableSubjects?: PrerequisiteOption[];
+}) {
   const { c, locale } = useCms();
   const ar = locale === 'ar';
 
@@ -31,6 +38,7 @@ export default function SubjectCreate({ departments }: { departments: CmsDepartm
     semester: 'first',
     instruction_language: 'both',
     description: '',
+    prerequisite_ids: [] as number[],
   });
 
   const submit = (e: React.FormEvent) => {
@@ -141,6 +149,14 @@ export default function SubjectCreate({ departments }: { departments: CmsDepartm
             <Label htmlFor="description">{c.subjects.description}</Label>
             <Textarea id="description" value={data.description} onChange={(e) => setData('description', e.target.value)} rows={3} />
           </div>
+
+          <PrerequisitePicker
+            locale={locale}
+            options={availableSubjects}
+            selectedIds={data.prerequisite_ids}
+            onChange={(ids) => setData('prerequisite_ids', ids)}
+            error={errors.prerequisite_ids}
+          />
 
           <div className="flex items-center gap-3 pt-4">
             <Button type="submit" disabled={processing}>

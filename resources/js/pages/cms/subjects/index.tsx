@@ -137,6 +137,16 @@ export default function SubjectsIndex({
                           {subj.name_en}
                         </div>
                       )}
+                      {subj.prerequisites && subj.prerequisites.length > 0 && (
+                        <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px] font-normal">
+                          <span className="text-muted-foreground">{ar ? 'متطلب:' : 'Prereq:'}</span>
+                          {subj.prerequisites.map((pre) => (
+                            <span key={pre.id} dir="ltr" className="bg-warning/15 text-warning rounded px-1.5 py-0.5 font-mono font-semibold">
+                              {pre.code}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </td>
                     <td className="p-4 text-xs font-medium">
                       {subj.department ? (

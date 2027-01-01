@@ -27,7 +27,11 @@ class CmsSubjectController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = CmsSubject::with(['department:id,name,name_en', 'programs:id,name,name_en'])->withCount('enrollments');
+        $query = CmsSubject::with([
+            'department:id,name,name_en',
+            'programs:id,name,name_en',
+            'prerequisites:id,code,name,name_en',
+        ])->withCount('enrollments');
 
         if ($request->filled('department_id')) {
             if ($request->department_id === 'shared') {
@@ -59,6 +63,7 @@ class CmsSubjectController extends Controller
     {
         return Inertia::render('cms/subjects/create', [
             'departments' => CmsDepartment::get(['id', 'name']),
+            'availableSubjects' => CmsSubject::orderBy('code')->get(['id', 'code', 'name', 'name_en']),
         ]);
     }
 
@@ -66,16 +71,26 @@ class CmsSubjectController extends Controller
     {
         $this->cmsAuth->ensureCanManage(auth()->user());
 
-        CmsSubject::create($request->validated());
+        $data = $request->validated();
+        $prerequisiteIds = $data['prerequisite_ids'] ?? [];
+        unset($data['prerequisite_ids']);
+
+        $subject = CmsSubject::create($data);
+        $subject->prerequisites()->sync($prerequisiteIds);
 
         return redirect()->route('cms.subjects.index')->with('success', 'Subject created successfully.');
     }
 
     public function edit(CmsSubject $subject): Response
     {
+        $subject->load(['department', 'prerequisites:id,code,name,name_en']);
+
         return Inertia::render('cms/subjects/edit', [
-            'subject' => $subject->load('department'),
+            'subject' => $subject,
             'departments' => CmsDepartment::get(['id', 'name']),
+            'availableSubjects' => CmsSubject::where('id', '!=', $subject->id)
+                ->orderBy('code')
+                ->get(['id', 'code', 'name', 'name_en']),
         ]);
     }
 
@@ -83,7 +98,15 @@ class CmsSubjectController extends Controller
     {
         $this->cmsAuth->ensureCanManage(auth()->user());
 
-        $subject->update($request->validated());
+        $data = $request->validated();
+        $hasPrerequisites = $request->has('prerequisite_ids');
+        $prerequisiteIds = $data['prerequisite_ids'] ?? [];
+        unset($data['prerequisite_ids']);
+
+        $subject->update($data);
+        if ($hasPrerequisites) {
+            $subject->prerequisites()->sync($prerequisiteIds);
+        }
 
         return redirect()->route('cms.subjects.index')->with('success', 'Subject updated successfully.');
     }
