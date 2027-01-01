@@ -1,3 +1,4 @@
+import AcademicFlowBar from '@/components/cms/academic-flow-bar';
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
 import CmsPagination from '@/components/cms/cms-pagination';
 import ReasonRejectDialog from '@/components/cms/reason-reject-dialog';
@@ -26,10 +27,12 @@ export default function EnrollmentsIndex({
   enrollments,
   subjects,
   filters = {},
+  pendingCount = 0,
 }: {
   enrollments: PaginatedData<CmsEnrollment>;
   subjects: CmsSubject[];
   filters?: EnrollmentFilters;
+  pendingCount?: number;
 }) {
   const { c, canManage } = useCms();
   const { props } = usePage<{ flash?: { wa_followups?: WaFollowup[] | null } }>();
@@ -144,6 +147,42 @@ export default function EnrollmentsIndex({
           )}
         </div>
 
+        <AcademicFlowBar current="enrollments" />
+
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            { status: '', label: c.enrollments.allStatuses },
+            { status: 'pending', label: enrollmentStatusLabel(c, 'pending'), count: pendingCount },
+            { status: 'active', label: enrollmentStatusLabel(c, 'active') },
+            { status: 'completed', label: enrollmentStatusLabel(c, 'completed') },
+            { status: 'withdrawn', label: enrollmentStatusLabel(c, 'withdrawn') },
+            { status: 'dropped', label: enrollmentStatusLabel(c, 'dropped') },
+          ].map((tab) => {
+            const active = (filters.status ?? '') === tab.status;
+            return (
+              <button
+                key={tab.status || 'all'}
+                type="button"
+                onClick={() => applyFilter('status', tab.status)}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+                  active ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-card text-muted-foreground hover:border-primary/40 border'
+                }`}
+              >
+                {tab.label}
+                {typeof tab.count === 'number' && tab.count > 0 && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-xs leading-none tabular-nums ${
+                      active ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-warning/20 text-warning'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
         {props.flash?.wa_followups && props.flash.wa_followups.length > 0 && (
           <WaFollowupsPanel
             followups={props.flash.wa_followups}
@@ -166,18 +205,6 @@ export default function EnrollmentsIndex({
             {subjects.map((subject) => (
               <option key={subject.id} value={subject.id}>
                 {subject.code} — {subject.name}
-              </option>
-            ))}
-          </select>
-          <select
-            className="bg-background rounded-lg border px-3 py-2 text-sm"
-            value={filters.status ?? ''}
-            onChange={(e) => applyFilter('status', e.target.value)}
-          >
-            <option value="">{c.enrollments.allStatuses}</option>
-            {['pending', 'active', 'completed', 'dropped', 'withdrawn'].map((status) => (
-              <option key={status} value={status}>
-                {enrollmentStatusLabel(c, status)}
               </option>
             ))}
           </select>

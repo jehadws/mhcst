@@ -8,7 +8,17 @@ import { BreadcrumbItem } from '@/types';
 import { CmsLevel, CmsStudent, CmsSubject } from '@/types/cms';
 import { Head, Link, useForm } from '@inertiajs/react';
 
-export default function EnrollmentCreate({ students, subjects, levels }: { students: CmsStudent[]; subjects: CmsSubject[]; levels: CmsLevel[] }) {
+export default function EnrollmentCreate({
+  students,
+  subjects,
+  levels,
+  initialStudentId = null,
+}: {
+  students: CmsStudent[];
+  subjects: CmsSubject[];
+  levels: CmsLevel[];
+  initialStudentId?: number | null;
+}) {
   const { c } = useCms();
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [
@@ -17,7 +27,7 @@ export default function EnrollmentCreate({ students, subjects, levels }: { stude
   ]);
 
   const singleForm = useForm({
-    student_id: students[0]?.id ? String(students[0].id) : '',
+    student_id: initialStudentId ? String(initialStudentId) : students[0]?.id ? String(students[0].id) : '',
     subject_id: subjects[0]?.id ? String(subjects[0].id) : '',
     academic_year: '2025-2026',
     semester: 'first',

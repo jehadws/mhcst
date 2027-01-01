@@ -72,23 +72,32 @@ class CmsEnrollmentController extends Controller
             $query->where('source', $request->source);
         }
 
+        $pendingQuery = CmsEnrollment::where('status', 'pending');
+        $this->cmsAuth->scopeEnrollmentsForUser($pendingQuery, auth()->user());
+
         return Inertia::render('cms/enrollments/index', [
             'enrollments' => $query->latest()->paginate(15)->withQueryString(),
             'subjects' => $this->cmsAuth->isTeacher(auth()->user())
                 ? $this->cmsAuth->teacherSubjects(auth()->user())
                 : CmsSubject::get(['id', 'code', 'name']),
             'filters' => $request->only('subject_id', 'academic_year', 'semester', 'status', 'source'),
+            'pendingCount' => $pendingQuery->count(),
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
         $this->authorize('manage', CmsEnrollment::class);
+
+        $initialStudentId = $request->filled('student_id')
+            ? CmsStudent::whereKey($request->integer('student_id'))->value('id')
+            : null;
 
         return Inertia::render('cms/enrollments/create', [
             'students' => CmsStudent::get(['id', 'name', 'student_no']),
             'subjects' => CmsSubject::get(['id', 'code', 'name']),
             'levels' => CmsLevel::with('department')->get(),
+            'initialStudentId' => $initialStudentId,
         ]);
     }
 

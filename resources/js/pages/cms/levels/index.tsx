@@ -1,3 +1,4 @@
+import AcademicFlowBar from '@/components/cms/academic-flow-bar';
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
 import CmsPagination from '@/components/cms/cms-pagination';
 import ConfirmationDialog from '@/components/confirmation-dialog';
@@ -7,7 +8,7 @@ import { useCms } from '@/hooks/use-cms';
 import AppLayout from '@/layouts/app-layout';
 import { cmsBreadcrumbs } from '@/lib/cms-helpers';
 import { BreadcrumbItem, PaginatedData } from '@/types';
-import { CmsDepartment, CmsLevel } from '@/types/cms';
+import { CmsDepartment, CmsLevel, CmsProgram } from '@/types/cms';
 import { Head, Link, router } from '@inertiajs/react';
 import { Edit, Plus, Printer, Search, Trash2 } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
@@ -15,25 +16,37 @@ import { FormEventHandler, useState } from 'react';
 interface Filters {
   search?: string;
   department_id?: string;
+  program_id?: string;
 }
 
 export default function LevelsIndex({
   levels,
   departments,
+  programs = [],
   filters,
 }: {
   levels: PaginatedData<CmsLevel>;
   departments: CmsDepartment[];
+  programs?: CmsProgram[];
   filters: Filters;
 }) {
-  const { c } = useCms();
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
+
+  const visiblePrograms = filters.department_id
+    ? programs.filter((program) => String(program.department_id) === String(filters.department_id))
+    : programs;
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [{ label: c.nav.levels, href: '/cms/levels' }]);
 
   const [deleteItem, setDeleteItem] = useState<CmsLevel | null>(null);
 
   const applyFilter = (key: string, value: string) => {
-    router.get('/cms/levels', { ...filters, [key]: value || undefined }, { preserveState: true });
+    const next: Filters = { ...filters, [key]: value || undefined };
+    if (key === 'department_id') {
+      next.program_id = undefined;
+    }
+    router.get('/cms/levels', next, { preserveState: true });
   };
 
   const search: FormEventHandler<HTMLFormElement> = (e) => {
@@ -65,6 +78,8 @@ export default function LevelsIndex({
           </Button>
         </div>
 
+        <AcademicFlowBar current="levels" />
+
         <div className="flex flex-wrap items-center gap-2">
           <form onSubmit={search} className="relative w-full sm:w-72">
             <Search className="text-muted-foreground absolute start-3 top-1/2 size-4 -translate-y-1/2" />
@@ -82,6 +97,18 @@ export default function LevelsIndex({
               </option>
             ))}
           </select>
+          <select
+            className="bg-background rounded-lg border px-3 py-2 text-sm"
+            value={filters.program_id ?? ''}
+            onChange={(e) => applyFilter('program_id', e.target.value)}
+          >
+            <option value="">{c.levels.allPrograms}</option>
+            {visiblePrograms.map((program) => (
+              <option key={program.id} value={program.id}>
+                {ar ? program.name : program.name_en || program.name}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="bg-card overflow-x-auto rounded-xl border shadow-sm">
@@ -89,6 +116,7 @@ export default function LevelsIndex({
             <thead className="bg-muted text-muted-foreground border-b">
               <tr>
                 <th className="p-4 text-start font-semibold">{c.levels.department}</th>
+                <th className="p-4 text-start font-semibold">{c.levels.program}</th>
                 <th className="p-4 text-start font-semibold">{c.levels.academicYear}</th>
                 <th className="p-4 text-start font-semibold">{c.levels.section}</th>
                 <th className="p-4 text-start font-semibold">{c.levels.capacity}</th>
@@ -99,7 +127,7 @@ export default function LevelsIndex({
             <tbody className="divide-border divide-y">
               {levels.data.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-muted-foreground px-6 py-10 text-center">
+                  <td colSpan={7} className="text-muted-foreground px-6 py-10 text-center">
                     {c.levels.empty}
                   </td>
                 </tr>
@@ -107,6 +135,15 @@ export default function LevelsIndex({
                 levels.data.map((lvl) => (
                   <tr key={lvl.id} className="hover:bg-muted/50">
                     <td className="p-4 font-semibold">{lvl.department?.name || '—'}</td>
+                    <td className="p-4">
+                      {lvl.program ? (
+                        <Link href={`/cms/programs/${lvl.program.id}?tab=sections`} className="text-primary text-xs font-semibold hover:underline">
+                          {ar ? lvl.program.name : lvl.program.name_en || lvl.program.name}
+                        </Link>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">{c.levels.unassignedProgram}</span>
+                      )}
+                    </td>
                     <td className="p-4">{c.levels.yearLabel.replace('{year}', String(lvl.year))}</td>
                     <td className="p-4">
                       <span className="bg-primary/10 text-primary rounded-full px-2.5 py-1 text-xs font-bold">

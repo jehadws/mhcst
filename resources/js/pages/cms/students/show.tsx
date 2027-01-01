@@ -6,7 +6,7 @@ import { cmsBreadcrumbs, semesterLabel } from '@/lib/cms-helpers';
 import { BreadcrumbItem } from '@/types';
 import { CmsStudent } from '@/types/cms';
 import { Head, Link } from '@inertiajs/react';
-import { Award, Edit, FileSpreadsheet, IdCard, ReceiptText } from 'lucide-react';
+import { Award, Edit, FileSpreadsheet, IdCard, Plus, ReceiptText } from 'lucide-react';
 
 export default function StudentShow({ student }: { student: CmsStudent }) {
   const { c, canManage } = useCms();
@@ -96,10 +96,17 @@ export default function StudentShow({ student }: { student: CmsStudent }) {
           </Card>
 
           <Card className="border md:col-span-2">
-            <CardHeader>
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
               <CardTitle className="flex items-center gap-2">
                 <Award className="text-primary h-5 w-5" /> {c.student.coursesAndGrades}
               </CardTitle>
+              {canManage && (
+                <Button size="sm" asChild className="gap-1.5">
+                  <Link href={`/cms/enrollments/create?student_id=${student.id}`}>
+                    <Plus className="h-4 w-4" /> {c.enrollments.add}
+                  </Link>
+                </Button>
+              )}
             </CardHeader>
             <CardContent>
               {!student.enrollments || student.enrollments.length === 0 ? (

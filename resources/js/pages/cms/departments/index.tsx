@@ -1,3 +1,4 @@
+import AcademicFlowBar from '@/components/cms/academic-flow-bar';
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
 import CmsPagination from '@/components/cms/cms-pagination';
 import ConfirmationDialog from '@/components/confirmation-dialog';
@@ -90,6 +91,8 @@ export default function DepartmentsIndex({
           </Button>
         </div>
 
+        <AcademicFlowBar current="departments" />
+
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {statCards.map((card) => (
             <div key={card.label} className="bg-card flex items-center gap-4 rounded-xl border p-4 shadow-sm">
@@ -178,10 +181,7 @@ export default function DepartmentsIndex({
                       <Building2 className="h-10 w-10" />
                     </div>
                   )}
-                  <Badge
-                    variant={dept.is_active === false ? 'secondary' : 'default'}
-                    className="absolute top-3 end-3 shadow-sm"
-                  >
+                  <Badge variant={dept.is_active === false ? 'secondary' : 'default'} className="absolute end-3 top-3 shadow-sm">
                     {dept.is_active === false ? d.inactiveOnly : d.activeOnly}
                   </Badge>
                 </div>
@@ -204,22 +204,58 @@ export default function DepartmentsIndex({
                       {d.head}: <span className="text-foreground font-medium">{dept.head?.name || d.unassigned}</span>
                     </span>
                   </div>
+
+                  <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+                    <Link
+                      href={`/cms/programs?department_id=${dept.id}`}
+                      className="bg-muted/60 hover:bg-primary/10 hover:text-primary flex items-center justify-between rounded-lg px-2.5 py-2 font-medium transition-colors"
+                    >
+                      <span>{d.viewPrograms}</span>
+                      <span className="font-bold tabular-nums">{dept.programs_count ?? 0}</span>
+                    </Link>
+                    <Link
+                      href={`/cms/levels?department_id=${dept.id}`}
+                      className="bg-muted/60 hover:bg-primary/10 hover:text-primary flex items-center justify-between rounded-lg px-2.5 py-2 font-medium transition-colors"
+                    >
+                      <span>{d.viewLevels}</span>
+                      <span className="font-bold tabular-nums">{dept.levels_count ?? 0}</span>
+                    </Link>
+                    <Link
+                      href={`/cms/subjects?department_id=${dept.id}`}
+                      className="bg-muted/60 hover:bg-primary/10 hover:text-primary flex items-center justify-between rounded-lg px-2.5 py-2 font-medium transition-colors"
+                    >
+                      <span>{d.viewSubjects}</span>
+                      <span className="font-bold tabular-nums">{dept.subjects_count ?? 0}</span>
+                    </Link>
+                    <div className="bg-muted/40 text-muted-foreground flex items-center justify-between rounded-lg px-2.5 py-2 font-medium">
+                      <span>{d.viewTeachers}</span>
+                      <span className="font-bold tabular-nums">{dept.teachers_count ?? 0}</span>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 border-t px-4 py-3">
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href={`/cms/departments/${dept.id}/edit`}>
-                      <Edit className="ms-1 h-3.5 w-3.5" /> {c.common.edit}
+                  <Button size="sm" asChild className="gap-1.5">
+                    <Link href={`/cms/programs?department_id=${dept.id}`}>
+                      <Layers className="h-3.5 w-3.5" /> {d.viewPrograms}
                     </Link>
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    onClick={() => setDeleteItem(dept)}
-                  >
-                    <Trash2 className="ms-1 h-3.5 w-3.5" /> {c.common.delete}
-                  </Button>
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" className="h-8 w-8" asChild title={c.common.edit}>
+                      <Link href={`/cms/departments/${dept.id}/edit`}>
+                        <Edit className="h-3.5 w-3.5" />
+                      </Link>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 w-8"
+                      onClick={() => setDeleteItem(dept)}
+                      title={c.common.delete}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                 </div>
               </article>
             ))}

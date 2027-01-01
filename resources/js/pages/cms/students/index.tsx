@@ -1,3 +1,4 @@
+import AcademicFlowBar from '@/components/cms/academic-flow-bar';
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
 import CmsImportExport from '@/components/cms/cms-import-export';
 import CmsPagination from '@/components/cms/cms-pagination';
@@ -92,6 +93,8 @@ export default function StudentsIndex({
             </Button>
           )}
         </div>
+
+        <AcademicFlowBar current="students" />
 
         {canManage && (
           <div className="bg-card rounded-xl border p-4 shadow-sm">

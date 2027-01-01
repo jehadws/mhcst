@@ -1,3 +1,4 @@
+import AcademicFlowBar from '@/components/cms/academic-flow-bar';
 import CmsErrorBanner from '@/components/cms/cms-error-banner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -118,6 +119,8 @@ export default function ProgramsIndex({
             {p.add}
           </Button>
         </div>
+
+        <AcademicFlowBar current="programs" />
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-72">
