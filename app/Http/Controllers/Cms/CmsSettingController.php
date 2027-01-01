@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Cms;
 
 use App\Http\Controllers\Controller;
+use App\Models\CmsAssessmentComponent;
 use App\Models\CmsDepartment;
+use App\Models\CmsGradeScale;
 use App\Services\CmsAcademicSettingsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -33,6 +35,35 @@ class CmsSettingController extends Controller
             ])
             ->all();
 
+        $assessmentComponents = CmsAssessmentComponent::query()
+            ->orderByRaw('department_id IS NULL DESC')
+            ->orderBy('department_id')
+            ->orderBy('sort_order')
+            ->get()
+            ->map(fn (CmsAssessmentComponent $row) => [
+                'department_id' => $row->department_id,
+                'code' => $row->code,
+                'name' => $row->name,
+                'weight_percent' => (int) $row->weight_percent,
+                'max_score' => (float) $row->max_score,
+            ])
+            ->all();
+
+        $gradeScales = CmsGradeScale::query()
+            ->orderByRaw('department_id IS NULL DESC')
+            ->orderBy('department_id')
+            ->orderBy('sort_order')
+            ->get()
+            ->map(fn (CmsGradeScale $row) => [
+                'department_id' => $row->department_id,
+                'letter' => $row->letter,
+                'min_score' => (float) $row->min_score,
+                'max_score' => (float) $row->max_score,
+                'gpa_points' => (float) $row->gpa_points,
+                'is_passing' => (bool) $row->is_passing,
+            ])
+            ->all();
+
         return Inertia::render('cms/settings/index', [
             'settings' => [
                 ...$settings,
@@ -41,6 +72,10 @@ class CmsSettingController extends Controller
             ],
             'departments' => $departments,
             'academicYearOptions' => $this->academicYearOptions($settings['academic_year']),
+            'gradingRules' => [
+                'components' => $assessmentComponents,
+                'scales' => $gradeScales,
+            ],
         ]);
     }
 

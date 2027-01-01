@@ -1,4 +1,5 @@
 import { AdmissionScopeDepartment, AdmissionScopeMatrix } from '@/components/cms/admission-scope-matrix';
+import { GradingComponentRow, GradingRulesPanel, GradingScaleRow } from '@/components/cms/grading-rules-panel';
 import ConfirmationDialog from '@/components/confirmation-dialog';
 import { DateField, isoToDisplayDate } from '@/components/date-field';
 import { Badge } from '@/components/ui/badge';
@@ -123,12 +124,14 @@ export default function CmsSettingsIndex({
   settings,
   departments = [],
   academicYearOptions = [],
+  gradingRules = { components: [], scales: [] },
 }: {
   settings: SettingsProps;
   departments?: AdmissionScopeDepartment[];
   academicYearOptions?: string[];
+  gradingRules?: { components: GradingComponentRow[]; scales: GradingScaleRow[] };
 }) {
-  const { c } = useCms();
+  const { c, locale } = useCms();
   const s = c.settings;
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [{ label: c.nav.academicSettings, href: '/cms/settings' }]);
@@ -620,7 +623,7 @@ export default function CmsSettingsIndex({
               </section>
             </TabsContent>
 
-            <TabsContent value="grades" className="mt-4">
+            <TabsContent value="grades" className="mt-4 space-y-6">
               <section className="bg-card space-y-5 rounded-xl border p-4 sm:p-6">
                 <h2 className="font-display text-2xl leading-snug font-extrabold">{s.gradesSection}</h2>
                 <SettingsField id="grade_entry_deadline" label={s.deadline} hint={s.deadlineHint} error={errorOf('grade_entry_deadline')}>
@@ -640,6 +643,8 @@ export default function CmsSettingsIndex({
                   onCheckedChange={(checked) => update('grades_locked', checked)}
                 />
               </section>
+
+              <GradingRulesPanel locale={locale} departments={departments} components={gradingRules.components} scales={gradingRules.scales} />
             </TabsContent>
 
             <TabsContent value="attendance" className="mt-4">

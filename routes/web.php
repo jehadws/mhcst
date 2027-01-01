@@ -14,6 +14,7 @@ use App\Http\Controllers\Cms\CmsEnrollmentController;
 use App\Http\Controllers\Cms\CmsExamController;
 use App\Http\Controllers\Cms\CmsFacilityController;
 use App\Http\Controllers\Cms\CmsGradeController;
+use App\Http\Controllers\Cms\CmsGradingRuleController;
 use App\Http\Controllers\Cms\CmsLevelController;
 use App\Http\Controllers\Cms\CmsPartnerController;
 use App\Http\Controllers\Cms\CmsProgramController;
@@ -498,6 +499,13 @@ Route::middleware(['auth', 'dashboard.role'])->group(function () {
         Route::put('settings', [CmsSettingController::class, 'update'])
             ->middleware('dashboard.access:cms_admin')
             ->name('settings.update');
+        Route::put('grading-rules', [CmsGradingRuleController::class, 'update'])
+            ->middleware('dashboard.access:cms_admin')
+            ->name('grading-rules.update');
+        Route::delete('grading-rules/{department}', [CmsGradingRuleController::class, 'destroy'])
+            ->whereNumber('department')
+            ->middleware('dashboard.access:cms_admin')
+            ->name('grading-rules.destroy');
     });
 
 });
