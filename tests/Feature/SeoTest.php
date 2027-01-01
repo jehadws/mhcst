@@ -23,7 +23,7 @@ test('web manifest is generated from site settings', function () {
         'short_name' => 'Almaayir Alhaditha',
         'description' => 'Official college website',
         'start_url' => '/',
-        'theme_color' => '#1B365D',
+        'theme_color' => '#0B1A33',
     ]);
 });
 
@@ -78,6 +78,6 @@ test('browserconfig xml exposes windows tile settings', function () {
 
     $response->assertSuccessful();
     $response->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
-    $response->assertSee('<TileColor>#1B365D</TileColor>', false);
+    $response->assertSee('<TileColor>#0B1A33</TileColor>', false);
     $response->assertSee('/android-chrome-192x192.png', false);
 });

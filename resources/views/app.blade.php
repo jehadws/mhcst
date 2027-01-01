@@ -45,7 +45,7 @@
 
         {{-- Anti-flash base styles: paints instantly while the full stylesheet loads asynchronously --}}
         <style>
-            html { background: #fbfaf7; }
+            html { background: #f6f8fb; }
             html.dark { background: #14161f; }
             body { margin: 0; font-family: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, sans-serif; }
         </style>

@@ -17,10 +17,10 @@ export function SectionTag({ index, label, light = false, className }: SectionTa
         className,
       )}
     >
-      <span className="font-site-latin text-coral text-[11px] tabular-nums" dir="ltr">
+      <span className="font-site-latin text-gold text-[11px] tabular-nums" dir="ltr">
         {index}
       </span>
-      <span className="bg-coral block h-px w-[34px]" aria-hidden="true" />
+      <span className="bg-gold block h-px w-[34px]" aria-hidden="true" />
       <span>{label}</span>
     </span>
   );
@@ -41,7 +41,7 @@ export function Eyebrow({ children, light = false, className }: EyebrowProps) {
         className,
       )}
     >
-      <span className="bg-coral inline-block size-[7px] rounded-full" aria-hidden="true" />
+      <span className="bg-gold inline-block size-[7px] rounded-full" aria-hidden="true" />
       <span>{children}</span>
     </span>
   );

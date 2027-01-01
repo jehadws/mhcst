@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 class SiteSeoService
 {
-    public const THEME_COLOR = '#1B365D';
+    public const THEME_COLOR = '#0B1A33';
 
     public const BACKGROUND_COLOR = '#ffffff';
 

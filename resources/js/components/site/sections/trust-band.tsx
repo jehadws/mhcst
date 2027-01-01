@@ -7,7 +7,7 @@ export function TrustBand() {
     <section aria-label={t.accreditation.title} className="bg-teal-dark text-white">
       <div className="site-container site-md:grid-cols-[1.15fr_repeat(3,1fr)] grid gap-[35px] py-[42px]">
         <div className="flex items-center gap-[14px]">
-          <span aria-hidden="true" className="text-coral text-[18px]">
+          <span aria-hidden="true" className="text-gold-light text-[18px]">
             ✦
           </span>
           <p className="m-0 text-[15px] leading-[1.7] font-semibold">
