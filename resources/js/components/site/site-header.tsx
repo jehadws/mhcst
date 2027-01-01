@@ -64,10 +64,10 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-[12px]">
+          <div className="flex items-center gap-[10px]">
             <Link
               href="/student/register"
-              className="bg-coral hover:bg-coral-hover rounded-site-button site-md:inline-flex hidden items-center px-[16px] py-[8px] text-[12px] font-bold text-white transition-colors"
+              className="bg-coral hover:bg-coral-hover rounded-site-button site-md:inline-flex hidden items-center px-[18px] py-[9px] text-[12.5px] font-semibold text-white shadow-[0_4px_14px_rgb(29_91_214/0.28)] transition-[background-color,box-shadow,transform] hover:-translate-y-[1px] hover:shadow-[0_6px_18px_rgb(29_91_214/0.36)]"
             >
               {locale === 'ar' ? 'قدّم الآن' : 'Apply Now'}
             </Link>
@@ -75,7 +75,7 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={toggleLocale}
-              className="font-site-latin rounded-site-button text-ink hover:bg-ink/5 focus-visible:outline-coral px-[10px] py-[7px] text-[11px] font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="font-site-latin border-line text-ink hover:border-line-strong hover:bg-cream/60 focus-visible:outline-coral rounded-[10px] border px-[11px] py-[7px] text-[11px] font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
               aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
             >
               {locale === 'ar' ? 'EN' : 'AR'}
@@ -84,18 +84,18 @@ export function SiteHeader() {
             {canAccessDashboard ? (
               <Link
                 href="/dashboard"
-                className="hover:text-coral site-md:flex text-ink hidden size-9 items-center justify-center transition-colors"
+                className="border-line hover:border-coral hover:text-coral site-md:flex text-ink hidden size-9 items-center justify-center rounded-[10px] border transition-colors"
                 aria-label={t.nav.dashboard}
               >
-                <LayoutDashboard className="size-[18px]" aria-hidden="true" />
+                <LayoutDashboard className="size-[17px]" aria-hidden="true" />
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="hover:text-coral site-md:flex text-ink hidden size-9 items-center justify-center transition-colors"
+                className="border-line hover:border-coral hover:text-coral site-md:flex text-ink hidden size-9 items-center justify-center rounded-[10px] border transition-colors"
                 aria-label={t.nav.login}
               >
-                <LogIn className="size-[18px]" aria-hidden="true" />
+                <LogIn className="size-[17px]" aria-hidden="true" />
               </Link>
             )}
 

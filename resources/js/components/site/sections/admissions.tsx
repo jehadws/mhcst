@@ -27,18 +27,23 @@ export function Admissions() {
         </Reveal>
 
         <Reveal delay="delay">
-          <ol className="m-0 list-none p-0">
+          <ol className="m-0 list-none space-y-3 p-0">
             {as.steps.map((step, index) => (
               <li
                 key={step.title}
-                className={cn('border-line site-md:gap-[34px] flex items-start gap-[20px] border-b py-[26px]', index === 0 && 'border-t')}
+                className="site-card site-card-interactive site-md:gap-6 flex items-start gap-4 p-6"
               >
-                <span className="font-site-latin text-coral pt-1 text-[12px] font-bold tracking-[0.1em]">{String(index + 1).padStart(2, '0')}</span>
+                <span
+                  className="font-site-latin bg-coral/12 text-coral grid size-10 shrink-0 place-items-center rounded-xl text-[12px] font-bold tabular-nums"
+                  dir="ltr"
+                >
+                  {String(index + 1).padStart(2, '0')}
+                </span>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-ink m-0 text-[17px] font-semibold">{step.title}</h3>
-                  <p className="text-ink-muted m-0 mt-2 text-[13px] leading-[2]">{step.description}</p>
+                  <p className="text-ink-muted m-0 mt-1.5 text-[13.5px] leading-[1.9]">{step.description}</p>
                 </div>
-                <span aria-hidden="true" className="text-coral pt-1 text-[16px]">
+                <span aria-hidden="true" className="text-coral/70 pt-1 text-[16px]">
                   ↗
                 </span>
               </li>

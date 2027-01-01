@@ -32,19 +32,19 @@ export function TestimonialsBand({ items }: { items?: TestimonialItem[] }) {
           const quote = typeof item.quote === 'string' ? item.quote : tr(item.quote);
 
           return (
-            <Reveal key={index} delay={index % 2 === 1 ? 'delay' : 'none'}>
-              <figure className="border-line flex h-full flex-col border-t pt-[22px]">
-                <span className="font-site-latin text-coral text-[46px] leading-[0.6] font-extrabold" aria-hidden="true">
+            <Reveal key={index} delay={index % 2 === 1 ? 'delay' : 'none'} className="h-full">
+              <figure className="site-card m-0 flex h-full flex-col p-7">
+                <span className="font-site-latin text-gold/75 text-[42px] leading-[0.65] font-extrabold" aria-hidden="true">
                   &ldquo;
                 </span>
-                <blockquote className="text-ink m-0 mt-5 text-[16px] leading-[1.9] font-semibold">{quote}</blockquote>
-                <figcaption className="mt-auto flex items-center gap-3 pt-7">
-                  <span className="bg-ink grid size-[38px] shrink-0 place-items-center rounded-full text-[13px] font-bold text-white">
+                <blockquote className="text-ink m-0 mt-4 text-[15.5px] leading-[1.95] font-medium">{quote}</blockquote>
+                <figcaption className="border-line mt-auto flex items-center gap-3 border-t pt-5">
+                  <span className="bg-ink grid size-[40px] shrink-0 place-items-center rounded-full text-[13px] font-bold text-white">
                     {name.trim().charAt(0)}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[13px] font-bold">{name}</span>
-                    {role ? <span className="text-ink-muted mt-0.5 block text-[11px]">{role}</span> : null}
+                    <span className="text-ink block text-[13.5px] font-semibold">{name}</span>
+                    {role ? <span className="text-ink-muted mt-0.5 block text-[11.5px]">{role}</span> : null}
                   </span>
                 </figcaption>
               </figure>

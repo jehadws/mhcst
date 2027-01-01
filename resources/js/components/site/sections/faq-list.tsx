@@ -16,23 +16,23 @@ export function FaqList({ items }: { items?: FaqItem[] }) {
 
   return (
     <InnerSection tone="cream" kicker={t.nav.faq} title={t.faq.title} lead={t.faq.subtitle}>
-      <div className="border-line mt-2 border-t">
+      <div className="mt-2 space-y-3">
         {list.map((item, idx) => {
           const question = item.question || (item.q ? tr(item.q) : '');
           const answer = item.answer || (item.a ? tr(item.a) : '');
 
           return (
-            <details key={idx} className="group border-line border-b py-1">
-              <summary className="text-ink site-md:text-[18px] flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-[16px] font-semibold marker:hidden">
+            <details key={idx} className="site-card group overflow-hidden">
+              <summary className="text-ink site-md:text-[17px] flex cursor-pointer list-none items-center justify-between gap-5 px-6 py-5 text-[15.5px] font-semibold marker:hidden">
                 <span>{question}</span>
                 <span
-                  className="font-site-latin text-coral shrink-0 text-[24px] leading-none font-normal transition-transform duration-200 group-open:rotate-45"
+                  className="font-site-latin bg-coral/10 text-coral grid size-8 shrink-0 place-items-center rounded-full text-[20px] leading-none font-normal transition-transform duration-200 group-open:rotate-45"
                   aria-hidden="true"
                 >
                   +
                 </span>
               </summary>
-              <p className="text-ink-muted m-0 max-w-[610px] pb-5 text-[14px] leading-[2]">{answer}</p>
+              <p className="text-ink-muted m-0 max-w-[680px] px-6 pb-6 text-[14px] leading-[1.95]">{answer}</p>
             </details>
           );
         })}

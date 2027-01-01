@@ -5,22 +5,22 @@ import * as React from 'react';
 
 const buttonVariants = cva(
   [
-    'inline-flex items-center justify-center gap-[15px] rounded-site-button border font-bold text-[13px] leading-normal whitespace-nowrap',
+    'inline-flex items-center justify-center gap-2.5 rounded-site-button border font-semibold text-[13.5px] leading-normal whitespace-nowrap',
     'transition-[transform,background-color,color,border-color,box-shadow] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)]',
-    'motion-safe:hover:-translate-y-[1px] motion-safe:hover:shadow-sm',
+    'motion-safe:hover:-translate-y-[1px] active:scale-[0.985]',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral',
   ],
   {
     variants: {
       variant: {
-        dark: 'border-transparent bg-ink text-white hover:bg-ink-2',
-        accent: 'border-transparent bg-coral text-white hover:bg-coral-hover',
-        light: 'border-transparent bg-white text-teal-dark',
-        'outline-light': 'border-white/38 text-white hover:bg-white hover:text-ink',
+        dark: 'border-transparent bg-ink text-white shadow-[0_6px_18px_rgb(11_26_51/0.18)] hover:bg-ink-2 hover:shadow-[0_10px_24px_rgb(11_26_51/0.24)]',
+        accent: 'border-transparent bg-coral text-white shadow-[0_6px_18px_rgb(29_91_214/0.28)] hover:bg-coral-hover hover:shadow-[0_10px_24px_rgb(29_91_214/0.36)]',
+        light: 'border-transparent bg-white text-ink shadow-[0_6px_18px_rgb(11_26_51/0.14)] hover:bg-cream',
+        'outline-light': 'border-white/35 bg-white/5 text-white backdrop-blur-xs hover:bg-white hover:text-ink',
       },
       size: {
-        default: 'px-[21px] py-[14px]',
-        small: 'px-[15px] py-[10px] text-[12px]',
+        default: 'px-[22px] py-[13px]',
+        small: 'px-[16px] py-[9.5px] text-[12.5px]',
       },
     },
     defaultVariants: {

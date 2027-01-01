@@ -149,14 +149,14 @@ export default function PublicAboutPage({ testimonials, aboutContent, activities
         <InnerSection tone="cream" kicker={t.nav.about}>
           <div className="site-md:grid-cols-3 mt-2 grid gap-x-4">
             {pillars.map((pillar, index) => (
-              <article key={index} className="border-line border-t pt-[22px]">
-                <span className="font-site-latin text-coral text-[11px] font-bold" dir="ltr">
+              <article key={index} className="site-card p-6">
+                <span className="font-site-latin bg-coral/10 text-coral inline-flex size-8 items-center justify-center rounded-lg text-[11px] font-bold tabular-nums" dir="ltr">
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <h3 className="m-[22px_0_8px] text-[20px] leading-snug font-semibold tracking-[-0.03em]">
+                <h3 className="m-[18px_0_8px] text-[19px] leading-snug font-semibold">
                   {tr({ en: pillar.title, ar: pillar.title_ar })}
                 </h3>
-                <p className="text-ink-muted m-0 text-[13px] leading-[1.95]">{tr({ en: pillar.body, ar: pillar.body_ar })}</p>
+                <p className="text-ink-muted m-0 text-[13.5px] leading-[1.95]">{tr({ en: pillar.body, ar: pillar.body_ar })}</p>
               </article>
             ))}
           </div>
@@ -171,15 +171,15 @@ export default function PublicAboutPage({ testimonials, aboutContent, activities
               ar: aboutContent.dean_message.title_ar || 'كلمة عميد الكلية',
             })}
           >
-            <div className="site-md:grid-cols-[220px_1fr] grid items-start gap-8 border border-line bg-cream p-7">
+            <div className="site-card site-md:grid-cols-[220px_1fr] grid items-start gap-8 bg-cream p-7">
               {aboutContent.dean_message.image ? (
                 <img
                   src={resolveImage(aboutContent.dean_message.image)}
                   alt={tr({ en: aboutContent.dean_message.name || 'Dean', ar: aboutContent.dean_message.name_ar || 'عميد الكلية' })}
-                  className="aspect-[4/5] w-full object-cover"
+                  className="aspect-[4/5] w-full rounded-[14px] object-cover"
                 />
               ) : (
-                <div className="bg-ink flex aspect-[4/5] w-full items-center justify-center text-[42px] font-bold text-white">
+                <div className="bg-ink flex aspect-[4/5] w-full items-center justify-center rounded-[14px] text-[42px] font-bold text-white">
                   {tr({ en: aboutContent.dean_message.name || 'D', ar: aboutContent.dean_message.name_ar || 'ع' }).charAt(0)}
                 </div>
               )}
@@ -279,7 +279,7 @@ export default function PublicAboutPage({ testimonials, aboutContent, activities
           >
             <div className="site-md:grid-cols-2 grid gap-4">
               {activities.map((act) => (
-                <article key={act.id} className="border-line bg-cream border p-5">
+                <article key={act.id} className="site-card site-card-interactive p-6">
                   <span className="font-site-latin text-coral text-[10px] font-bold tracking-[0.1em]" dir="ltr">
                     {act.starts_at.slice(0, 10)}
                   </span>
@@ -305,7 +305,7 @@ export default function PublicAboutPage({ testimonials, aboutContent, activities
           >
             <div className={partners.length === 1 ? 'max-w-lg' : partners.length === 2 ? 'site-md:grid-cols-2 grid gap-4' : 'site-md:grid-cols-2 site-lg:grid-cols-3 grid gap-4'}>
               {partners.map((partner) => (
-                <article key={partner.id} className="border-line border bg-white p-5">
+                <article key={partner.id} className="site-card p-6">
                   <h3 className="text-ink m-0 text-[16px] font-semibold">{isAr ? partner.name : partner.name_en || partner.name}</h3>
                   {isAr && partner.name_en ? (
                     <p className="font-site-latin text-ink-muted m-0 mt-1 text-[11px]" dir="ltr">

@@ -33,7 +33,7 @@ interface Props {
 }
 
 const inputClass =
-  'w-full border-0 border-b border-line bg-transparent px-0 py-[10px] text-[14px] text-ink outline-none transition-colors focus:border-coral';
+  'w-full rounded-[10px] border border-line bg-paper px-3.5 py-[11px] text-[14px] text-ink outline-none transition-[border-color,box-shadow,background-color] focus:border-coral focus:bg-white focus:ring-3 focus:ring-coral/15';
 const labelClass = 'mb-2 block text-[12px] text-ink-muted';
 
 export default function PublicContactPage({ departments = [], faqs = [] }: Props) {
@@ -91,7 +91,7 @@ export default function PublicContactPage({ departments = [], faqs = [] }: Props
 
         <InnerSection tone="cream" kicker={t.enroll.title} title={t.enroll.title} lead={t.enroll.subtitle}>
           <div className="site-lg:grid site-lg:grid-cols-2 site-lg:gap-[100px]">
-            <form onSubmit={handleSubmit} className="bg-white p-[30px]">
+            <form onSubmit={handleSubmit} className="site-card p-7 site-md:p-8">
               <label className={labelClass} htmlFor="c-name">
                 {t.enroll.name} *
               </label>
@@ -135,7 +135,7 @@ export default function PublicContactPage({ departments = [], faqs = [] }: Props
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-ink hover:bg-teal-dark mt-8 w-full py-[15px] text-[13px] font-bold text-white transition-colors disabled:opacity-60"
+                className="bg-ink hover:bg-teal-dark mt-8 w-full rounded-[10px] py-[14px] text-[13.5px] font-semibold text-white shadow-[0_6px_18px_rgb(11_26_51/0.18)] transition-[background-color,transform] hover:-translate-y-[1px] disabled:opacity-60"
               >
                 {submitting ? t.enroll.submitting : t.enroll.submit}
               </button>
@@ -194,7 +194,7 @@ export default function PublicContactPage({ departments = [], faqs = [] }: Props
               style={{ border: 0 }}
               loading="lazy"
               title={isAr ? 'موقع الكلية' : 'College location'}
-              className="border-line block w-full border"
+              className="border-line block w-full rounded-[18px] border shadow-[var(--shadow-card-subtle)]"
             />
           </div>
         </section>
@@ -214,7 +214,7 @@ export default function PublicContactPage({ departments = [], faqs = [] }: Props
                 )}
               >
                 {contactDepts.map((dept) => (
-                  <article key={dept.id} className="border-line border bg-white p-5">
+                  <article key={dept.id} className="site-card site-card-interactive p-6">
                     <h3 className="text-ink m-0 text-[16px] font-semibold">
                       <Link href={`/departments/${dept.slug || dept.id}`} className="hover:text-teal-dark transition-colors">
                         {isAr ? dept.name : dept.name_en || dept.name}

@@ -92,9 +92,9 @@ export default function PublicLibraryPage({ resources = [], departments = [] }: 
           title={isAr ? 'مصادر التعلم المتاحة' : 'Available resources'}
           lead={isAr ? `${filtered.length} مصدر من أصل ${resources.length}` : `${filtered.length} of ${resources.length} resources`}
         >
-          <div className="border-line mb-8 space-y-4 border bg-white p-5">
+          <div className="site-card mb-8 space-y-4 p-6">
             <div className="site-md:grid-cols-[1fr_240px_auto] grid gap-4">
-              <div className="border-line relative flex items-center border-b">
+              <div className="border-line bg-paper focus-within:border-teal focus-within:ring-teal/15 relative flex items-center rounded-[10px] border px-3 transition-[border-color,box-shadow] focus-within:bg-white focus-within:ring-3">
                 <Search className="text-ink-muted size-4 shrink-0" aria-hidden="true" />
                 <input
                   type="search"
@@ -109,7 +109,7 @@ export default function PublicLibraryPage({ resources = [], departments = [] }: 
                 value={departmentId}
                 onChange={(e) => setDepartmentId(e.target.value)}
                 aria-label={isAr ? 'القسم' : 'Department'}
-                className="border-line text-ink h-[42px] border bg-white px-3 text-[13px] outline-none"
+                className="border-line bg-paper text-ink focus:border-teal h-[44px] rounded-[10px] border px-3.5 text-[13px] outline-none"
               >
                 <option value="all">{isAr ? 'كل الأقسام' : 'All departments'}</option>
                 {departments.map((dept) => (
@@ -133,8 +133,8 @@ export default function PublicLibraryPage({ resources = [], departments = [] }: 
                   onClick={() => setType(key)}
                   aria-pressed={type === key}
                   className={cn(
-                    'border px-[13px] py-[7px] text-[11px] font-bold transition-colors',
-                    type === key ? 'border-ink bg-ink text-white' : 'border-line text-ink-muted hover:border-coral hover:text-ink bg-transparent',
+                    'rounded-full border px-4 py-[7px] text-[12px] font-semibold transition-colors',
+                    type === key ? 'border-ink bg-ink text-white shadow-xs' : 'border-line text-ink-muted hover:border-coral hover:text-ink bg-paper',
                   )}
                 >
                   {labels[isAr ? 'ar' : 'en']}
@@ -164,17 +164,17 @@ export default function PublicLibraryPage({ resources = [], departments = [] }: 
                 const subjectName = item.subject ? (isAr ? item.subject.name : item.subject.name_en || item.subject.name) : null;
 
                 return (
-                  <article key={item.id} className="border-line flex h-full flex-col justify-between border bg-white p-5">
+                  <article key={item.id} className="site-card site-card-interactive flex h-full flex-col justify-between p-6">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold">
-                        <span className="border-line bg-cream text-teal-dark border px-2 py-0.5 uppercase">
+                      <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-semibold">
+                        <span className="bg-cream text-teal-dark rounded-full px-2.5 py-1">
                           {resourceTypes[item.type]?.[isAr ? 'ar' : 'en'] ?? item.type}
                         </span>
                         {item.is_digital ? (
-                          <span className="border-teal/40 bg-teal/5 text-teal-dark border px-2 py-0.5">{isAr ? 'رقمي' : 'Digital'}</span>
+                          <span className="bg-teal/10 text-teal-dark rounded-full px-2.5 py-1">{isAr ? 'رقمي' : 'Digital'}</span>
                         ) : null}
                         {item.is_required ? (
-                          <span className="border-coral/40 text-coral border px-2 py-0.5">{isAr ? 'مرجع أساسي' : 'Required'}</span>
+                          <span className="bg-coral/10 text-coral rounded-full px-2.5 py-1">{isAr ? 'مرجع أساسي' : 'Required'}</span>
                         ) : null}
                       </div>
 

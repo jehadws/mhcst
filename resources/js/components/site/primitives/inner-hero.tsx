@@ -25,8 +25,8 @@ export function InnerHero({ index, eyebrow, title, accent, intro, aside, classNa
 
       <div className="site-container relative z-10 flex flex-wrap items-end justify-between gap-x-[60px] gap-y-[30px] max-[760px]:gap-y-[26px]">
         <div className="max-w-[780px] min-w-0">
-          <span className="text-eyebrow-light ltr:font-site-latin flex items-center gap-[10px] text-[11px] font-bold ltr:tracking-[0.12em] ltr:uppercase rtl:tracking-normal">
-            <span className="bg-coral inline-block size-[7px] rounded-full" aria-hidden="true" />
+          <span className="text-eyebrow-light ltr:font-site-latin inline-flex items-center gap-[9px] rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[11px] font-semibold backdrop-blur-xs ltr:tracking-[0.1em] ltr:uppercase rtl:tracking-normal">
+            <span className="bg-gold-light inline-block size-[6px] rounded-full" aria-hidden="true" />
             <span>{eyebrow}</span>
           </span>
 
@@ -47,7 +47,7 @@ export function InnerHero({ index, eyebrow, title, accent, intro, aside, classNa
           >
             MHCST
             <br />
-            <span className="text-coral text-[26px] tracking-normal">/{index}</span>
+            <span className="text-gold-light text-[26px] tracking-normal">/{index}</span>
           </span>
         ) : null}
       </div>

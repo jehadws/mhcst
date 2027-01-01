@@ -61,10 +61,10 @@ export default function BlogIndex({ posts = [] }: Props) {
                   }}
                   aria-pressed={category === c.key}
                   className={cn(
-                    'border px-[14px] py-[9px] text-[11px] font-bold transition-colors',
+                    'rounded-full border px-4 py-[8px] text-[12px] font-semibold transition-colors',
                     category === c.key
-                      ? 'border-ink bg-ink text-white'
-                      : 'border-line text-ink-muted hover:border-coral hover:text-ink bg-transparent',
+                      ? 'border-ink bg-ink text-white shadow-xs'
+                      : 'border-line text-ink-muted hover:border-coral hover:text-ink bg-white',
                   )}
                 >
                   {c.label}
@@ -101,8 +101,8 @@ export default function BlogIndex({ posts = [] }: Props) {
                         onClick={() => setPage(p)}
                         aria-current={currentPage === p ? 'page' : undefined}
                         className={cn(
-                          'font-site-latin size-[38px] text-[13px] font-bold transition-colors',
-                          currentPage === p ? 'bg-ink text-white' : 'border-line text-ink-muted hover:border-coral hover:text-ink border',
+                          'font-site-latin size-[40px] rounded-[10px] text-[13px] font-bold transition-colors tabular-nums',
+                          currentPage === p ? 'bg-ink text-white shadow-xs' : 'border-line text-ink-muted hover:border-coral hover:text-ink border bg-white',
                         )}
                       >
                         {p}

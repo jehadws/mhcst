@@ -120,27 +120,19 @@ export default function PublicEventsPage({ activities = [], calendar }: Props) {
             title={isAr ? 'التقويم الأكاديمي' : 'Academic calendar'}
             lead={termSubtitle || undefined}
           >
-            <div
-              className={cn(
-                'grid gap-4',
-                deadlines.length === 1
-                  ? 'max-w-md grid-cols-1'
-                  : deadlines.length === 2
-                    ? 'site-md:grid-cols-2'
-                    : deadlines.length === 4
-                      ? 'site-md:grid-cols-2 site-lg:grid-cols-4'
-                      : 'site-md:grid-cols-2 site-lg:grid-cols-3',
-              )}
-            >
+            <div className="site-md:grid-cols-2 grid gap-4">
               {deadlines.map((item) => {
                 const isPast = item.date < today;
                 return (
-                  <div key={item.label} className={cn('border-line border bg-white p-5', isPast && 'opacity-70')}>
-                    <span className="font-site-latin text-coral inline-flex items-center gap-1.5 text-[12px] font-bold" dir="ltr">
+                  <div key={item.label} className={cn('site-card p-5', isPast && 'opacity-70')}>
+                    <span
+                      className="font-site-latin bg-coral/10 text-coral inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-semibold tabular-nums"
+                      dir="ltr"
+                    >
                       <Clock3 className="size-3.5" aria-hidden="true" />
                       {item.date}
                     </span>
-                    <h3 className="text-ink m-0 mt-2.5 text-[16px] font-semibold">{item.label}</h3>
+                    <h3 className="text-ink m-0 mt-3 text-[16px] font-semibold">{item.label}</h3>
                   </div>
                 );
               })}
@@ -161,10 +153,10 @@ export default function PublicEventsPage({ activities = [], calendar }: Props) {
                 onClick={() => setSelectedType(key)}
                 aria-pressed={selectedType === key}
                 className={cn(
-                  'border px-[14px] py-[9px] text-[11px] font-bold transition-colors',
+                  'rounded-full border px-4 py-[8px] text-[12px] font-semibold transition-colors',
                   selectedType === key
-                    ? 'border-ink bg-ink text-white'
-                    : 'border-line text-ink-muted hover:border-coral hover:text-ink bg-transparent',
+                    ? 'border-ink bg-ink text-white shadow-xs'
+                    : 'border-line text-ink-muted hover:border-coral hover:text-ink bg-white',
                 )}
               >
                 {labels[isAr ? 'ar' : 'en']}
@@ -221,11 +213,11 @@ function EventCard({ activity, isAr }: { activity: ActivityItem; isAr: boolean }
   const label = typeLabels[activity.type]?.[isAr ? 'ar' : 'en'] ?? activity.type;
 
   return (
-    <article className="border-line flex h-full flex-col justify-between border bg-white p-6">
+    <article className="site-card site-card-interactive flex h-full flex-col justify-between p-6">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <span className="border-coral/40 text-coral border px-2 py-0.5 font-bold">{label}</span>
-          <span className="font-site-latin text-ink-muted inline-flex items-center gap-1.5" dir="ltr">
+          <span className="bg-coral/10 text-coral rounded-full px-3 py-1 font-semibold">{label}</span>
+          <span className="font-site-latin text-ink-muted inline-flex items-center gap-1.5 tabular-nums" dir="ltr">
             <CalendarDays className="size-3.5" aria-hidden="true" />
             {activity.starts_at.slice(0, 10)}
             {activity.ends_at && activity.ends_at.slice(0, 10) !== activity.starts_at.slice(0, 10) ? ` → ${activity.ends_at.slice(0, 10)}` : ''}

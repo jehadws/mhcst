@@ -57,18 +57,20 @@ export function EventsHome({ activities = [] }: { activities?: PublicEventItem[]
 
             return (
               <Reveal key={activity.id} delay={index % 2 === 1 ? 'delay' : 'none'}>
-                <article className="border-line flex h-full flex-col justify-between border bg-white p-6">
+                <article className="site-card site-card-interactive flex h-full flex-col justify-between p-6">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <span className="text-coral font-bold tracking-[0.06em]">{typeLabel}</span>
-                      <span className="font-site-latin text-ink-muted inline-flex items-center gap-1.5" dir="ltr">
+                      <span className="bg-coral/10 text-coral rounded-full px-3 py-1 font-semibold">{typeLabel}</span>
+                      <span className="font-site-latin text-ink-muted inline-flex items-center gap-1.5 tabular-nums" dir="ltr">
                         <CalendarDays className="size-3.5" aria-hidden="true" />
                         {activity.starts_at.slice(0, 10)}
                       </span>
                     </div>
-                    <h3 className="text-ink m-0 mt-4 text-[19px] leading-[1.5] font-semibold tracking-[-0.03em]">{activity.title}</h3>
+                    <h3 className="text-ink m-0 mt-4 text-[18px] leading-[1.55] font-semibold ltr:tracking-[-0.02em] rtl:tracking-normal">
+                      {activity.title}
+                    </h3>
                     {activity.description ? (
-                      <p className="text-ink-muted m-0 mt-2 line-clamp-2 text-[13px] leading-[1.9]">{activity.description}</p>
+                      <p className="text-ink-muted m-0 mt-2 line-clamp-2 text-[13.5px] leading-[1.9]">{activity.description}</p>
                     ) : null}
                   </div>
                   {(activity.location || deptName) && (

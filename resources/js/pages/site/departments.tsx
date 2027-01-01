@@ -218,7 +218,7 @@ export default function PublicDepartmentsPage({ departments = [], documentCheckl
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={isAr ? 'ابحث عن قسم أو برنامج...' : 'Search departments or programs...'}
-                    className="border-line text-ink placeholder:text-ink-muted/70 focus:border-teal w-full border bg-white py-3 ps-11 pe-4 text-[13px] outline-none"
+                    className="border-line text-ink placeholder:text-ink-muted/70 focus:border-teal focus:ring-teal/15 w-full rounded-[12px] border bg-white py-3 ps-11 pe-4 text-[13.5px] shadow-xs outline-none transition-[border-color,box-shadow] focus:ring-3"
                   />
                 </div>
                 <span className="text-ink-muted text-[12px]">
@@ -250,7 +250,7 @@ export default function PublicDepartmentsPage({ departments = [], documentCheckl
                         key={dept.id}
                         href={href}
                         aria-label={`${name} — ${isAr ? 'عرض تفاصيل القسم' : 'View department details'}`}
-                        className="group border-line hover:border-line-strong hover:shadow-[var(--shadow-card-hover)] flex h-full flex-col border bg-white shadow-[var(--shadow-card-subtle)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:hover:-translate-y-[3px]"
+                        className="site-card site-card-interactive group flex h-full flex-col overflow-hidden"
                       >
                         <div className={cn('relative overflow-hidden', image ? 'h-[190px]' : 'h-[120px]')}>
                           {image ? (
@@ -269,7 +269,7 @@ export default function PublicDepartmentsPage({ departments = [], documentCheckl
                             </div>
                           )}
                           <span
-                            className="bg-ink/85 font-site-latin absolute start-4 top-4 px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] text-white"
+                            className="bg-ink/85 font-site-latin absolute start-4 top-4 rounded-full px-3 py-1 text-[10px] font-bold tracking-[0.08em] text-white backdrop-blur-xs tabular-nums"
                             dir="ltr"
                           >
                             {String(index + 1).padStart(2, '0')} / {String(filteredDepartments.length).padStart(2, '0')}

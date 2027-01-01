@@ -4,7 +4,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
 const fieldClass =
-  'w-full border-0 border-b border-line bg-transparent px-0 py-[10px] text-[14px] text-ink outline-none transition-colors focus:border-coral disabled:opacity-50';
+  'w-full rounded-[10px] border border-line bg-paper px-3.5 py-[11px] text-[14px] text-ink outline-none transition-[border-color,box-shadow,background-color] placeholder:text-ink-muted/65 focus:border-coral focus:bg-white focus:ring-3 focus:ring-coral/15 disabled:opacity-50';
 
 interface FieldShellProps {
   id: string;
@@ -142,8 +142,8 @@ export function SiteRadioGroup({ legend, name, options, value, onChange, error, 
             <label
               key={option.value}
               className={cn(
-                'cursor-pointer border px-[14px] py-[9px] text-[12px] font-bold transition-colors',
-                checked ? 'border-ink bg-ink text-white' : 'border-line text-ink-muted hover:border-coral hover:text-ink',
+                'cursor-pointer rounded-full border px-4 py-[9px] text-[12px] font-semibold transition-colors',
+                checked ? 'border-ink bg-ink text-white shadow-xs' : 'border-line bg-paper text-ink-muted hover:border-coral hover:text-ink',
               )}
             >
               <input type="radio" name={name} value={option.value} checked={checked} onChange={() => onChange(option.value)} className="sr-only" />

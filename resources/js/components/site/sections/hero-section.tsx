@@ -250,28 +250,32 @@ export function HeroSection({ banners = [], departments = [] }: { banners?: Bann
       </div>
 
       {departments.length > 0 && (
-        <div className="site-container site-lg:grid-cols-4 relative z-10 -mt-[36px] grid shrink-0 grid-cols-2 gap-px">
-          {departments.map((department) => (
-            <Link
-              key={department.id}
-              href={`/departments/${department.slug || department.id}`}
-              className="group site-lg:min-h-[140px] shadow-ink/10 flex min-h-[130px] flex-col justify-between gap-4 bg-white p-[18px] shadow-lg transition-colors duration-300 hover:bg-coral"
-            >
-              <Corner className="text-coral size-6 transition-[transform,color] duration-300 group-hover:-translate-y-1 group-hover:text-white" aria-hidden="true" />
-              <span className="flex flex-col gap-1">
-                <span className="text-ink site-lg:text-[18px] text-[14px] leading-[1.6] font-bold transition-colors duration-300 group-hover:text-white">
-                  {locale === 'en' && department.name_en ? department.name_en : department.name}
+        <div className="site-container relative z-10 -mt-[42px] shrink-0">
+          <div className="border-line site-lg:grid-cols-4 grid grid-cols-2 overflow-hidden rounded-[20px] border bg-white shadow-[var(--shadow-float)] divide-line divide-x divide-y site-lg:divide-y-0 rtl:divide-x-reverse">
+            {departments.map((department) => (
+              <Link
+                key={department.id}
+                href={`/departments/${department.slug || department.id}`}
+                className="group site-lg:min-h-[142px] hover:bg-coral flex min-h-[126px] flex-col justify-between gap-4 bg-white p-[22px] transition-colors duration-300"
+              >
+                <span className="bg-coral/10 text-coral group-hover:bg-white/20 group-hover:text-white grid size-9 place-items-center rounded-xl transition-colors duration-300">
+                  <Corner className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </span>
-                {department.programs && department.programs.length > 1 && (
-                  <span className="text-ink-muted site-md:block hidden text-[12px] leading-[1.8] transition-colors duration-300 group-hover:text-white/85">
-                    {department.programs
-                      .map((program) => (locale === 'en' && program.name_en ? program.name_en : program.name.replace(/^شعبة /, '')))
-                      .join(' · ')}
+                <span className="flex flex-col gap-1">
+                  <span className="text-ink site-lg:text-[17px] text-[14px] leading-[1.5] font-semibold transition-colors duration-300 group-hover:text-white">
+                    {locale === 'en' && department.name_en ? department.name_en : department.name}
                   </span>
-                )}
-              </span>
-            </Link>
-          ))}
+                  {department.programs && department.programs.length > 1 && (
+                    <span className="text-ink-muted site-md:block hidden text-[11.5px] leading-[1.7] transition-colors duration-300 group-hover:text-white/85">
+                      {department.programs
+                        .map((program) => (locale === 'en' && program.name_en ? program.name_en : program.name.replace(/^شعبة /, '')))
+                        .join(' · ')}
+                    </span>
+                  )}
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       )}
     </section>

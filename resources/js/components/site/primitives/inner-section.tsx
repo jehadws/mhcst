@@ -67,8 +67,11 @@ export function CheckList({ items, className }: { items: ReactNode[]; className?
   return (
     <ul className={cn('m-0 mt-[10px] max-w-[640px] list-none p-0', className)}>
       {items.map((item, i) => (
-        <li key={i} className="border-line text-ink-muted relative flex items-start gap-3 border-b py-[17px] text-[14px]">
-          <span className="font-site-latin text-coral mt-px shrink-0 text-[14px] font-bold" aria-hidden="true">
+        <li key={i} className="border-line text-ink-muted relative flex items-start gap-3.5 border-b py-[16px] text-[14px] leading-[1.8]">
+          <span
+            className="font-site-latin bg-coral/12 text-coral mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold"
+            aria-hidden="true"
+          >
             ✓
           </span>
           <span>{item}</span>
@@ -83,8 +86,11 @@ export function StepList({ items, className }: { items: { title: ReactNode; body
   return (
     <div className={cn('border-line border-t', className)}>
       {items.map((item, i) => (
-        <div key={i} className="border-line site-md:grid-cols-[70px_1fr] site-md:gap-5 grid grid-cols-[58px_1fr] gap-[18px] border-b py-[24px]">
-          <span className="font-site-latin text-coral pt-1 text-[12px] font-bold tabular-nums" dir="ltr">
+        <div key={i} className="border-line site-md:grid-cols-[70px_1fr] site-md:gap-5 grid grid-cols-[54px_1fr] items-start gap-4 border-b py-[24px]">
+          <span
+            className="font-site-latin bg-coral/10 text-coral grid size-10 place-items-center rounded-xl text-[12px] font-bold tabular-nums"
+            dir="ltr"
+          >
             {String(i + 1).padStart(2, '0')}
           </span>
           <div className="min-w-0">

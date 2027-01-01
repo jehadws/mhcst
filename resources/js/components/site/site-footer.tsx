@@ -93,7 +93,9 @@ export function SiteFooter() {
             <p className="mt-5 max-w-[260px] text-[12px] leading-[1.9] text-white/[0.48]">{t.footer.tagline}</p>
             <h4 className={footerLabelClass}>{t.footer.paymentMethods}</h4>
             <div>
-              <span className="rounded-site-button border border-white/[0.15] px-3 py-1.5 text-[11px] text-white/[0.6]">{t.footer.bankTransfer}</span>
+              <span className="inline-flex rounded-full border border-white/[0.18] bg-white/[0.06] px-3.5 py-1.5 text-[11px] font-medium text-white/[0.75]">
+                {t.footer.bankTransfer}
+              </span>
             </div>
           </div>
 
@@ -147,7 +149,7 @@ export function SiteFooter() {
                     key={s.label}
                     href={s.href}
                     aria-label={s.label}
-                    className="hover:border-coral hover:bg-coral flex size-[30px] items-center justify-center rounded-[2px] border border-white/[0.27] text-white/[0.7] transition-colors hover:text-white"
+                    className="hover:border-coral hover:bg-coral flex size-[36px] items-center justify-center rounded-xl border border-white/[0.18] bg-white/[0.04] text-white/[0.75] transition-colors hover:text-white"
                   >
                     <s.icon className="size-[14px]" />
                   </a>

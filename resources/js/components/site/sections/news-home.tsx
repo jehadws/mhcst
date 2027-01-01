@@ -46,7 +46,7 @@ export function NewsHome({ posts = [] }: { posts?: NewsPost[] }) {
           <Reveal>
             <Link
               href={`/blog-posts/${featured.slug}`}
-              className="border-line group site-md:grid-cols-2 site-md:grid flex h-full min-h-[365px] flex-col border bg-white no-underline"
+              className="site-card site-card-interactive group site-md:grid-cols-2 site-md:grid flex h-full min-h-[365px] flex-col overflow-hidden no-underline"
             >
               <div className="bg-ink relative min-h-[220px] overflow-hidden">
                 <img
@@ -59,11 +59,11 @@ export function NewsHome({ posts = [] }: { posts?: NewsPost[] }) {
               </div>
               <div className="flex flex-col justify-between p-[30px]">
                 <div>
-                  <div className="text-ink-muted flex items-center gap-4 text-[10px]">
+                  <div className="text-ink-muted flex items-center gap-3 text-[11px]">
                     <span>{formatNewsDateShort(featured.published_at, locale)}</span>
-                    <span className="text-coral font-semibold">{news.tags[newsTagKey(featured)]}</span>
+                    <span className="bg-coral/10 text-coral rounded-full px-2.5 py-0.5 font-semibold">{news.tags[newsTagKey(featured)]}</span>
                   </div>
-                  <h3 className="text-ink m-0 mt-5 max-w-[330px] text-[24px] leading-[1.5] font-semibold tracking-[-0.04em]">
+                  <h3 className="text-ink m-0 mt-5 max-w-[330px] text-[22px] leading-[1.55] font-semibold ltr:tracking-[-0.02em] rtl:tracking-normal">
                     {newsTitle(featured)}
                   </h3>
                 </div>
@@ -79,14 +79,16 @@ export function NewsHome({ posts = [] }: { posts?: NewsPost[] }) {
               <Reveal key={post.id} delay={index === 0 ? 'delay' : 'delay-2'} className="h-full">
                 <Link
                   href={`/blog-posts/${post.slug}`}
-                  className="border-line group flex h-full flex-col justify-between border bg-white p-[30px] no-underline"
+                  className="site-card site-card-interactive group flex h-full flex-col justify-between p-[28px] no-underline"
                 >
                   <div>
-                    <div className="text-ink-muted flex items-center justify-between text-[10px]">
-                      <span className="font-site-latin text-teal-dark font-bold tracking-[0.12em]">{news.tags[newsTagKey(post)]}</span>
+                    <div className="text-ink-muted flex items-center justify-between text-[11px]">
+                      <span className="bg-teal/10 text-teal-dark rounded-full px-2.5 py-0.5 font-semibold">{news.tags[newsTagKey(post)]}</span>
                       <span>{formatNewsDateShort(post.published_at, locale)}</span>
                     </div>
-                    <h3 className="text-ink m-0 mt-5 text-[19px] leading-[1.6] font-semibold tracking-[-0.03em]">{newsTitle(post)}</h3>
+                    <h3 className="text-ink m-0 mt-5 text-[18px] leading-[1.6] font-semibold ltr:tracking-[-0.02em] rtl:tracking-normal">
+                      {newsTitle(post)}
+                    </h3>
                   </div>
                   <div className="mt-8">
                     <CircleArrow />

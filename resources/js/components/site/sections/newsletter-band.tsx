@@ -60,12 +60,12 @@ export function NewsletterBand() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="border-line bg-cream text-ink focus:border-coral min-w-0 flex-1 border px-[14px] py-[13px] text-[14px] transition-colors outline-none"
+                className="border-line bg-cream text-ink focus:border-coral focus:ring-coral/15 min-w-0 flex-1 rounded-[10px] border px-4 py-[12px] text-[14px] transition-[border-color,box-shadow] outline-none focus:bg-white focus:ring-3"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-ink hover:bg-ink-2 inline-flex items-center justify-center gap-2 border border-transparent px-[21px] py-[14px] text-[13px] font-bold whitespace-nowrap text-white transition-colors disabled:opacity-50"
+                className="bg-ink hover:bg-ink-2 inline-flex items-center justify-center gap-2 rounded-[10px] border border-transparent px-[22px] py-[12px] text-[13.5px] font-semibold whitespace-nowrap text-white shadow-[0_6px_16px_rgb(11_26_51/0.18)] transition-[background-color,transform] hover:-translate-y-[1px] disabled:opacity-50"
               >
                 {submitting ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
                 {submitting ? t.newsletter.subscribing : t.newsletter.subscribe}

@@ -212,33 +212,33 @@ export default function DepartmentShowPage({ department, faculty = [], otherDepa
                 </div>
               ) : null}
 
-              <div className="site-md:grid-cols-2 grid gap-4">
-                {stats.length > 0 && (
-                  <div className="border-line col-span-full grid grid-cols-2 divide-x divide-y divide-line border bg-white sm:grid-cols-4 sm:divide-y-0 rtl:divide-x-reverse">
-                    {stats.map((stat) => (
-                      <div key={stat.label} className="p-4">
-                        <stat.icon className="text-teal-dark size-4" aria-hidden="true" />
-                        <p className="font-site-latin text-ink m-0 mt-3 text-[24px] leading-none font-extrabold tabular-nums" dir="ltr">
-                          {stat.value}
-                        </p>
-                        <p className="text-ink-muted m-0 mt-1.5 text-[11px]">{stat.label}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+                <div className="site-md:grid-cols-2 grid gap-4">
+                  {stats.length > 0 && (
+                    <div className="site-card col-span-full grid grid-cols-2 divide-x divide-y divide-line overflow-hidden sm:grid-cols-4 sm:divide-y-0 rtl:divide-x-reverse">
+                      {stats.map((stat) => (
+                        <div key={stat.label} className="p-5">
+                          <stat.icon className="text-teal-dark size-4" aria-hidden="true" />
+                          <p className="font-site-latin text-ink m-0 mt-3 text-[24px] leading-none font-bold tabular-nums" dir="ltr">
+                            {stat.value}
+                          </p>
+                          <p className="text-ink-muted m-0 mt-1.5 text-[11.5px]">{stat.label}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
               {department.vision || department.mission ? (
                 <div className="site-md:grid-cols-2 grid gap-4">
                   {department.vision ? (
-                    <div className="border-line border bg-white p-6">
-                      <h3 className="text-teal-dark m-0 text-[10px] font-bold tracking-[0.13em] uppercase">{isAr ? 'الرؤية' : 'Vision'}</h3>
+                    <div className="site-card p-6">
+                      <h3 className="text-teal-dark m-0 text-[11px] font-bold ltr:tracking-[0.1em] ltr:uppercase">{isAr ? 'الرؤية' : 'Vision'}</h3>
                       <p className="text-ink-muted m-0 mt-3 text-[14px] leading-[2]">{department.vision}</p>
                     </div>
                   ) : null}
                   {department.mission ? (
-                    <div className="border-line border bg-white p-6">
-                      <h3 className="text-teal-dark m-0 text-[10px] font-bold tracking-[0.13em] uppercase">{isAr ? 'الرسالة' : 'Mission'}</h3>
+                    <div className="site-card p-6">
+                      <h3 className="text-teal-dark m-0 text-[11px] font-bold ltr:tracking-[0.1em] ltr:uppercase">{isAr ? 'الرسالة' : 'Mission'}</h3>
                       <p className="text-ink-muted m-0 mt-3 text-[14px] leading-[2]">{department.mission}</p>
                     </div>
                   ) : null}
@@ -247,7 +247,7 @@ export default function DepartmentShowPage({ department, faculty = [], otherDepa
             </div>
 
             {hasAside ? (
-              <aside className="border-line bg-cream border p-6 lg:sticky lg:top-24">
+              <aside className="site-card bg-cream p-6 lg:sticky lg:top-24">
                 {headName ? (
                   <div className="pb-5">
                     <h3 className="text-teal-dark m-0 text-[10px] font-bold tracking-[0.13em] uppercase">
@@ -325,7 +325,7 @@ export default function DepartmentShowPage({ department, faculty = [], otherDepa
                 const careers = program.careers ?? [];
 
                 return (
-                  <article key={program.id} className="border-line border bg-white p-6">
+                  <article key={program.id} className="site-card p-6 site-md:p-7">
                     <div className="site-md:flex site-md:items-start site-md:justify-between site-md:gap-6">
                       <div className="min-w-0">
                         <span className="font-site-latin text-coral text-[11px] font-bold tracking-[0.1em]" dir="ltr">
@@ -335,24 +335,24 @@ export default function DepartmentShowPage({ department, faculty = [], otherDepa
                         <p className="text-teal-dark m-0 mt-1.5 text-[12px] font-semibold">{degree}</p>
                       </div>
 
-                      <div className="bg-line border-line mt-5 grid shrink-0 grid-cols-3 gap-px border sm:mt-0">
-                        <div className="bg-white px-4 py-3 text-center">
-                          <p className="font-site-latin text-ink m-0 text-[20px] leading-none font-extrabold" dir="ltr">
+                      <div className="border-line divide-line bg-paper mt-5 grid shrink-0 grid-cols-3 divide-x overflow-hidden rounded-[14px] border sm:mt-0 rtl:divide-x-reverse">
+                        <div className="px-4 py-3 text-center">
+                          <p className="font-site-latin text-ink m-0 text-[20px] leading-none font-bold tabular-nums" dir="ltr">
                             {program.duration_years}
                           </p>
-                          <p className="text-ink-muted m-0 mt-1.5 text-[10px]">{isAr ? 'سنوات' : 'years'}</p>
+                          <p className="text-ink-muted m-0 mt-1.5 text-[10.5px]">{isAr ? 'سنوات' : 'years'}</p>
                         </div>
-                        <div className="bg-white px-4 py-3 text-center">
-                          <p className="font-site-latin text-ink m-0 text-[20px] leading-none font-extrabold" dir="ltr">
+                        <div className="px-4 py-3 text-center">
+                          <p className="font-site-latin text-ink m-0 text-[20px] leading-none font-bold tabular-nums" dir="ltr">
                             {program.semesters_count}
                           </p>
-                          <p className="text-ink-muted m-0 mt-1.5 text-[10px]">{isAr ? 'فصول' : 'semesters'}</p>
+                          <p className="text-ink-muted m-0 mt-1.5 text-[10.5px]">{isAr ? 'فصول' : 'semesters'}</p>
                         </div>
-                        <div className="bg-white px-4 py-3 text-center">
-                          <p className="font-site-latin text-ink m-0 text-[20px] leading-none font-extrabold" dir="ltr">
+                        <div className="px-4 py-3 text-center">
+                          <p className="font-site-latin text-ink m-0 text-[20px] leading-none font-bold tabular-nums" dir="ltr">
                             {program.total_units ?? '—'}
                           </p>
-                          <p className="text-ink-muted m-0 mt-1.5 text-[10px]">{isAr ? 'وحدة' : 'units'}</p>
+                          <p className="text-ink-muted m-0 mt-1.5 text-[10.5px]">{isAr ? 'وحدة' : 'units'}</p>
                         </div>
                       </div>
                     </div>
@@ -409,7 +409,7 @@ export default function DepartmentShowPage({ department, faculty = [], otherDepa
                           )
                             .sort(([a], [b]) => Number(a) - Number(b))
                             .map(([year, yearSubjects]) => (
-                              <div key={year} className="border-line overflow-hidden border">
+                              <div key={year} className="border-line overflow-hidden rounded-[14px] border">
                                 <div className="bg-cream border-line border-b px-4 py-2 text-[12px] font-bold text-ink">
                                   {year === '0'
                                     ? isAr
@@ -494,7 +494,7 @@ export default function DepartmentShowPage({ department, faculty = [], otherDepa
               {objectives.length > 0 ? (
                 <div className={cn('grid gap-4', objectives.length === 3 ? 'site-md:grid-cols-3' : 'sm:grid-cols-2')}>
                   {objectives.map((objective, index) => (
-                    <div key={objective} className="border-line flex items-start gap-4 border bg-white p-5">
+                    <div key={objective} className="site-card flex items-start gap-4 p-5">
                       <span className="font-site-latin text-coral pt-0.5 text-[11px] font-bold" dir="ltr">
                         {pad(index + 1)}
                       </span>
@@ -509,7 +509,7 @@ export default function DepartmentShowPage({ department, faculty = [], otherDepa
                   <h3 className="m-0 mb-4 text-[18px] font-semibold tracking-[-0.03em]">{isAr ? 'المرافق والمعامل' : 'Facilities & labs'}</h3>
                   <div className="site-md:grid-cols-2 grid gap-4">
                     {facilities.map((facility) => (
-                      <div key={facility.id} className="border-line border bg-white p-5">
+                      <div key={facility.id} className="site-card p-5">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <h4 className="text-ink m-0 text-[15px] leading-snug font-semibold">{facility.name}</h4>
                           {facility.capacity ? (
@@ -535,7 +535,7 @@ export default function DepartmentShowPage({ department, faculty = [], otherDepa
                   </h3>
                   <div className="site-md:grid-cols-2 grid gap-4">
                     {partners.map((partner) => (
-                      <div key={partner.id} className="border-teal/30 bg-teal/5 border p-5">
+                      <div key={partner.id} className="border-teal/25 bg-teal/5 rounded-[16px] border p-5">
                         <h4 className="text-ink m-0 text-[15px] leading-snug font-semibold">
                           {isAr ? partner.name : partner.name_en || partner.name}
                         </h4>
@@ -563,7 +563,7 @@ export default function DepartmentShowPage({ department, faculty = [], otherDepa
           >
             <div className={cn('grid gap-4', faculty.length <= 2 ? 'site-md:grid-cols-2' : faculty.length === 4 ? 'site-md:grid-cols-2' : 'site-md:grid-cols-2 site-lg:grid-cols-3')}>
               {faculty.map((member) => (
-                <article key={member.id} className="border-line border bg-white p-5">
+                <article key={member.id} className="site-card p-5">
                   <div className="flex items-start gap-3">
                     <span className="bg-ink font-site-latin grid size-9 shrink-0 place-items-center rounded-full text-[12px] font-bold text-white">
                       {(member.name || 'F').charAt(0)}
@@ -601,7 +601,7 @@ export default function DepartmentShowPage({ department, faculty = [], otherDepa
                   <Link
                     key={other.id}
                     href={otherHref}
-                    className="group border-line hover:border-line-strong hover:shadow-[var(--shadow-card-hover)] border bg-white p-5 shadow-[var(--shadow-card-subtle)] transition-[transform,box-shadow,border-color] duration-300 motion-safe:hover:-translate-y-[3px]"
+                    className="site-card site-card-interactive group p-5"
                   >
                     {otherImage ? <img src={otherImage} alt={otherName} className="border-line mb-4 h-[120px] w-full border object-cover" /> : null}
                     <h3 className="text-ink m-0 text-[17px] leading-snug font-semibold tracking-[-0.03em]">{otherName}</h3>

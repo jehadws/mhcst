@@ -1,5 +1,4 @@
 import { useSite } from '@/context/site-context';
-import { cn } from '@/lib/utils';
 
 interface Stats {
   students_count?: number;
@@ -23,19 +22,18 @@ export function StatsStrip({ stats }: { stats?: Stats }) {
   ];
 
   return (
-    <section aria-label={t.statsBar.founded} className="border-line border-b bg-white">
-      <div className="site-container site-md:grid-cols-5 grid grid-cols-2">
-        {items.map((item, index) => (
-          <div
-            key={item.label}
-            className={cn('site-md:px-6 flex min-h-[120px] flex-col justify-center px-4 py-6', index > 0 && 'site-md:border-line site-md:border-s')}
-          >
-            <strong className="font-site-latin text-ink block text-[29px] leading-none font-extrabold tabular-nums ltr:tracking-[-0.04em] rtl:tracking-normal">
-              <span dir="ltr">{item.value}</span>
-            </strong>
-            <span className="text-ink-muted mt-2.5 block text-[12px] font-medium">{item.label}</span>
-          </div>
-        ))}
+    <section aria-label={t.statsBar.founded} className="bg-paper py-6">
+      <div className="site-container">
+        <div className="site-card site-md:grid-cols-5 divide-line site-md:divide-y-0 grid grid-cols-2 divide-y overflow-hidden site-md:divide-x rtl:divide-x-reverse">
+          {items.map((item) => (
+            <div key={item.label} className="site-md:px-6 flex min-h-[116px] flex-col justify-center px-5 py-6">
+              <strong className="font-site-latin text-ink block text-[30px] leading-none font-bold tabular-nums ltr:tracking-[-0.03em] rtl:tracking-normal">
+                <span dir="ltr">{item.value}</span>
+              </strong>
+              <span className="text-ink-muted mt-2.5 block text-[12.5px] font-medium">{item.label}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

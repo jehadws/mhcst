@@ -256,7 +256,7 @@ export default function StudentRegister({
               if (items.length === 0) return null;
 
               return (
-                <div className="border-line mx-auto mb-6 max-w-[860px] border bg-white p-5">
+                <div className="site-card mx-auto mb-6 max-w-[860px] p-6">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-teal-dark m-0 text-[11px] font-bold tracking-[0.12em] uppercase">
                       {isAr ? 'مواعيد القبول والتسجيل' : 'Key Admission Deadlines'}
@@ -279,7 +279,7 @@ export default function StudentRegister({
               );
             })()}
 
-            <div className="site-md:p-[40px] mx-auto max-w-[860px] bg-white p-[24px]">
+            <div className="site-card site-md:p-[42px] mx-auto max-w-[860px] p-[26px]">
               {!admission.open ? (
                 <div className="py-[30px] text-center">
                   <span className="bg-coral/15 text-coral mx-auto grid size-[54px] place-items-center rounded-full">
