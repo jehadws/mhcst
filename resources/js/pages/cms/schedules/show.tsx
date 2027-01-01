@@ -8,7 +8,8 @@ import { Head, Link } from '@inertiajs/react';
 import { Edit, Printer } from 'lucide-react';
 
 export default function ScheduleShow({ schedule }: { schedule: CmsSchedule }) {
-  const { c } = useCms();
+  const { c, locale } = useCms();
+  const ar = locale === 'ar';
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [
     { label: c.nav.schedules, href: '/cms/schedules' },
@@ -53,6 +54,18 @@ export default function ScheduleShow({ schedule }: { schedule: CmsSchedule }) {
               {schedule.level?.section}
             </dd>
           </div>
+          {schedule.levels && schedule.levels.length > 0 && (
+            <div className="flex justify-between gap-4 p-4">
+              <dt className="text-muted-foreground">{ar ? 'دفعات مشتركة إضافية' : 'Shared cohorts'}</dt>
+              <dd className="flex flex-wrap justify-end gap-1.5 font-semibold">
+                {schedule.levels.map((lvl) => (
+                  <span key={lvl.id} className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs">
+                    {lvl.department?.name} — {c.levels.yearLabel.replace('{year}', String(lvl.year))} / {lvl.section}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          )}
           <div className="flex justify-between p-4">
             <dt className="text-muted-foreground">{c.common.day}</dt>
             <dd className="font-semibold">{dayLabel(c, schedule.day)}</dd>

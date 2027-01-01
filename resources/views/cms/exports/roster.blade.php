@@ -144,7 +144,7 @@
         <div class="class-box">
             <span><b>المادة:</b> {{ $schedule->subject?->name }} ({{ $schedule->subject?->code }})</span>
             <span><b>الأستاذ:</b> {{ $schedule->teacher?->name ?? '—' }}</span>
-            <span><b>الشعبة:</b> {{ $schedule->level?->department?->name }} — سنة {{ $schedule->level?->year }} / شعبة {{ $schedule->level?->section }}</span>
+            <span><b>الشعبة:</b> {{ $schedule->level?->department?->name }} — سنة {{ $schedule->level?->year }} / شعبة {{ $schedule->level?->section }}@if($schedule->levels && $schedule->levels->isNotEmpty()) + @foreach($schedule->levels as $extraLevel){{ $extraLevel->department?->name }} (سنة {{ $extraLevel->year }}/{{ $extraLevel->section }})@if(!$loop->last)، @endif @endforeach @endif</span>
             <span><b>الموعد:</b> {{ $schedule->day }} {{ $schedule->start_time }}-{{ $schedule->end_time }} @if($schedule->room) ({{ $schedule->room }}) @endif</span>
             <span><b>الفصل:</b> {{ $schedule->academic_year }} — {{ ['first' => 'الأول', 'second' => 'الثاني', 'summer' => 'الصيفي'][$schedule->semester] ?? $schedule->semester }}</span>
         </div>

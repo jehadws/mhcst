@@ -24,11 +24,15 @@ class CmsScheduleController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = CmsSchedule::with(['subject', 'teacher', 'level.department', 'facility']);
+        $query = CmsSchedule::with(['subject', 'teacher', 'level.department', 'levels.department', 'facility']);
         $this->cmsAuth->scopeSchedulesForUser($query, auth()->user());
 
         if ($request->filled('level_id')) {
-            $query->where('level_id', $request->level_id);
+            $levelId = (int) $request->level_id;
+            $query->where(function ($q) use ($levelId) {
+                $q->where('level_id', $levelId)
+                    ->orWhereHas('levels', fn ($lq) => $lq->where('cms_levels.id', $levelId));
+            });
         }
 
         if ($request->filled('teacher_id')) {
@@ -63,6 +67,11 @@ class CmsScheduleController extends Controller
         $this->cmsAuth->ensureCanManage(auth()->user());
 
         $data = $request->validated();
+        $sharedLevelIds = array_values(array_filter(
+            array_map('intval', $data['shared_level_ids'] ?? []),
+            fn (int $id) => $id !== (int) $data['level_id']
+        ));
+        unset($data['shared_level_ids']);
 
         $errors = DB::transaction(function () use ($data, $validator) {
             CmsSchedule::query()
@@ -79,7 +88,10 @@ class CmsScheduleController extends Controller
             return redirect()->back()->withErrors(['conflict' => implode(' ', $errors)])->withInput();
         }
 
-        DB::transaction(fn () => CmsSchedule::create($data));
+        DB::transaction(function () use ($data, $sharedLevelIds) {
+            $schedule = CmsSchedule::create($data);
+            $schedule->levels()->sync($sharedLevelIds);
+        });
 
         return redirect()->route('cms.schedules.index')->with('success', 'Schedule created successfully.');
     }
@@ -88,7 +100,7 @@ class CmsScheduleController extends Controller
     {
         $this->cmsAuth->ensureTeacherCanViewSchedule(auth()->user(), $schedule);
 
-        $schedule->load(['subject', 'teacher', 'level.department', 'facility']);
+        $schedule->load(['subject', 'teacher', 'level.department', 'levels.department', 'facility']);
 
         return Inertia::render('cms/schedules/show', [
             'schedule' => $schedule,
@@ -97,17 +109,24 @@ class CmsScheduleController extends Controller
 
     /**
      * The printable class roster: every active student of the schedule's
-     * level enrolled in the schedule's subject for the schedule's term, with
-     * a signature column. Teachers may print their own classes' rosters.
+     * primary or shared cohorts enrolled in the schedule's subject for the
+     * schedule's term, with a signature column. Teachers may print their own classes' rosters.
      */
     public function roster(CmsSchedule $schedule)
     {
         $this->cmsAuth->ensureTeacherCanViewSchedule(auth()->user(), $schedule);
 
-        $schedule->load(['subject', 'teacher', 'level.department', 'facility']);
+        $schedule->load(['subject', 'teacher', 'level.department', 'levels.department', 'facility']);
+
+        $levelIds = collect([$schedule->level_id])
+            ->merge($schedule->levels->pluck('id'))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
 
         $students = CmsStudent::query()
-            ->where('level_id', $schedule->level_id)
+            ->whereIn('level_id', $levelIds)
             ->where('status', 'active')
             ->whereHas('enrollments', fn ($q) => $q
                 ->where('subject_id', $schedule->subject_id)
@@ -127,6 +146,8 @@ class CmsScheduleController extends Controller
 
     public function edit(CmsSchedule $schedule): Response
     {
+        $schedule->load('levels:id');
+
         return Inertia::render('cms/schedules/edit', [
             'schedule' => $schedule,
             'subjects' => CmsSubject::get(['id', 'code', 'name']),
@@ -141,6 +162,12 @@ class CmsScheduleController extends Controller
         $this->cmsAuth->ensureCanManage(auth()->user());
 
         $data = $request->validated();
+        $hasSharedLevels = $request->has('shared_level_ids');
+        $sharedLevelIds = array_values(array_filter(
+            array_map('intval', $data['shared_level_ids'] ?? []),
+            fn (int $id) => $id !== (int) $data['level_id']
+        ));
+        unset($data['shared_level_ids']);
 
         $errors = DB::transaction(function () use ($data, $schedule, $validator) {
             CmsSchedule::query()
@@ -157,7 +184,12 @@ class CmsScheduleController extends Controller
             return redirect()->back()->withErrors(['conflict' => implode(' ', $errors)])->withInput();
         }
 
-        DB::transaction(fn () => $schedule->update($data));
+        DB::transaction(function () use ($schedule, $data, $hasSharedLevels, $sharedLevelIds) {
+            $schedule->update($data);
+            if ($hasSharedLevels) {
+                $schedule->levels()->sync($sharedLevelIds);
+            }
+        });
 
         return redirect()->route('cms.schedules.index')->with('success', 'Schedule updated successfully.');
     }

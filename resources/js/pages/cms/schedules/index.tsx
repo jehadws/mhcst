@@ -185,11 +185,18 @@ export default function SchedulesIndex({
                       <div className="text-muted-foreground mt-1.5 text-xs">
                         {c.schedules.teacherLabel.replace('{name}', s.teacher?.name ?? c.schedules.teacherTba)}
                       </div>
-                      <div className="text-muted-foreground mt-0.5 text-xs">
-                        {c.schedules.sectionLabel
-                          .replace('{department}', s.level?.department?.name ?? '')
-                          .replace('{year}', String(s.level?.year ?? ''))
-                          .replace('{section}', String(s.level?.section ?? ''))}
+                      <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
+                        <span>
+                          {c.schedules.sectionLabel
+                            .replace('{department}', s.level?.department?.name ?? '')
+                            .replace('{year}', String(s.level?.year ?? ''))
+                            .replace('{section}', String(s.level?.section ?? ''))}
+                        </span>
+                        {s.levels && s.levels.length > 0 && (
+                          <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                            +{s.levels.length} {ar ? 'مشتركة' : 'shared'}
+                          </span>
+                        )}
                       </div>
                       <div className="mt-2.5 flex items-center justify-between border-t pt-2 text-xs">
                         <span className="text-foreground font-semibold tabular-nums" dir="ltr">

@@ -23,6 +23,8 @@ class StoreScheduleRequest extends FormRequest
             'subject_id' => ['required', Rule::exists('cms_subjects', 'id')->whereNull('deleted_at')],
             'teacher_id' => ['nullable', Rule::exists('cms_teachers', 'id')->whereNull('deleted_at')],
             'level_id' => ['required', Rule::exists('cms_levels', 'id')->whereNull('deleted_at')],
+            'shared_level_ids' => ['nullable', 'array'],
+            'shared_level_ids.*' => ['integer', 'distinct', Rule::exists('cms_levels', 'id')->whereNull('deleted_at')],
             'facility_id' => ['nullable', Rule::exists('cms_facilities', 'id')->whereNull('deleted_at')],
             'day' => ['required', 'in:saturday,sunday,monday,tuesday,wednesday,thursday,friday'],
             'start_time' => ['required', 'date_format:H:i'],
@@ -53,6 +55,22 @@ class StoreScheduleRequest extends FormRequest
                     'subject_id',
                     'This subject belongs to a different department than the selected group. — هذه المادة تتبع قسماً مختلفاً عن قسم المجموعة الدراسية.'
                 );
+            }
+
+            $sharedLevelIds = array_filter(
+                array_map('intval', $this->input('shared_level_ids', [])),
+                fn (int $id) => $id !== $this->integer('level_id')
+            );
+            if ($subject && $subject->department_id !== null && $sharedLevelIds !== []) {
+                $mismatched = CmsLevel::whereIn('id', $sharedLevelIds)
+                    ->where('department_id', '!=', $subject->department_id)
+                    ->exists();
+                if ($mismatched) {
+                    $validator->errors()->add(
+                        'shared_level_ids',
+                        'Department-specific subjects can only be shared with cohorts in the same department. — المواد التخصصية يمكن مشاركتها مع دفعات نفس القسم فقط.'
+                    );
+                }
             }
 
             if ($this->filled('teacher_id')) {

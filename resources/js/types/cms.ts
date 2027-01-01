@@ -115,6 +115,7 @@ export interface CmsSubject {
   description?: string | null;
   department?: CmsDepartment | null;
   programs?: CmsProgram[];
+  prerequisites?: Array<{ id: number; code: string; name: string; name_en?: string | null }>;
   enrollments_count?: number;
 }
 
@@ -206,6 +207,7 @@ export interface CmsSchedule {
   subject?: CmsSubject;
   teacher?: CmsTeacher;
   level?: CmsLevel;
+  levels?: CmsLevel[];
   facility?: CmsFacility | null;
 }
 

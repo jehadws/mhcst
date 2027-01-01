@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useCms } from '@/hooks/use-cms';
@@ -39,6 +40,7 @@ export default function ScheduleEdit({
     subject_id: String(schedule.subject_id),
     teacher_id: schedule.teacher_id != null ? String(schedule.teacher_id) : '',
     level_id: String(schedule.level_id),
+    shared_level_ids: (schedule.levels ?? []).map((lvl) => lvl.id),
     facility_id: schedule.facility_id != null ? String(schedule.facility_id) : '',
     day: schedule.day,
     start_time: formatTime(schedule.start_time),
@@ -59,6 +61,13 @@ export default function ScheduleEdit({
       .replace('{department}', lvl.department?.name ?? '')
       .replace('{year}', String(lvl.year))
       .replace('{section}', lvl.section);
+
+  const toggleSharedLevel = (id: number) => {
+    setData(
+      'shared_level_ids',
+      data.shared_level_ids.includes(id) ? data.shared_level_ids.filter((item) => item !== id) : [...data.shared_level_ids, id],
+    );
+  };
 
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
@@ -113,7 +122,14 @@ export default function ScheduleEdit({
                 id="level_id"
                 className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"
                 value={data.level_id}
-                onChange={(e) => setData('level_id', e.target.value)}
+                onChange={(e) => {
+                  const nextPrimary = e.target.value;
+                  setData((prev) => ({
+                    ...prev,
+                    level_id: nextPrimary,
+                    shared_level_ids: prev.shared_level_ids.filter((id) => String(id) !== nextPrimary),
+                  }));
+                }}
               >
                 {levels.map((lvl) => (
                   <option key={lvl.id} value={lvl.id}>
@@ -122,6 +138,31 @@ export default function ScheduleEdit({
                 ))}
               </select>
             </div>
+          </div>
+
+          <div className="space-y-2 rounded-xl border p-4">
+            <div>
+              <Label className="text-sm font-bold">{ar ? 'دفعات مشتركة إضافية (محاضرة موحدة)' : 'Additional shared cohorts (optional)'}</Label>
+              <p className="text-muted-foreground text-xs">
+                {ar
+                  ? 'اختر الدفعات الأخرى التي تحضر نفس المحاضرة (مثل المواد العامة المشتركة: لغة إنجليزية، عربية، إحصاء، رياضة).'
+                  : 'Select extra cohorts attending this same lecture (e.g., shared general courses).'}
+              </p>
+            </div>
+            <div className="grid gap-1.5 sm:grid-cols-2">
+              {levels
+                .filter((lvl) => String(lvl.id) !== data.level_id)
+                .map((lvl) => (
+                  <label key={lvl.id} className="hover:bg-muted/60 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm">
+                    <Checkbox checked={data.shared_level_ids.includes(lvl.id)} onCheckedChange={() => toggleSharedLevel(lvl.id)} />
+                    <span className="truncate">
+                      {lvl.program?.name ? `${lvl.program.name} — ` : ''}
+                      {levelOptionLabel(lvl)}
+                    </span>
+                  </label>
+                ))}
+            </div>
+            {errors.shared_level_ids && <p className="text-destructive text-xs font-medium">{errors.shared_level_ids}</p>}
           </div>
 
           <div className="grid grid-cols-3 gap-4">
