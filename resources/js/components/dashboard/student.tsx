@@ -9,7 +9,6 @@ import {
   BookOpen,
   CalendarCheck2,
   CalendarDays,
-  CalendarRange,
   ClipboardList,
   FileSpreadsheet,
   FileText,
@@ -241,7 +240,6 @@ export function StudentQuickLinks({ locale }: { locale: string }) {
   return (
     <div className="flex flex-wrap gap-2">
       {[
-        { title: c.myTerm.title, url: route('dashboard.my-term'), icon: CalendarRange },
         { title: c.myStudies.courses, url: route('dashboard.my-courses'), icon: BookOpen },
         { title: ar ? 'تقدمي الأكاديمي' : 'My Progress', url: route('dashboard.my-progress'), icon: GraduationCap },
         { title: c.myStudies.schedule, url: route('dashboard.my-schedule'), icon: CalendarDays },

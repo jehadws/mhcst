@@ -22,7 +22,6 @@ import {
   Building2,
   CalendarCheck2,
   CalendarDays,
-  CalendarRange,
   ClipboardList,
   FileSpreadsheet,
   FileText,
@@ -225,7 +224,6 @@ export function AppSidebar() {
           <NavMain
             label={c.myStudies.title}
             items={[
-              { title: c.myTerm.title, url: '/dashboard/my-term', icon: CalendarRange },
               { title: c.myStudies.courses, url: '/dashboard/my-courses', icon: BookOpen },
               { title: ar ? 'تقدمي الأكاديمي' : 'My Progress', url: '/dashboard/my-progress', icon: GraduationCap },
               { title: c.myStudies.schedule, url: '/dashboard/my-schedule', icon: CalendarDays },
@@ -239,38 +237,32 @@ export function AppSidebar() {
           />
         )}
 
-        {canAccessCrm(roles) && (
+        {(canAccessCrm(roles) || canAccessContent(roles)) && (
           <NavMain
-            label={sidebar.crm}
+            collapsible
+            defaultOpen={false}
+            label={ar ? 'الموقع والتسويق' : 'Website & Marketing'}
             items={[
-              { title: sidebar.items.leads, url: '/dashboard/leads/list', icon: Inbox },
-              { title: sidebar.items.newsletter, url: '/dashboard/newsletter/list', icon: Send },
-              { title: sidebar.items.newsletterCampaigns, url: '/dashboard/newsletter/campaigns/list', icon: Send },
-              { title: c.nav.notificationTemplates, url: '/dashboard/notification-templates/list', icon: Bell },
-              { title: sidebar.items.notificationLogs, url: '/dashboard/notification-logs/list', icon: ScrollText },
-            ]}
-          />
-        )}
-
-        {canAccessContent(roles) && (
-          <NavMain
-            label={sidebar.content}
-            items={[
-              { title: sidebar.items.blogPosts, url: '/dashboard/blog-posts/list', icon: FileText },
-              { title: sidebar.items.banners, url: '/dashboard/banners/list', icon: Image },
-              { title: sidebar.items.testimonials, url: '/dashboard/testimonials/list', icon: Star },
-              { title: sidebar.items.faqs, url: '/dashboard/faqs/list', icon: HelpCircle },
-            ]}
-          />
-        )}
-
-        {canAccessContent(roles) && (
-          <NavMain
-            label={sidebar.legal}
-            items={[
-              { title: sidebar.items.privacyPolicy, url: '/dashboard/pages/privacy-policy', icon: BookOpen },
-              { title: sidebar.items.termsOfUse, url: '/dashboard/pages/terms-of-use', icon: BookOpen },
-              { title: sidebar.items.aboutPage, url: '/dashboard/pages/about', icon: FileText },
+              ...(canAccessCrm(roles)
+                ? [
+                    { title: sidebar.items.leads, url: '/dashboard/leads/list', icon: Inbox },
+                    { title: sidebar.items.newsletter, url: '/dashboard/newsletter/list', icon: Send },
+                    { title: sidebar.items.newsletterCampaigns, url: '/dashboard/newsletter/campaigns/list', icon: Send },
+                    { title: c.nav.notificationTemplates, url: '/dashboard/notification-templates/list', icon: Bell },
+                    { title: sidebar.items.notificationLogs, url: '/dashboard/notification-logs/list', icon: ScrollText },
+                  ]
+                : []),
+              ...(canAccessContent(roles)
+                ? [
+                    { title: sidebar.items.blogPosts, url: '/dashboard/blog-posts/list', icon: FileText },
+                    { title: sidebar.items.banners, url: '/dashboard/banners/list', icon: Image },
+                    { title: sidebar.items.testimonials, url: '/dashboard/testimonials/list', icon: Star },
+                    { title: sidebar.items.faqs, url: '/dashboard/faqs/list', icon: HelpCircle },
+                    { title: sidebar.items.aboutPage, url: '/dashboard/pages/about', icon: FileText },
+                    { title: sidebar.items.privacyPolicy, url: '/dashboard/pages/privacy-policy', icon: BookOpen },
+                    { title: sidebar.items.termsOfUse, url: '/dashboard/pages/terms-of-use', icon: BookOpen },
+                  ]
+                : []),
             ]}
           />
         )}
@@ -280,7 +272,7 @@ export function AppSidebar() {
             label={sidebar.settings}
             items={[
               { title: sidebar.items.users, url: '/dashboard/users/list', icon: Users },
-              { title: sidebar.items.siteSettings, url: '/dashboard/site-settings', icon: Settings },
+              { title: ar ? 'إعدادات الموقع' : 'Website Settings', url: '/dashboard/site-settings', icon: Settings },
             ]}
           />
         )}

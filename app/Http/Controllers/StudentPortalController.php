@@ -63,7 +63,9 @@ class StudentPortalController extends Controller
             'status' => $student->status,
             'department' => $student->level?->department?->name,
             'level' => $student->level
-                ? "Year {$student->level->year} · Section {$student->level->section}"
+                ? ($student->level->semester_number
+                    ? "Sem {$student->level->semester_number} · Sec {$student->level->section}"
+                    : "Year {$student->level->year} · Section {$student->level->section}")
                 : null,
             'subjects' => $student->enrollments
                 ->map(fn ($enrollment) => $enrollment->subject)
