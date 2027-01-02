@@ -12,6 +12,7 @@ use App\Models\CmsStudent;
 use App\Models\CmsSubject;
 use App\Models\CmsTeacher;
 use App\Models\SiteSetting;
+use App\Services\StudentPortalDataService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -63,15 +64,14 @@ class CmsReportController extends Controller
         ]);
     }
 
-    public function topStudents(Request $request): Response
+    public function topStudents(Request $request, StudentPortalDataService $studentPortal): Response
     {
-        $students = CmsStudent::with(['level.department', 'enrollments.grade'])
+        $students = CmsStudent::with(['level.department', 'enrollments.grade', 'enrollments.subject'])
             ->where('status', 'active')
             ->get()
-            ->map(function ($student) {
-                $grades = $student->enrollments->map(fn ($e) => $e->grade?->total)->filter();
-                $avg = $grades->count() > 0 ? round($grades->avg(), 2) : 0;
-                $student->gpa_average = $avg;
+            ->map(function ($student) use ($studentPortal) {
+                $avg = $studentPortal->averageFromEnrollments($student->enrollments);
+                $student->gpa_average = $avg ?? 0;
 
                 return $student;
             })
