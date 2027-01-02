@@ -4,10 +4,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useCms } from '@/hooks/use-cms';
 import AppLayout from '@/layouts/app-layout';
-import { cmsBreadcrumbs, dayLabel, sessionTypeLabel } from '@/lib/cms-helpers';
+import { cmsBreadcrumbs, dayLabel, semesterLabel, sessionTypeLabel } from '@/lib/cms-helpers';
 import { BreadcrumbItem } from '@/types';
 import { CmsFacility, CmsLevel, CmsSubject, CmsTeacher } from '@/types/cms';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 
 const DAY_KEYS = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday'] as const;
 
@@ -16,14 +17,17 @@ export default function ScheduleCreate({
   teachers,
   levels,
   facilities = [],
+  activeTerm,
 }: {
   subjects: CmsSubject[];
   teachers: CmsTeacher[];
   levels: CmsLevel[];
   facilities?: CmsFacility[];
+  activeTerm?: { academic_year?: string | null; semester?: string | null };
 }) {
   const { c, locale } = useCms();
   const ar = locale === 'ar';
+  const [overrideTerm, setOverrideTerm] = useState(false);
 
   const breadcrumbs: BreadcrumbItem[] = cmsBreadcrumbs(c, [
     { label: c.nav.schedules, href: '/cms/schedules' },
@@ -39,10 +43,10 @@ export default function ScheduleCreate({
     day: 'saturday',
     start_time: '09:00',
     end_time: '10:30',
-    room: 'Lab 1',
+    room: '',
     type: 'lecture',
-    academic_year: '2026-2027',
-    semester: 'first',
+    academic_year: activeTerm?.academic_year || '2026-2027',
+    semester: activeTerm?.semester || 'first',
   });
 
   const submit = (e: React.FormEvent) => {
@@ -189,25 +193,30 @@ export default function ScheduleCreate({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <Label htmlFor="room">{c.schedules.room}</Label>
-              <Input id="room" value={data.room} onChange={(e) => setData('room', e.target.value)} placeholder={c.schedules.roomPlaceholder} />
-            </div>
-
-            <div>
-              <Label htmlFor="facility_id">{ar ? 'المرفق / المعمل' : 'Facility / Lab'}</Label>
+              <Label htmlFor="facility_id">{ar ? 'القاعة / المعمل' : 'Facility / Lab'}</Label>
               <select
                 id="facility_id"
                 className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"
                 value={data.facility_id}
                 onChange={(e) => setData('facility_id', e.target.value)}
               >
-                <option value="">—</option>
+                <option value="">{ar ? '— غير محدد بعد —' : '— TBA / Not listed —'}</option>
                 {facilities.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.name}
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <Label htmlFor="room">{ar ? 'ملاحظة مكان (اختياري)' : 'Room note (fallback)'}</Label>
+              <Input
+                id="room"
+                value={data.room}
+                onChange={(e) => setData('room', e.target.value)}
+                placeholder={ar ? 'تُحدد لاحقاً' : 'Only if facility is not listed'}
+              />
             </div>
 
             <div>
@@ -224,6 +233,38 @@ export default function ScheduleCreate({
               </select>
             </div>
           </div>
+
+          <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-sm">
+            <span>
+              {ar ? 'الفصل الدراسي النشط: ' : 'Active term: '}
+              <strong dir="ltr">{data.academic_year}</strong> · <strong>{semesterLabel(c, data.semester)}</strong>
+            </span>
+            <button type="button" onClick={() => setOverrideTerm((prev) => !prev)} className="text-primary text-xs font-semibold hover:underline">
+              {overrideTerm ? (ar ? 'إخفاء تعديل الفصل' : 'Hide term override') : ar ? 'تغيير الفصل يدوياً' : 'Override term'}
+            </button>
+          </div>
+
+          {overrideTerm && (
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="academic_year">{c.enrollments.academicYear}</Label>
+                <Input id="academic_year" dir="ltr" value={data.academic_year} onChange={(e) => setData('academic_year', e.target.value)} />
+              </div>
+              <div>
+                <Label htmlFor="semester">{c.enrollments.semester}</Label>
+                <select
+                  id="semester"
+                  className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"
+                  value={data.semester}
+                  onChange={(e) => setData('semester', e.target.value as typeof data.semester)}
+                >
+                  <option value="first">{semesterLabel(c, 'first')}</option>
+                  <option value="second">{semesterLabel(c, 'second')}</option>
+                  <option value="summer">{semesterLabel(c, 'summer')}</option>
+                </select>
+              </div>
+            </div>
+          )}
 
           <div className="flex items-center gap-3 pt-4">
             <Button type="submit" disabled={processing}>

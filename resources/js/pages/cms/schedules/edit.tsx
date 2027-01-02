@@ -195,25 +195,30 @@ export default function ScheduleEdit({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <Label htmlFor="room">{c.schedules.room}</Label>
-              <Input id="room" value={data.room} onChange={(e) => setData('room', e.target.value)} />
-            </div>
-
-            <div>
-              <Label htmlFor="facility_id">{ar ? 'المرفق / المعمل' : 'Facility / Lab'}</Label>
+              <Label htmlFor="facility_id">{ar ? 'القاعة / المعمل' : 'Facility / Lab'}</Label>
               <select
                 id="facility_id"
                 className="bg-background mt-1 w-full rounded-lg border p-2.5 text-sm"
                 value={data.facility_id}
                 onChange={(e) => setData('facility_id', e.target.value)}
               >
-                <option value="">—</option>
+                <option value="">{ar ? '— غير محدد بعد —' : '— TBA / Not listed —'}</option>
                 {facilities.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.name}
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <Label htmlFor="room">{ar ? 'ملاحظة مكان (اختياري)' : 'Room note (fallback)'}</Label>
+              <Input
+                id="room"
+                value={data.room}
+                onChange={(e) => setData('room', e.target.value)}
+                placeholder={ar ? 'تُحدد لاحقاً' : 'Only if facility is not listed'}
+              />
             </div>
 
             <div>

@@ -11,6 +11,7 @@ use App\Models\CmsStudent;
 use App\Models\CmsSubject;
 use App\Models\CmsTeacher;
 use App\Models\SiteSetting;
+use App\Services\CmsAcademicSettingsService;
 use App\Services\CmsAuthorizationService;
 use App\Services\ScheduleValidatorService;
 use Illuminate\Http\Request;
@@ -52,13 +53,14 @@ class CmsScheduleController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(CmsAcademicSettingsService $academicSettings): Response
     {
         return Inertia::render('cms/schedules/create', [
             'subjects' => CmsSubject::get(['id', 'code', 'name']),
             'teachers' => CmsTeacher::where('status', 'active')->get(['id', 'name']),
             'levels' => CmsLevel::with(['department', 'program:id,name'])->get(),
             'facilities' => CmsFacility::where('is_active', true)->orderBy('name')->get(['id', 'name', 'code', 'type', 'capacity']),
+            'activeTerm' => $academicSettings->currentTerm(),
         ]);
     }
 
